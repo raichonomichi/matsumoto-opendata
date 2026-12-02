@@ -690,12 +690,14 @@ export function planDaytimeRoundTrip(
     );
   };
 
-  // Evaluate candidate outbounds starting from closest to arriveByMinutes (latest arrival <= arriveByMinutes)
-  const outboundPreferenceOrder = [...matchingOutbound].reverse();
-  let matchedOutbound: DaytimeDirectLeg | null = null;
-  let matchedReturnTrips: DaytimeDirectLeg[] = [];
+  // Filter outbound candidates to those with at least one feasible return,
+  // and select the outbound closest to arriveByMinutes (latest arrival <= arriveByMinutes)
+  const feasiblePairs: Array<{
+    outbound: DaytimeDirectLeg;
+    returns: DaytimeDirectLeg[];
+  }> = [];
 
-  for (const outCandidate of outboundPreferenceOrder) {
+  for (const outCandidate of matchingOutbound) {
     const alignedReturns = getReturnLegsAlignedToOutbound(outCandidate);
     const usableReturns = alignedReturns.filter(
       (ret) =>
@@ -703,14 +705,18 @@ export function planDaytimeRoundTrip(
         ret.departureMinutes > outCandidate.arrivalMinutes,
     );
     if (usableReturns.length > 0) {
-      matchedOutbound = outCandidate;
-      matchedReturnTrips = usableReturns;
-      break;
+      feasiblePairs.push({
+        outbound: outCandidate,
+        returns: usableReturns,
+      });
     }
   }
 
-  // 8. Round-trip available
-  if (matchedOutbound && matchedReturnTrips.length > 0) {
+  // 8. Round-trip available (only expose outbound alternatives that can complete a round trip)
+  if (feasiblePairs.length > 0) {
+    const bestPair = feasiblePairs[feasiblePairs.length - 1];
+    const matchedOutbound = bestPair.outbound;
+    const matchedReturnTrips = bestPair.returns;
     const recommendedReturn = matchedReturnTrips[0];
     return {
       status: "roundtrip_available",
@@ -726,7 +732,7 @@ export function planDaytimeRoundTrip(
       returnAfterMinutes,
       recommendedOutbound: matchedOutbound,
       recommendedReturn,
-      usableOutboundTrips: matchingOutbound,
+      usableOutboundTrips: feasiblePairs.map((pair) => pair.outbound),
       usableReturnTrips: matchedReturnTrips,
       nextOperatingDate: null,
       uncoveredRoutesForOrigin: [],

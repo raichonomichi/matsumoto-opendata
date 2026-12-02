@@ -343,6 +343,26 @@ describe("daytime-bus engine PDF verification & edge cases (real dataset)", () =
       12 * 60 + 2,
     );
 
+    // 月曜 到着希望 15:00・帰り目安 11:30 時、12:30/14:30着は12:02最終復路後のため候補から除外され 10:30 のみ案内する
+    const mondayWideWindow = planDaytimeRoundTrip(dataset, {
+      originStopName: "バスターミナル北",
+      facilityId: "tsuruya-namiyanagi",
+      dateYmd: "2026-12-07",
+      arriveByTime: "15:00",
+      returnAfterTime: "11:30",
+    });
+    expect(mondayWideWindow.status).toBe("roundtrip_available");
+    expect(mondayWideWindow.usableOutboundTrips).toHaveLength(1);
+    expect(mondayWideWindow.usableOutboundTrips[0]?.departureMinutes).toBe(
+      10 * 60 + 30,
+    );
+    expect(mondayWideWindow.recommendedOutbound?.departureMinutes).toBe(
+      10 * 60 + 30,
+    );
+    expect(mondayWideWindow.recommendedReturn?.departureMinutes).toBe(
+      12 * 60 + 2,
+    );
+
     // 火曜 (2026-12-08) ツルヤ並柳店は運休 -> suspended_day, 次回運行は 2026-12-09 (水)
     const tuesdayTsuruya = planDaytimeRoundTrip(dataset, {
       originStopName: "バスターミナル北",
