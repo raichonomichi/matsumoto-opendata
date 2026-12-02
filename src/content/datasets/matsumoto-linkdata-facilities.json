@@ -1,0 +1,13 @@
+{
+  "id": "matsumoto-linkdata-facilities",
+  "name": "松本市 公共施設データ（LinkData公開版）",
+  "provider": "松本市（DX推進本部）",
+  "description": "松本市オープンデータポータルから LinkData.org で公開されている公共施設データ。座標未設定のため松本デジタルまっぷ CSV に含まれない農村環境改善センター（笹賀公民館・今井公民館）の補完に使用。",
+  "sourceUrl": "http://linkdata.org/work/rdf1s9911i",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/deed.ja",
+  "attribution": "松本市 DX推進本部「公共施設データ」（LinkData.org rdf1s9911i / クリエイティブ・コモンズ・ライセンス 表示 3.0 非移植）",
+  "format": ["TSV", "Excel", "RDF/Turtle"],
+  "updateFrequency": "随時更新",
+  "updatedAt": "2026-12-02"
+}

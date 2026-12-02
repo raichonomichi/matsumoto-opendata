@@ -7,7 +7,8 @@ export type PurposeEntryId =
   | "explore-town"
   | "head-to-mountains"
   | "understand-with-data"
-  | "go-out-with-kids";
+  | "go-out-with-kids"
+  | "find-a-place-to-live";
 
 export interface PurposeServiceSpec {
   readonly serviceId: string;
@@ -173,6 +174,19 @@ export const PURPOSE_ENTRY_SPECS: readonly PurposeEntrySpec[] = [
       },
     ],
   },
+  {
+    id: "find-a-place-to-live",
+    title: "松本で住む場所を探す",
+    scene:
+      "移住、転勤、進学などで松本に住む場所を検討している人。候補地区の暮らしの違いを横並びで比べたい。",
+    services: [
+      {
+        serviceId: "area-compare",
+        sceneDescription:
+          "市内35地区から2地区を選び、人口・駅・バス停・図書館・公民館と公式防災・移住相談情報を比較",
+      },
+    ],
+  },
 ];
 
 export const STANDALONE_WEATHER_SPEC: StandaloneSectionSpec = {
@@ -203,7 +217,7 @@ function resolveServiceLink(
 }
 
 /**
- * Resolves the top page's 7 purpose-based entries and standalone weather comparison
+ * Resolves the top page's 8 purpose-based entries and standalone weather comparison
  * against active (`published` or `beta`) services from the `services` collection.
  */
 export function resolveHomeNavigation(

@@ -26,6 +26,7 @@
     "pipeline:last-bus": "tsx pipelines/build-last-bus.ts",
     "pipeline:daytime-bus": "tsx pipelines/build-daytime-bus.ts",
     "pipeline:oyako-odekake": "tsx pipelines/build-oyako-odekake.ts",
+    "pipeline:area-compare": "tsx pipelines/build-area-compare.ts",
     "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {

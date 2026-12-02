@@ -2,6 +2,10 @@ import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  districtAreaReferenceSchema,
+  districtPopulationSchema,
+} from "./area-compare-schema";
+import {
   daytimeBusRouteSchema,
   daytimeStopTimeTupleSchema,
   mhlwVerificationSchema,
@@ -168,7 +172,7 @@ describe("serviceSchema", () => {
       }
     }
 
-    expect(pagesWithDatasetIds).toBeGreaterThanOrEqual(10);
+    expect(pagesWithDatasetIds).toBeGreaterThanOrEqual(11);
   });
 
   it("validates a service manifest and rejects invalid fields", () => {
@@ -316,6 +320,38 @@ describe("domain schema invariants", () => {
     ).toBe(false);
     expect(
       mhlwVerificationSchema.shape.facilityId.safeParse("abc").success,
+    ).toBe(false);
+
+    expect(
+      districtPopulationSchema.safeParse({
+        snapshotYm: "2026-12",
+        asOfDate: "2026-12-01",
+        households: 100,
+        total: 200,
+        male: 95,
+        female: 100,
+        avgHouseholdSize: 2,
+        chokaiCount: 5,
+        chokaiNames: ["町会1"],
+        ageGroups: {
+          youth0to14: 20,
+          youthPct: 10,
+          working15to64: 120,
+          workingPct: 60,
+          elderly65Plus: 60,
+          elderlyPct: 30,
+        },
+      }).success,
+    ).toBe(false);
+
+    expect(
+      districtAreaReferenceSchema.safeParse({
+        status: "aggregated",
+        areaKm2: 1.5,
+        densityPerKm2: 100,
+        asOfYear: 2023,
+        note: "invalid central area",
+      }).success,
     ).toBe(false);
 
     expect(
