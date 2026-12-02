@@ -1,0 +1,18 @@
+{
+  "id": "daytime-bus",
+  "title": "松本 日中の往復バス案内（通院・買い物）",
+  "summary": "出発停留所・日付・到着希望時刻と帰りの目安時刻を選ぶと、ぐるっとまつもとバス（初版12路線・医療5施設・買い物4施設）の乗換えなし往復可否・時刻・のりば・徒歩アクセス根拠を確認できます。",
+  "status": "published",
+  "path": "/daytime-bus/",
+  "datasets": ["matsumoto-gtfs-jp", "mhlw-medical-info-net"],
+  "tags": [
+    "路線バス",
+    "往復案内",
+    "通院",
+    "買い物",
+    "GTFS-JP",
+    "医療情報ネット"
+  ],
+  "publishedAt": "2026-12-02",
+  "issueUrl": "https://github.com/raichonomichi/matsumoto-opendata/issues/21"
+}

@@ -1,0 +1,1256 @@
+---
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  collectAllOriginSuggestionNames,
+  DAYTIME_DEMO_PRESETS,
+  formatDurationMinutes,
+  formatMinutesToHHMM,
+  formatStopWithPlatform,
+  formatYmdWithWeekday,
+  STATUS_PRESENTATION,
+} from "@/lib/daytime-bus-client";
+import { planDaytimeRoundTrip } from "@/lib/daytime-bus-engine";
+import { daytimeBusDatasetSchema } from "@/lib/daytime-bus-schema";
+
+const rawJson = readFileSync(
+  path.resolve("src/data/daytime-bus.json"),
+  "utf-8",
+);
+const dataset = daytimeBusDatasetSchema.parse(JSON.parse(rawJson));
+
+const datasetIds = ["matsumoto-gtfs-jp", "mhlw-medical-info-net"];
+
+const bus1Meta = dataset.sources.gtfs.feeds.find(
+  (f) => f.feedId === "guruttomatsumotobus1",
+);
+
+const initialPreset = DAYTIME_DEMO_PRESETS[0];
+const ssrQuery = initialPreset.query;
+const ssrResult = planDaytimeRoundTrip(dataset, ssrQuery);
+const ssrPresentation = STATUS_PRESENTATION[ssrResult.status];
+
+const originSuggestions = collectAllOriginSuggestionNames(dataset);
+const medicalFacilities = dataset.facilities.filter(
+  (f) => f.category === "medical",
+);
+const shoppingFacilities = dataset.facilities.filter(
+  (f) => f.category === "shopping",
+);
+const popularOriginStops = dataset.popularOriginStopIndices
+  .map((idx) => dataset.stops[idx])
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+const timePresets = [
+  {
+    label: "午前通院 (9:10着 / 11:30帰り)",
+    arrive: "09:10",
+    returnAfter: "11:30",
+  },
+  {
+    label: "午前〜昼 (10:30着 / 12:00帰り)",
+    arrive: "10:30",
+    returnAfter: "12:00",
+  },
+  {
+    label: "午後買い物 (15:00着 / 15:30帰り)",
+    arrive: "15:00",
+    returnAfter: "15:30",
+  },
+] as const;
+
+const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
+---
+
+<BaseLayout
+  title="松本 日中の往復バス案内（通院・買い物）"
+  description="車を使わず通院・買い物をする方向けに、松本市ぐるっとまつもとバス（初版12路線・医療5施設・買い物4施設）の乗換えなし往復可否・時刻・のりば・徒歩アクセス根拠を案内します。"
+  datasetIds={datasetIds}
+>
+  <div class="space-y-8">
+    <!-- Hero -->
+    <section class="rounded-3xl border border-alps-200 bg-gradient-to-br from-alps-950 via-alps-900 to-alps-800 px-6 py-8 text-white sm:px-9 sm:py-10">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-white/20">
+          初版パイロット（12路線・9施設）
+        </span>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs text-alps-100 ring-1 ring-white/15">
+          ダイヤ有効期間: {bus1Meta?.validFrom} 〜 {bus1Meta?.validUntil}
+        </span>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs text-alps-100 ring-1 ring-white/15">
+          医療情報ネット照合: {dataset.sources.mhlw.snapshotDate}
+        </span>
+      </div>
+
+      <h1 class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+        松本 日中の往復バス案内（通院・買い物）
+      </h1>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-alps-100 sm:text-base">
+        「日中にバスで病院やお店へ行って、用事のあとに同じ日のバスで帰れるか」を調べる案内です。出発停留所・日付・到着希望時刻・帰りの目安時刻を選ぶと、乗換えなし直通バスの往路・復路、最寄り停留所、公式時刻表を確認できます。
+      </p>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] font-medium text-alps-200">初版収録路線・停留所</p>
+          <p class="mt-0.5 text-lg font-bold tabular-nums">
+            {dataset.stats.pilotRouteCount}路線 / {dataset.stats.pilotStopCount}停留所
+          </p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            未収録{dataset.stats.uncoveredRouteCount}路線・非GTFSは公式へ案内
+          </p>
+        </div>
+        <div class="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] font-medium text-alps-200">検証済み施設</p>
+          <p class="mt-0.5 text-lg font-bold tabular-nums">
+            医療{dataset.stats.medicalFacilityCount}件・買い物{dataset.stats.shoppingFacilityCount}件
+          </p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            診療・営業時間は各施設公式サイトで確認
+          </p>
+        </div>
+        <div class="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] font-medium text-alps-200">使えない便は案内しない</p>
+          <p class="mt-0.5 text-sm font-bold">
+            運休日・帰り便なし・未収録を区別
+          </p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            祝日・お盆特例や曜日限定便に対応
+          </p>
+        </div>
+      </div>
+
+      <p class="mt-4 rounded-xl bg-slate-950/45 px-4 py-2.5 text-xs leading-relaxed text-alps-100 ring-1 ring-white/10">
+        <strong class="font-semibold text-white">初版の範囲について:</strong>
+        {dataset.outOfScopeNotice}
+      </p>
+    </section>
+
+    <!-- Quick Demo Presets -->
+    <section
+      aria-labelledby="presets-heading"
+      class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="presets-heading" class="text-base font-bold text-slate-900">
+          代表的な検索例を試す
+        </h2>
+        <p class="text-xs text-slate-600">
+          平日の通院・休日の買い物・運休日・帰り便なし・未収録路線を1クリックで切替できます。
+        </p>
+      </div>
+
+      <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+        {DAYTIME_DEMO_PRESETS.map((preset, index) => (
+          <button
+            type="button"
+            data-demo-preset={preset.id}
+            aria-pressed={index === 0 ? "true" : "false"}
+            class:list={[
+              "flex flex-col items-start rounded-xl border p-3 text-left transition",
+              index === 0
+                ? "border-alps-700 bg-alps-900 text-white shadow-sm"
+                : "border-slate-200 bg-white text-slate-900 hover:border-alps-400 hover:bg-alps-50/50",
+            ]}
+          >
+            <span
+              class:list={[
+                "inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold",
+                index === 0
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-700",
+              ]}
+            >
+              {preset.badgeText}
+            </span>
+            <span class="mt-1.5 text-xs font-bold leading-snug">
+              {preset.label}
+            </span>
+            <span
+              class:list={[
+                "mt-1 text-[11px] leading-snug",
+                index === 0 ? "text-alps-100" : "text-slate-600",
+              ]}
+            >
+              {preset.summary}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <!-- Search Form -->
+    <section
+      aria-labelledby="search-form-heading"
+      class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+    >
+      <h2 id="search-form-heading" class="text-lg font-bold text-slate-900">
+        往復のバス条件を選ぶ
+      </h2>
+
+      <form id="daytime-search-form" class="mt-4 space-y-5" novalidate>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <!-- Origin Stop -->
+          <div class="space-y-2">
+            <label
+              for="origin-stop-input"
+              class="block text-sm font-semibold text-slate-800"
+            >
+              1. 出発停留所
+            </label>
+            <input
+              id="origin-stop-input"
+              name="origin"
+              type="text"
+              list="origin-stop-list"
+              value={ssrQuery.originStopName}
+              placeholder="停留所名を入力または候補から選択（例: 松本駅お城口）"
+              autocomplete="off"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-alps-600 focus:ring-2 focus:ring-alps-200 focus:outline-none"
+            />
+            <datalist id="origin-stop-list">
+              {originSuggestions.map((item) => (
+                <option
+                  value={item.name}
+                  label={item.isPilot ? `${item.name}（対象12路線）` : `${item.name}（初版対象外）`}
+                />
+              ))}
+            </datalist>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-medium text-slate-500">よく使う出発地:</span>
+              {popularOriginStops.map((stop) => (
+                <button
+                  type="button"
+                  data-origin-chip={stop.name}
+                  class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-alps-400 hover:bg-alps-50 hover:text-alps-900"
+                >
+                  {stop.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Facility Selector -->
+          <div class="space-y-2">
+            <label
+              for="facility-select"
+              class="block text-sm font-semibold text-slate-800"
+            >
+              2. 目的地（病院・診療所 / 買い物施設）
+            </label>
+            <select
+              id="facility-select"
+              name="facility"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-alps-600 focus:ring-2 focus:ring-alps-200 focus:outline-none"
+            >
+              <optgroup label="病院・診療所（医療情報ネット照合済み 5施設）">
+                {medicalFacilities.map((facility) => (
+                  <option
+                    value={facility.id}
+                    selected={facility.id === ssrQuery.facilityId}
+                  >
+                    {facility.name}（{facility.areaLabel} / 最寄り: {facility.nearestStopNames.join("・")}）
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="買い物施設（スーパー・商業施設 4施設）">
+                {shoppingFacilities.map((facility) => (
+                  <option
+                    value={facility.id}
+                    selected={facility.id === ssrQuery.facilityId}
+                  >
+                    {facility.name}（{facility.areaLabel} / 最寄り: {facility.nearestStopNames.join("・")}）
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+            <p class="text-xs text-slate-500">
+              初版では公式アクセス情報とGTFS停留所の対応を確認した9施設を対象としています。
+            </p>
+          </div>
+        </div>
+
+        <!-- Date & Times -->
+        <div class="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-3">
+          <div>
+            <label
+              for="trip-date-input"
+              class="block text-sm font-semibold text-slate-800"
+            >
+              3. 利用日
+            </label>
+            <input
+              id="trip-date-input"
+              name="date"
+              type="date"
+              value={ssrQuery.dateYmd}
+              min={bus1Meta?.validFrom ?? "2026-08-01"}
+              max={bus1Meta?.validUntil ?? "2028-03-31"}
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-alps-600 focus:ring-2 focus:ring-alps-200 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              for="arrive-by-input"
+              class="block text-sm font-semibold text-slate-800"
+            >
+              4. 到着希望時刻（この時刻までに着）
+            </label>
+            <input
+              id="arrive-by-input"
+              name="arrive"
+              type="time"
+              value={ssrQuery.arriveByTime}
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-alps-600 focus:ring-2 focus:ring-alps-200 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              for="return-after-input"
+              class="block text-sm font-semibold text-slate-800"
+            >
+              5. 帰りの目安時刻（この時刻以降に出発）
+            </label>
+            <input
+              id="return-after-input"
+              name="returnAfter"
+              type="time"
+              value={ssrQuery.returnAfterTime}
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-alps-600 focus:ring-2 focus:ring-alps-200 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-slate-500">時間帯目安:</span>
+            {timePresets.map((tp) => (
+              <button
+                type="button"
+                data-time-preset-arrive={tp.arrive}
+                data-time-preset-return={tp.returnAfter}
+                class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-alps-400 hover:bg-alps-50 hover:text-alps-900"
+              >
+                {tp.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center rounded-xl bg-alps-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-alps-800"
+          >
+            この条件で往復を調べる
+          </button>
+        </div>
+
+        <p
+          id="form-error-banner"
+          role="alert"
+          class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-900"
+        />
+      </form>
+    </section>
+
+    <!-- Results Area (SSR Initial Preview -> Updated dynamically on client) -->
+    <section aria-labelledby="result-section-heading" aria-live="polite" class="space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="result-section-heading" class="text-lg font-bold text-slate-900">
+          検索結果
+        </h2>
+        <p id="result-snapshot-note" class="text-xs text-slate-500">
+          初期表示: {formatYmdWithWeekday(ssrResult.dateYmd, ssrResult.weekday)}・{ssrResult.dayPatternLabel}の計算結果
+        </p>
+      </div>
+
+      <div id="plan-result-root" class="space-y-5">
+        <!-- SSR Status Banner -->
+        <div class:list={["rounded-2xl border p-5", ssrPresentation.containerClass]}>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class:list={["rounded-full px-3 py-1 text-xs font-bold", ssrPresentation.badgeClass]}>
+              {ssrPresentation.badgeLabel}
+            </span>
+            <span class="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">
+              {formatYmdWithWeekday(ssrResult.dateYmd, ssrResult.weekday)} / {ssrResult.dayPatternLabel}
+            </span>
+          </div>
+          <h3 class="mt-3 text-lg font-bold">{ssrResult.statusHeading}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed">{ssrResult.statusDescription}</p>
+        </div>
+
+        <!-- SSR Recommended Round-trip Cards -->
+        {ssrResult.recommendedOutbound && ssrResult.recommendedReturn && (
+          <div class="grid gap-4 md:grid-cols-2">
+            <article class="rounded-2xl border-2 border-emerald-200 bg-white p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-900">
+                  往路（行き）おすすめ
+                </span>
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                  style={`background-color: #${ssrResult.recommendedOutbound.routeColor}; color: #${ssrResult.recommendedOutbound.routeTextColor};`}
+                >
+                  {ssrResult.recommendedOutbound.routeName}
+                </span>
+              </div>
+              <p class="mt-3 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+                {formatMinutesToHHMM(ssrResult.recommendedOutbound.departureMinutes)}発 → {formatMinutesToHHMM(ssrResult.recommendedOutbound.arrivalMinutes)}着
+                <span class="ml-2 text-sm font-semibold text-slate-600">
+                  （{formatDurationMinutes(ssrResult.recommendedOutbound.durationMinutes)}）
+                </span>
+              </p>
+              <dl class="mt-3 space-y-1.5 text-xs text-slate-700">
+                <div class="flex gap-2">
+                  <dt class="w-16 shrink-0 font-semibold text-slate-500">乗車</dt>
+                  <dd class="font-medium text-slate-900">
+                    {formatStopWithPlatform(
+                      ssrResult.recommendedOutbound.boardStopName,
+                      ssrResult.recommendedOutbound.boardPlatformCode,
+                    )}
+                  </dd>
+                </div>
+                <div class="flex gap-2">
+                  <dt class="w-16 shrink-0 font-semibold text-slate-500">降車</dt>
+                  <dd class="font-medium text-slate-900">
+                    {ssrResult.recommendedOutbound.alightStopName}
+                  </dd>
+                </div>
+                <div class="flex gap-2">
+                  <dt class="w-16 shrink-0 font-semibold text-slate-500">行先</dt>
+                  <dd>{ssrResult.recommendedOutbound.headsign}</dd>
+                </div>
+              </dl>
+              <div class="mt-3 border-t border-slate-100 pt-2.5 text-xs">
+                <a
+                  href={ssrResult.recommendedOutbound.timetablePdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-semibold text-alps-700 underline underline-offset-2 hover:text-alps-900"
+                >
+                  公式時刻表 PDF（{ssrResult.recommendedOutbound.routeName}）を確認 ↗
+                </a>
+              </div>
+            </article>
+
+            <article class="rounded-2xl border-2 border-alps-200 bg-white p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="rounded-full bg-alps-100 px-2.5 py-0.5 text-xs font-bold text-alps-900">
+                  復路（帰り）おすすめ
+                </span>
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                  style={`background-color: #${ssrResult.recommendedReturn.routeColor}; color: #${ssrResult.recommendedReturn.routeTextColor};`}
+                >
+                  {ssrResult.recommendedReturn.routeName}
+                </span>
+              </div>
+              <p class="mt-3 font-mono text-2xl font-bold text-slate-900 tabular-nums">
+                {formatMinutesToHHMM(ssrResult.recommendedReturn.departureMinutes)}発 → {formatMinutesToHHMM(ssrResult.recommendedReturn.arrivalMinutes)}着
+                <span class="ml-2 text-sm font-semibold text-slate-600">
+                  （{formatDurationMinutes(ssrResult.recommendedReturn.durationMinutes)}）
+                </span>
+              </p>
+              <dl class="mt-3 space-y-1.5 text-xs text-slate-700">
+                <div class="flex gap-2">
+                  <dt class="w-16 shrink-0 font-semibold text-slate-500">乗車</dt>
+                  <dd class="font-medium text-slate-900">
+                    {formatStopWithPlatform(
+                      ssrResult.recommendedReturn.boardStopName,
+                      ssrResult.recommendedReturn.boardPlatformCode,
+                    )}
+                  </dd>
+                </div>
+                <div class="flex gap-2">
+                  <dt class="w-16 shrink-0 font-semibold text-slate-500">降車</dt>
+                  <dd class="font-medium text-slate-900">
+                    {ssrResult.recommendedReturn.alightStopName}
+                  </dd>
+                </div>
+                <div class="flex gap-2">
+                  <dt class="w-16 shrink-0 font-semibold text-slate-500">行先</dt>
+                  <dd>{ssrResult.recommendedReturn.headsign}</dd>
+                </div>
+              </dl>
+              <div class="mt-3 border-t border-slate-100 pt-2.5 text-xs">
+                <a
+                  href={ssrResult.recommendedReturn.timetablePdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-semibold text-alps-700 underline underline-offset-2 hover:text-alps-900"
+                >
+                  公式時刻表 PDF（{ssrResult.recommendedReturn.routeName}）を確認 ↗
+                </a>
+              </div>
+            </article>
+          </div>
+        )}
+
+        <!-- SSR Facility Access Basis & Official Info Card -->
+        <article class="rounded-2xl border border-slate-200 bg-white p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-alps-50 px-2.5 py-0.5 text-xs font-semibold text-alps-800 ring-1 ring-alps-200">
+                  {ssrResult.facility.categoryLabel}
+                </span>
+                {ssrResult.facility.mhlwVerification && (
+                  <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                    厚労省 医療情報ネット照合済み（ID: {ssrResult.facility.mhlwVerification.facilityId}）
+                  </span>
+                )}
+              </div>
+              <h3 class="mt-2 text-lg font-bold text-slate-900">
+                {ssrResult.facility.officialName}
+              </h3>
+              <p class="mt-0.5 text-xs text-slate-600">
+                所在地: {ssrResult.facility.address}（{ssrResult.facility.areaLabel}）
+              </p>
+            </div>
+            <a
+              href={ssrResult.facility.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center rounded-xl bg-alps-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-alps-800"
+            >
+              {ssrResult.facility.officialUrlLabel} ↗
+            </a>
+          </div>
+
+          <div class="mt-4 grid gap-3 border-t border-slate-100 pt-4 text-xs sm:grid-cols-2">
+            <div class="rounded-xl bg-slate-50 p-3">
+              <p class="font-semibold text-slate-800">最寄りバス停と徒歩距離の根拠</p>
+              <p class="mt-1 font-medium text-alps-900">
+                対象停留所: {ssrResult.facility.nearestStopNames.join(" ／ ")}
+              </p>
+              <p class="mt-1 leading-relaxed text-slate-600">
+                {ssrResult.facility.walkingAccessBasis}
+              </p>
+            </div>
+            <div class="rounded-xl bg-amber-50/70 p-3">
+              <p class="font-semibold text-amber-950">診療時間・営業時間について</p>
+              <p class="mt-1 leading-relaxed text-amber-900">
+                {ssrResult.facility.hoursNotice}
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Official Links & Service Comparison -->
+    <section class="grid gap-6 lg:grid-cols-2">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900">
+          臨時運休・遅延・最新時刻表の確認リンク
+        </h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+          {dataset.notice}
+        </p>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a
+              href={dataset.officialLinks.matsumotoRouteAndTimetable}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-alps-700 underline underline-offset-2 hover:text-alps-900"
+            >
+              松本市 市内バス路線図・時刻表（公式） ↗
+            </a>
+          </li>
+          <li>
+            <a
+              href={dataset.officialLinks.alpicoServiceAlerts}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-alps-700 underline underline-offset-2 hover:text-alps-900"
+            >
+              アルピコ交通 路線バス運行情報（松本エリア） ↗
+            </a>
+          </li>
+          <li>
+            <a
+              href={dataset.officialLinks.guruttoBusLocation}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-alps-700 underline underline-offset-2 hover:text-alps-900"
+            >
+              ぐるっとまつもとバス バス位置情報（バスロケーション） ↗
+            </a>
+          </li>
+        </ul>
+      </article>
+
+      <article class="rounded-2xl border border-alps-200 bg-alps-50/60 p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900">
+          「松本 最終バス・カウントダウン」との使い分け
+        </h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+          目的に応じて2つのバス案内ページを使い分けられます。
+        </p>
+        <div class="mt-3 space-y-2.5 text-xs">
+          <div class="rounded-xl border border-alps-200 bg-white p-3">
+            <p class="font-bold text-alps-950">このページ（日中の往復バス案内）</p>
+            <p class="mt-1 text-slate-600">
+              通院・買い物で「昼間に乗換えなしで行って、用事のあと同じ日に帰れるか」を往路・復路ペアで確認する時に使います（初版12路線・9施設）。
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-bold text-slate-900">松本 最終バス・カウントダウン</p>
+              <a
+                href="/last-bus/"
+                class="font-semibold text-alps-700 underline underline-offset-2 hover:text-alps-900"
+              >
+                /last-bus/ を開く →
+              </a>
+            </div>
+            <p class="mt-1 text-slate-600">
+              仕事・飲み会・観光の帰りに「今日の終バスまであと何分か」「今から乗れる最終便」を全34路線・全674停留所から調べる時に使います。
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Pilot Routes, Uncovered Routes, Non-GTFS Transit -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 class="text-base font-bold text-slate-900">
+        初版収録路線（12路線）と対象外の路線・交通機関
+      </h2>
+
+      <div class="mt-4">
+        <h3 class="text-xs font-bold tracking-wider text-slate-500 uppercase">
+          初版収録の12路線（公式時刻表PDFリンク付き）
+        </h3>
+        <div class="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {dataset.routes.map((route) => (
+            <a
+              href={route.timetablePdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs transition hover:border-alps-400 hover:bg-alps-50/40"
+            >
+              <span class="flex min-w-0 items-center gap-2">
+                <span
+                  class="inline-block h-3 w-3 shrink-0 rounded-full ring-1 ring-slate-300"
+                  style={`background-color: #${route.color};`}
+                  aria-hidden="true"
+                />
+                <span class="truncate font-semibold text-slate-900">{route.name}</span>
+              </span>
+              <span class="shrink-0 font-medium text-alps-700">PDF ↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <details class="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+        <summary class="cursor-pointer text-xs font-bold text-slate-800">
+          初版未収録のぐるっとまつもとバス（{dataset.stats.uncoveredRouteCount}路線）・GTFS対象外交通機関（{dataset.nonGtfsTransit.length}種別）を表示
+        </summary>
+        <div class="mt-3 space-y-4 text-xs">
+          <div>
+            <p class="font-semibold text-slate-700">
+              未収録の GTFS-JP 路線（{dataset.uncoveredRoutes.length}路線）
+            </p>
+            <p class="mt-1 text-slate-600">
+              {dataset.uncoveredRoutes.map((r) => r.name).join(" ／ ")}
+            </p>
+          </div>
+          <div>
+            <p class="font-semibold text-slate-700">
+              GTFS-JP 以外の交通機関（鉄道・高速バス・地域振興バス・オンデマンド交通）
+            </p>
+            <ul class="mt-2 grid gap-2 sm:grid-cols-2">
+              {dataset.nonGtfsTransit.map((item) => (
+                <li class="rounded-lg border border-slate-200 bg-white p-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-slate-900">{item.name}</span>
+                    <a
+                      href={item.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="shrink-0 font-medium text-alps-700 underline hover:text-alps-900"
+                    >
+                      公式 ↗
+                    </a>
+                  </div>
+                  <p class="mt-1 text-slate-600">{item.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <script
+    id="daytime-bus-data"
+    type="application/json"
+    set:html={embeddedJson}
+  />
+
+  <script>
+    import {
+      DAYTIME_DEMO_PRESETS,
+      evaluatePlanSafely,
+      formatDurationMinutes,
+      formatMinutesToHHMM,
+      formatStopWithPlatform,
+      formatYmdWithWeekday,
+      resolveInitialQueryFromParams,
+      sanitizeExternalHref,
+      STATUS_PRESENTATION,
+    } from "@/lib/daytime-bus-client";
+    import type {
+      DaytimeDirectLeg,
+      DaytimePlanQuery,
+      DaytimePlanResult,
+    } from "@/lib/daytime-bus-engine";
+    import type { DaytimeBusDataset } from "@/lib/daytime-bus-schema";
+
+    function el<K extends keyof HTMLElementTagNameMap>(
+      tag: K,
+      className?: string,
+      textContent?: string,
+    ): HTMLElementTagNameMap[K] {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (textContent !== undefined) node.textContent = textContent;
+      return node;
+    }
+
+    function normalizeHexColor(hex: string, fallback: string): string {
+      return /^[0-9A-Fa-f]{6}$/.test(hex) ? `#${hex}` : fallback;
+    }
+
+    function createExternalLink(
+      href: string,
+      label: string,
+      className: string,
+    ): HTMLAnchorElement {
+      const a = el("a", className, label);
+      a.href = sanitizeExternalHref(href);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      return a;
+    }
+
+    function createLegCard(
+      leg: DaytimeDirectLeg,
+      roleLabel: string,
+      roleBadgeClass: string,
+      borderClass: string,
+    ): HTMLElement {
+      const article = el(
+        "article",
+        `rounded-2xl border-2 bg-white p-5 ${borderClass}`,
+      );
+
+      const header = el("div", "flex flex-wrap items-center justify-between gap-2");
+      header.append(el("span", `rounded-full px-2.5 py-0.5 text-xs font-bold ${roleBadgeClass}`, roleLabel));
+
+      const routeBadge = el("span", "rounded-full px-2.5 py-0.5 text-xs font-bold", leg.routeName);
+      routeBadge.style.backgroundColor = normalizeHexColor(leg.routeColor, "#244666");
+      routeBadge.style.color = normalizeHexColor(leg.routeTextColor, "#FFFFFF");
+      header.append(routeBadge);
+      article.append(header);
+
+      const timeRow = el(
+        "p",
+        "mt-3 font-mono text-2xl font-bold text-slate-900 tabular-nums",
+      );
+      timeRow.append(
+        document.createTextNode(
+          `${formatMinutesToHHMM(leg.departureMinutes)}発 → ${formatMinutesToHHMM(leg.arrivalMinutes)}着`,
+        ),
+      );
+      timeRow.append(
+        el(
+          "span",
+          "ml-2 text-sm font-semibold text-slate-600",
+          `（${formatDurationMinutes(leg.durationMinutes)}）`,
+        ),
+      );
+      article.append(timeRow);
+
+      const dl = el("dl", "mt-3 space-y-1.5 text-xs text-slate-700");
+      const rows: Array<[string, string, boolean]> = [
+        ["乗車", formatStopWithPlatform(leg.boardStopName, leg.boardPlatformCode), true],
+        ["降車", leg.alightStopName, true],
+        ["行先", leg.headsign, false],
+        ["ダイヤ", `${leg.serviceDaysLabel}${leg.isCircular ? "（循環路線）" : ""}`, false],
+      ];
+      for (const [term, desc, strong] of rows) {
+        const row = el("div", "flex gap-2");
+        row.append(el("dt", "w-16 shrink-0 font-semibold text-slate-500", term));
+        row.append(el("dd", strong ? "font-medium text-slate-900" : undefined, desc));
+        dl.append(row);
+      }
+      article.append(dl);
+
+      const footer = el("div", "mt-3 border-t border-slate-100 pt-2.5 text-xs");
+      footer.append(
+        createExternalLink(
+          leg.timetablePdfUrl,
+          `公式時刻表 PDF（${leg.routeName}）を確認 ↗`,
+          "font-semibold text-alps-700 underline underline-offset-2 hover:text-alps-900",
+        ),
+      );
+      article.append(footer);
+
+      return article;
+    }
+
+    function createNoReturnCard(): HTMLElement {
+      const box = el(
+        "article",
+        "flex flex-col justify-between rounded-2xl border-2 border-rose-200 bg-rose-50/70 p-5 text-rose-950",
+      );
+      const top = el("div");
+      top.append(
+        el(
+          "span",
+          "inline-flex rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white",
+          "復路（帰り）案内不可",
+        ),
+      );
+      top.append(
+        el(
+          "h4",
+          "mt-3 text-base font-bold",
+          "条件に合う帰りの直通バスがありません",
+        ),
+      );
+      top.append(
+        el(
+          "p",
+          "mt-1.5 text-xs leading-relaxed text-rose-900",
+          "往路のみ乗って現地で帰れなくなる案内を防ぐため、復路便は表示しません。日付・帰りの目安時刻を変更するか、公式時刻表をご確認ください。",
+        ),
+      );
+      box.append(top);
+      return box;
+    }
+
+    function createAlternativesDetails(
+      title: string,
+      legs: readonly DaytimeDirectLeg[],
+    ): HTMLElement {
+      const details = el(
+        "details",
+        "rounded-2xl border border-slate-200 bg-slate-50/70 p-4",
+      );
+      details.append(
+        el(
+          "summary",
+          "cursor-pointer text-xs font-bold text-slate-800",
+          `${title}（全${legs.length}便）`,
+        ),
+      );
+
+      const list = el("ul", "mt-3 space-y-2 text-xs");
+      for (const leg of legs) {
+        const li = el(
+          "li",
+          "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2",
+        );
+        const left = el("div", "flex flex-wrap items-center gap-2");
+        left.append(
+          el(
+            "span",
+            "font-mono font-bold text-slate-900 tabular-nums",
+            `${formatMinutesToHHMM(leg.departureMinutes)}発 → ${formatMinutesToHHMM(leg.arrivalMinutes)}着`,
+          ),
+        );
+        left.append(
+          el("span", "text-slate-600", `（${formatDurationMinutes(leg.durationMinutes)}）`),
+        );
+        left.append(
+          el(
+            "span",
+            "rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700",
+            leg.routeName,
+          ),
+        );
+        li.append(left);
+
+        li.append(
+          el(
+            "span",
+            "text-slate-600",
+            `${formatStopWithPlatform(leg.boardStopName, leg.boardPlatformCode)} → ${leg.alightStopName}`,
+          ),
+        );
+        list.append(li);
+      }
+      details.append(list);
+      return details;
+    }
+
+    function createFacilityCard(result: DaytimePlanResult): HTMLElement {
+      const f = result.facility;
+      const article = el(
+        "article",
+        "rounded-2xl border border-slate-200 bg-white p-5",
+      );
+      const top = el("div", "flex flex-wrap items-center justify-between gap-3");
+      const metaCol = el("div");
+      const badges = el("div", "flex flex-wrap items-center gap-2");
+      badges.append(
+        el(
+          "span",
+          "rounded-full bg-alps-50 px-2.5 py-0.5 text-xs font-semibold text-alps-800 ring-1 ring-alps-200",
+          f.categoryLabel,
+        ),
+      );
+      if (f.mhlwVerification) {
+        badges.append(
+          el(
+            "span",
+            "rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200",
+            `厚労省 医療情報ネット照合済み（ID: ${f.mhlwVerification.facilityId}）`,
+          ),
+        );
+      }
+      metaCol.append(badges);
+      metaCol.append(el("h3", "mt-2 text-lg font-bold text-slate-900", f.officialName));
+      metaCol.append(
+        el("p", "mt-0.5 text-xs text-slate-600", `所在地: ${f.address}（${f.areaLabel}）`),
+      );
+      top.append(metaCol);
+
+      top.append(
+        createExternalLink(
+          f.officialUrl,
+          `${f.officialUrlLabel} ↗`,
+          "inline-flex items-center rounded-xl bg-alps-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-alps-800",
+        ),
+      );
+      article.append(top);
+
+      const grid = el("div", "mt-4 grid gap-3 border-t border-slate-100 pt-4 text-xs sm:grid-cols-2");
+
+      const basisBox = el("div", "rounded-xl bg-slate-50 p-3");
+      basisBox.append(el("p", "font-semibold text-slate-800", "最寄りバス停と徒歩距離の根拠"));
+      basisBox.append(
+        el("p", "mt-1 font-medium text-alps-900", `対象停留所: ${f.nearestStopNames.join(" ／ ")}`),
+      );
+      basisBox.append(el("p", "mt-1 leading-relaxed text-slate-600", f.walkingAccessBasis));
+      grid.append(basisBox);
+
+      const hoursBox = el("div", "rounded-xl bg-amber-50/70 p-3");
+      hoursBox.append(el("p", "font-semibold text-amber-950", "診療時間・営業時間について"));
+      hoursBox.append(el("p", "mt-1 leading-relaxed text-amber-900", f.hoursNotice));
+      grid.append(hoursBox);
+
+      article.append(grid);
+      return article;
+    }
+
+    function renderPlanResult(
+      container: HTMLElement,
+      result: DaytimePlanResult,
+      dataset: DaytimeBusDataset,
+    ): void {
+      container.replaceChildren();
+      const pres = STATUS_PRESENTATION[result.status];
+
+      // 1. Status banner
+      const banner = el("div", `rounded-2xl border p-5 ${pres.containerClass}`);
+      const badgeRow = el("div", "flex flex-wrap items-center gap-2");
+      badgeRow.append(
+        el("span", `rounded-full px-3 py-1 text-xs font-bold ${pres.badgeClass}`, pres.badgeLabel),
+      );
+      badgeRow.append(
+        el(
+          "span",
+          "rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200",
+          `${formatYmdWithWeekday(result.dateYmd, result.weekday)} / ${result.dayPatternLabel}`,
+        ),
+      );
+      banner.append(badgeRow);
+      banner.append(el("h3", "mt-3 text-lg font-bold", result.statusHeading));
+      banner.append(el("p", "mt-1.5 text-sm leading-relaxed", result.statusDescription));
+
+      if (result.status === "uncovered_route") {
+        const info = el("div", "mt-3 rounded-xl bg-white/85 p-3 text-xs text-slate-800");
+        if (result.uncoveredRoutesForOrigin.length > 0) {
+          info.append(
+            el(
+              "p",
+              "font-semibold",
+              `この停留所を通る未収録路線: ${result.uncoveredRoutesForOrigin.join("・")}`,
+            ),
+          );
+        }
+        const linkWrap = el("p", "mt-1.5");
+        linkWrap.append(
+          createExternalLink(
+            dataset.officialLinks.matsumotoRouteAndTimetable,
+            "松本市 市内バス路線図・時刻表で調べる ↗",
+            "font-semibold text-alps-700 underline underline-offset-2 hover:text-alps-900",
+          ),
+        );
+        info.append(linkWrap);
+        banner.append(info);
+      }
+
+      if (result.status === "suspended_day" && result.nextOperatingDate) {
+        const nextBox = el("div", "mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-white/85 p-3 text-xs text-slate-800");
+        nextBox.append(
+          el(
+            "span",
+            "font-semibold",
+            `次回運行予定: ${formatYmdWithWeekday(result.nextOperatingDate.ymd, result.nextOperatingDate.weekday)}（${result.nextOperatingDate.dayPatternLabel}）`,
+          ),
+        );
+        const jumpBtn = el(
+          "button",
+          "rounded-lg bg-alps-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-alps-800",
+          "この日の時刻を調べる",
+        );
+        jumpBtn.type = "button";
+        jumpBtn.dataset.jumpNextDate = result.nextOperatingDate.ymd;
+        nextBox.append(jumpBtn);
+        banner.append(nextBox);
+      }
+
+      container.append(banner);
+
+      // 2. Round-trip or Outbound-only cards (never show unusable return buses)
+      if (result.status === "roundtrip_available" && result.recommendedOutbound && result.recommendedReturn) {
+        const grid = el("div", "grid gap-4 md:grid-cols-2");
+        grid.append(
+          createLegCard(
+            result.recommendedOutbound,
+            "往路（行き）おすすめ",
+            "bg-emerald-100 text-emerald-900",
+            "border-emerald-200",
+          ),
+        );
+        grid.append(
+          createLegCard(
+            result.recommendedReturn,
+            "復路（帰り）おすすめ",
+            "bg-alps-100 text-alps-900",
+            "border-alps-200",
+          ),
+        );
+        container.append(grid);
+
+        const altGrid = el("div", "grid gap-4 md:grid-cols-2");
+        altGrid.append(
+          createAlternativesDetails("往路の条件内候補", result.usableOutboundTrips),
+        );
+        altGrid.append(
+          createAlternativesDetails("復路の条件内候補", result.usableReturnTrips),
+        );
+        container.append(altGrid);
+      } else if (result.status === "no_return_bus" && result.recommendedOutbound) {
+        const grid = el("div", "grid gap-4 md:grid-cols-2");
+        grid.append(
+          createLegCard(
+            result.recommendedOutbound,
+            "往路（行き・参考）",
+            "bg-amber-100 text-amber-900",
+            "border-amber-200",
+          ),
+        );
+        grid.append(createNoReturnCard());
+        container.append(grid);
+      }
+
+      // 3. Facility card
+      container.append(createFacilityCard(result));
+    }
+
+    interface DaytimeBusDomRefs {
+      dataset: DaytimeBusDataset;
+      formEl: HTMLFormElement;
+      originInput: HTMLInputElement;
+      facilitySelect: HTMLSelectElement;
+      dateInput: HTMLInputElement;
+      arriveInput: HTMLInputElement;
+      returnInput: HTMLInputElement;
+      errorBanner: HTMLElement;
+      snapshotNote: HTMLElement;
+      resultRoot: HTMLElement;
+    }
+
+    function setupDaytimeBusClient(refs: DaytimeBusDomRefs): void {
+      const {
+        dataset,
+        formEl,
+        originInput,
+        facilitySelect,
+        dateInput,
+        arriveInput,
+        returnInput,
+        errorBanner,
+        snapshotNote,
+        resultRoot,
+      } = refs;
+      const presetButtons = [
+        ...document.querySelectorAll<HTMLButtonElement>("[data-demo-preset]"),
+      ];
+
+      function updatePresetHighlight(activePresetId: string | null): void {
+        for (const btn of presetButtons) {
+          const isActive = btn.dataset.demoPreset === activePresetId;
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+          btn.className = isActive
+            ? "flex flex-col items-start rounded-xl border border-alps-700 bg-alps-900 p-3 text-left text-white shadow-sm transition"
+            : "flex flex-col items-start rounded-xl border border-slate-200 bg-white p-3 text-left text-slate-900 transition hover:border-alps-400 hover:bg-alps-50/50";
+          const spans = btn.querySelectorAll("span");
+          if (spans[0]) {
+            spans[0].className = isActive
+              ? "inline-flex rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white"
+              : "inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700";
+          }
+          if (spans[2]) {
+            spans[2].className = isActive
+              ? "mt-1 text-[11px] leading-snug text-alps-100"
+              : "mt-1 text-[11px] leading-snug text-slate-600";
+          }
+        }
+      }
+
+      function readFormQuery(): DaytimePlanQuery {
+        return {
+          originStopName: originInput.value,
+          facilityId: facilitySelect.value,
+          dateYmd: dateInput.value,
+          arriveByTime: arriveInput.value,
+          returnAfterTime: returnInput.value,
+        };
+      }
+
+      function applyQueryToForm(q: DaytimePlanQuery): void {
+        originInput.value = q.originStopName;
+        facilitySelect.value = q.facilityId;
+        dateInput.value = q.dateYmd;
+        arriveInput.value = q.arriveByTime;
+        returnInput.value = q.returnAfterTime;
+      }
+
+      function executeSearch(activePresetId: string | null): void {
+        const query = readFormQuery();
+        const outcome = evaluatePlanSafely(dataset, query);
+        if (!outcome.ok || !outcome.result) {
+          errorBanner.textContent =
+            outcome.errorMessage ?? "入力値を確認してください。";
+          errorBanner.classList.remove("hidden");
+          return;
+        }
+        errorBanner.classList.add("hidden");
+        updatePresetHighlight(activePresetId);
+        renderPlanResult(resultRoot, outcome.result, dataset);
+        snapshotNote.textContent = `検索条件: ${formatYmdWithWeekday(outcome.result.dateYmd, outcome.result.weekday)}・${outcome.result.dayPatternLabel}（${outcome.result.originStopName || "未指定"} → ${outcome.result.facility.name}）`;
+      }
+
+      formEl.addEventListener("submit", (event) => {
+        event.preventDefault();
+        executeSearch(null);
+      });
+
+      for (const input of [facilitySelect, dateInput, arriveInput, returnInput]) {
+        input.addEventListener("change", () => executeSearch(null));
+      }
+
+      originInput.addEventListener("change", () => executeSearch(null));
+
+      for (const btn of presetButtons) {
+        btn.addEventListener("click", () => {
+          const preset = DAYTIME_DEMO_PRESETS.find(
+            (p) => p.id === btn.dataset.demoPreset,
+          );
+          if (!preset) return;
+          applyQueryToForm(preset.query);
+          executeSearch(preset.id);
+        });
+      }
+
+      for (const chip of document.querySelectorAll<HTMLButtonElement>("[data-origin-chip]")) {
+        chip.addEventListener("click", () => {
+          const name = chip.dataset.originChip;
+          if (!name) return;
+          originInput.value = name;
+          executeSearch(null);
+        });
+      }
+
+      for (const tBtn of document.querySelectorAll<HTMLButtonElement>("[data-time-preset-arrive]")) {
+        tBtn.addEventListener("click", () => {
+          const arr = tBtn.dataset.timePresetArrive;
+          const ret = tBtn.dataset.timePresetReturn;
+          if (arr) arriveInput.value = arr;
+          if (ret) returnInput.value = ret;
+          executeSearch(null);
+        });
+      }
+
+      resultRoot.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLButtonElement)) return;
+        const nextDate = target.dataset.jumpNextDate;
+        if (!nextDate) return;
+        dateInput.value = nextDate;
+        executeSearch(null);
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const initialPresetParam = params.get("preset");
+      const resolvedQuery = resolveInitialQueryFromParams(
+        params,
+        dataset,
+        DAYTIME_DEMO_PRESETS[0].query.dateYmd,
+      );
+      applyQueryToForm(resolvedQuery);
+      executeSearch(
+        initialPresetParam ??
+          (params.toString() === "" ? DAYTIME_DEMO_PRESETS[0].id : null),
+      );
+    }
+
+    const dataEl = document.getElementById("daytime-bus-data");
+    const formEl = document.getElementById("daytime-search-form");
+    const originInput = document.getElementById("origin-stop-input");
+    const facilitySelect = document.getElementById("facility-select");
+    const dateInput = document.getElementById("trip-date-input");
+    const arriveInput = document.getElementById("arrive-by-input");
+    const returnInput = document.getElementById("return-after-input");
+    const errorBanner = document.getElementById("form-error-banner");
+    const snapshotNote = document.getElementById("result-snapshot-note");
+    const resultRoot = document.getElementById("plan-result-root");
+
+    if (
+      dataEl instanceof HTMLScriptElement &&
+      formEl instanceof HTMLFormElement &&
+      originInput instanceof HTMLInputElement &&
+      facilitySelect instanceof HTMLSelectElement &&
+      dateInput instanceof HTMLInputElement &&
+      arriveInput instanceof HTMLInputElement &&
+      returnInput instanceof HTMLInputElement &&
+      errorBanner instanceof HTMLElement &&
+      snapshotNote instanceof HTMLElement &&
+      resultRoot instanceof HTMLElement
+    ) {
+      setupDaytimeBusClient({
+        dataset: JSON.parse(dataEl.textContent || "{}") as DaytimeBusDataset,
+        formEl,
+        originInput,
+        facilitySelect,
+        dateInput,
+        arriveInput,
+        returnInput,
+        errorBanner,
+        snapshotNote,
+        resultRoot,
+      });
+    }
+  </script>
+</BaseLayout>
