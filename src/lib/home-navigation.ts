@@ -2,6 +2,7 @@ import type { ServiceMeta } from "./schemas";
 
 export type PurposeEntryId =
   | "live-and-commute"
+  | "errands-without-car"
   | "study-and-work"
   | "explore-town"
   | "head-to-mountains"
@@ -71,6 +72,19 @@ export const PURPOSE_ENTRY_SPECS: readonly PurposeEntrySpec[] = [
         serviceId: "sentou",
         sceneDescription:
           "日常で使える街の銭湯や日帰り温泉の営業時間・今日これから入れるかを検索",
+      },
+    ],
+  },
+  {
+    id: "errands-without-car",
+    title: "車を使わず通院・買い物に行く",
+    scene:
+      "病院・診療所やスーパーなどへ、日中にバスと徒歩で往復したい人。行きに間に合う便と用事のあとの帰り便をまとめて確認したい。",
+    services: [
+      {
+        serviceId: "daytime-bus",
+        sceneDescription:
+          "出発停留所・日付・到着希望時刻と帰りの目安時刻から、乗換えなしの往路・復路と最寄り停留所を確認（初版12路線・9施設）",
       },
     ],
   },
@@ -175,7 +189,7 @@ function resolveServiceLink(
 }
 
 /**
- * Resolves the top page's 5 purpose-based entries and standalone weather comparison
+ * Resolves the top page's 6 purpose-based entries and standalone weather comparison
  * against active (`published` or `beta`) services from the `services` collection.
  */
 export function resolveHomeNavigation(
