@@ -1,0 +1,18 @@
+{
+  "id": "area-compare",
+  "title": "松本の暮らしエリア比較",
+  "summary": "松本市35地区から候補2地区を選び、地区別人口・世帯数・年齢構成、主な駅・バス停、図書館・公民館などの公共施設を同一時点で横並び比較。各地区の公式情報・ハザードマップ・移住相談へ案内します。",
+  "status": "published",
+  "path": "/area-compare/",
+  "datasets": [
+    "matsumoto-district-population",
+    "matsumoto-public-facilities",
+    "matsumoto-linkdata-facilities",
+    "matsumoto-gtfs-jp",
+    "mlit-ksj-railway",
+    "estat-matsumoto-small-areas"
+  ],
+  "tags": ["移住・転入", "地区比較", "人口統計", "公共施設", "交通"],
+  "publishedAt": "2026-12-02",
+  "issueUrl": "https://github.com/raichonomichi/matsumoto-opendata/issues/20"
+}
