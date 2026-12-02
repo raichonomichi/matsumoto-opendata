@@ -1,0 +1,3057 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-02",
+  "site": "https://modata.raichonomichi.net",
+  "notice": "本ページの開館時間表示は、松本市公式案内・各施設公式情報をもとにした通常スケジュールの参考表示です。臨時休館・行事貸切・学校休業日の変動・冬季閉鎖等があるため、当日の開館を保証するものではありません。お出かけ前に必ず各施設の公式ページをご確認ください。",
+  "holidays": {
+    "2026-01-01": "元日",
+    "2026-01-12": "成人の日",
+    "2026-02-11": "建国記念の日",
+    "2026-02-23": "天皇誕生日",
+    "2026-03-20": "春分の日",
+    "2026-04-29": "昭和の日",
+    "2026-05-03": "憲法記念日",
+    "2026-05-04": "みどりの日",
+    "2026-05-05": "こどもの日",
+    "2026-05-06": "休日",
+    "2026-07-20": "海の日",
+    "2026-08-11": "山の日",
+    "2026-09-21": "敬老の日",
+    "2026-09-22": "休日",
+    "2026-09-23": "秋分の日",
+    "2026-10-12": "スポーツの日",
+    "2026-11-03": "文化の日",
+    "2026-11-23": "勤労感謝の日",
+    "2027-01-01": "元日",
+    "2027-01-11": "成人の日",
+    "2027-02-11": "建国記念の日",
+    "2027-02-23": "天皇誕生日",
+    "2027-03-21": "春分の日",
+    "2027-03-22": "休日",
+    "2027-04-29": "昭和の日",
+    "2027-05-03": "憲法記念日",
+    "2027-05-04": "みどりの日",
+    "2027-05-05": "こどもの日",
+    "2027-07-19": "海の日",
+    "2027-08-11": "山の日",
+    "2027-09-20": "敬老の日",
+    "2027-09-23": "秋分の日",
+    "2027-10-11": "スポーツの日",
+    "2027-11-03": "文化の日",
+    "2027-11-23": "勤労感謝の日"
+  },
+  "officialLinks": {
+    "kosodateSpaces": "https://www.city.matsumoto.nagano.jp/site/kosodate/list351-1199.html",
+    "kodomoPlazaGuide": "https://www.city.matsumoto.nagano.jp/site/kosodate/108300.html",
+    "kodomoPlazaLine": "https://www.city.matsumoto.nagano.jp/site/kosodate/168870.html",
+    "jidokanList": "https://www.city.matsumoto.nagano.jp/site/kosodate/2449.html",
+    "tsudoiList": "https://www.city.matsumoto.nagano.jp/site/kosodate/2588.html",
+    "babyRestRoom": "https://www.city.matsumoto.nagano.jp/site/kosodate/2570.html",
+    "cityParks": "https://www.city.matsumoto.nagano.jp/soshiki/84/3292.html"
+  },
+  "sources": {
+    "facilities": {
+      "name": "松本市 公共施設データ（松本デジタルまっぷ）",
+      "sourceUrl": "https://www2.wagmap.jp/matsumoto/OpenData",
+      "license": "CC BY 4.0",
+      "attribution": "松本市 DX推進本部「公共施設データ」（松本デジタルまっぷ公開 / クリエイティブ・コモンズ・ライセンス 表示 4.0 国際）"
+    },
+    "kosodateOfficial": {
+      "name": "松本市 子育て施設・公園公式案内（こどもプラザ・児童館・児童センター・つどいの広場・都市公園）",
+      "sourceUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/list351-1199.html",
+      "license": "その他",
+      "attribution": "松本市公式サイト／社会福祉法人松本市社会福祉協議会／労働者協同組合ワーカーズコープ・センター事業団／株式会社TOYBOX"
+    },
+    "holidays": {
+      "name": "国民の祝日（内閣府 CSV）",
+      "sourceUrl": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+      "license": "政府標準利用規約2.0",
+      "attribution": "内閣府「国民の祝日について（syukujitsu.csv）」"
+    }
+  },
+  "counts": {
+    "total": 37,
+    "indoor": 31,
+    "outdoor": 6,
+    "kodomoPlaza": 5,
+    "jidokanCenter": 26,
+    "park": 6,
+    "tsudoiSupported": 19
+  },
+  "count": 37,
+  "facilities": [
+    {
+      "id": "alps-park",
+      "sourceRecordId": "963",
+      "name": "松本市アルプス公園",
+      "venueType": "outdoor",
+      "category": "park",
+      "categoryLabel": "公園",
+      "areaGroup": "central",
+      "district": "白板",
+      "address": "松本市蟻ヶ崎2455-11",
+      "phone": null,
+      "lat": 36.2627470521823,
+      "lng": 137.955171317532,
+      "feeText": "入園無料（山と自然博物館・小鳥と小動物の森も無料／ドリームコースター有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "乳幼児〜小学生まで利用可（子供冒険広場・小鳥と小動物の森・博物館／コースターは未就学児2人乗りに保護者同乗可）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般入園は予約不要（団体利用・行為許可等は事前申請要。ドリームコースターは現地券売・雨天中止）",
+      "usageConditions": [
+        "公園敷地内は全面禁煙・ゴミは持ち帰り（テント・サンシェイド・キャンプ禁止）",
+        "小鳥と小動物の森はペット同伴入園不可（ふれあい広場は工事休止案内あり）",
+        "山と自然博物館の授乳室は無料エリアにありますが、利用時は職員へ声掛け要"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "available",
+          "detail": "園内「山と自然博物館」授乳室にベビーベッドあり（9:00〜17:00・毎週火曜および12/29〜1/3休館、利用時声掛け要）"
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "園内「山と自然博物館」に授乳室・調乳用のお湯提供あり（9:00〜17:00・毎週火曜および12/29〜1/3休館、無料エリア）"
+        },
+        "parking": {
+          "status": "available",
+          "detail": "普通車・大型バス駐車場あり（南入口・東入口・北入口。北入口駐車場トイレ等は12/11〜冬季閉鎖）"
+        }
+      },
+      "normalScheduleText": "公園内は終日開放（山と自然博物館 9:00〜17:00／小鳥と小動物の森 9:00〜16:30、11〜3月は16:00まで）",
+      "closedDaysText": "公園は年中無休（山と自然博物館は毎週火曜・12/29〜1/3休館、祝日の場合は翌平日休館）",
+      "temporaryClosureNotice": "※通常開放の参考情報です。12/11〜一部トイレ冬季閉鎖（北入口駐車場・花の丘・香りの森）、気温により16時頃〜夜間閉鎖の場合、また展望台建て替え工事や年次点検停電等の臨時制限があるため、訪問前に公式案内をご確認ください。",
+      "schedule": {
+        "kind": "outdoor_open",
+        "subFacilityHoursNote": "博物館 9:00〜17:00（火曜・年末年始休）／小鳥と小動物の森 9:00〜16:30（冬〜16:00）／12/11〜一部トイレ冬季閉鎖"
+      },
+      "officialUrl": "https://toybox-net.jp/alpspark/",
+      "sourceUpdatedAt": "2026-11-14",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 1
+    },
+    {
+      "id": "chikuma-kodomo-plaza",
+      "sourceRecordId": "677",
+      "name": "筑摩こどもプラザ",
+      "venueType": "indoor",
+      "category": "kodomo_plaza",
+      "categoryLabel": "こどもプラザ",
+      "areaGroup": "central",
+      "district": "庄内",
+      "address": "松本市筑摩1丁目13番22号",
+      "phone": "0263-29-3400",
+      "lat": 36.2221778246916,
+      "lng": 137.977645430822,
+      "feeText": "無料",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "unavailable"
+      },
+      "targetAgeSummary": "就学前（主に入園前）の幼児と保護者・妊娠中の方等（小学生は対象外／市外在住・里帰りも利用可）",
+      "reservationStatus": "registration_required",
+      "reservationDetail": "初回LINE事前登録が必要（スマホがない場合は施設用紙で登録可）。サークル利用は事前登録・予約要。定員制イベント開催中は参加者のみ利用可。",
+      "usageConditions": [
+        "館内は土足厳禁・入館時は手洗いと手指消毒が必要",
+        "館内での携帯電話・スマートフォンの使用はご遠慮ください",
+        "水分補給は荷物置き場前、軽食は11:30〜13:00に職員へ相談のうえ可",
+        "発熱・鼻水・咳等の症状がある場合や、通園先が感染症で休園・クラス閉鎖中は利用不可"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "available",
+          "detail": "ベビーベッド等あり（使用済みおむつは持ち帰り／公式案内 108300.html 明記）"
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "授乳室あり（利用時は職員へお声がけ／公式案内 108300.html 明記）"
+        },
+        "parking": {
+          "status": "available",
+          "detail": "40台"
+        }
+      },
+      "normalScheduleText": "月〜金 8:30〜17:00（16:30〜夕方のお楽しみタイム）",
+      "closedDaysText": "土曜・日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。定員制・事前申込制のイベント開催中は行事参加者のみの利用となるほか、社会情勢や感染症等による臨時休館・時間変更の可能性があるため、来館前に公式案内やLINEの混雑・行事案内をご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "defaultWindow": {
+          "openMinutes": 510,
+          "closeMinutes": 1020
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/108300.html",
+      "sourceUpdatedAt": "2026-04-01",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 1
+    },
+    {
+      "id": "yoshikawa-kodomo-plaza",
+      "sourceRecordId": null,
+      "name": "芳川こどもプラザ（あんさんぶる）",
+      "venueType": "indoor",
+      "category": "kodomo_plaza",
+      "categoryLabel": "こどもプラザ",
+      "areaGroup": "south",
+      "district": "芳川",
+      "address": "松本市村井町南2-21-45",
+      "phone": "0263-86-1055",
+      "lat": 36.1759191,
+      "lng": 137.9623325,
+      "feeText": "無料",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "unavailable"
+      },
+      "targetAgeSummary": "就学前（主に入園前）の幼児と保護者・妊娠中の方等（小学生は対象外／市外在住・里帰りも利用可）",
+      "reservationStatus": "registration_required",
+      "reservationDetail": "初回LINE事前登録が必要（スマホがない場合は施設用紙で登録可）。サークル利用は事前登録・予約要。定員制イベント開催中は参加者のみ利用可。",
+      "usageConditions": [
+        "館内は土足厳禁・入館時は手洗いと手指消毒が必要",
+        "館内での携帯電話・スマートフォンの使用はご遠慮ください",
+        "水分補給は荷物置き場前、軽食は11:30〜13:00に職員へ相談のうえ可",
+        "発熱・鼻水・咳等の症状がある場合や、通園先が感染症で休園・クラス閉鎖中は利用不可"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "available",
+          "detail": "ベビーベッド等あり（使用済みおむつは持ち帰り／公式案内 108300.html 明記）"
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "授乳室あり（利用時は職員へお声がけ／公式案内 108300.html 明記）"
+        },
+        "parking": {
+          "status": "available",
+          "detail": "イオンタウン松本村井駐車場"
+        }
+      },
+      "normalScheduleText": "火〜日 9:00〜17:00（土日・祝も通常開館／16:30〜お楽しみタイム）",
+      "closedDaysText": "月曜休館（月曜が祝日の場合は開館し翌平日休館）、年末年始",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。定員制・事前申込制のイベント開催中は行事参加者のみの利用となるほか、社会情勢や感染症等による臨時休館・時間変更の可能性があるため、来館前に公式案内やLINEの混雑・行事案内をご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 540,
+          "closeMinutes": 1020
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": false,
+        "mondayHolidayRule": "open_and_close_next_weekday",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/108300.html",
+      "sourceUpdatedAt": "2026-04-01",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 1
+    },
+    {
+      "id": "agata-no-mori-park",
+      "sourceRecordId": "961",
+      "name": "あがたの森公園",
+      "venueType": "outdoor",
+      "category": "park",
+      "categoryLabel": "公園",
+      "areaGroup": "central",
+      "district": "第三",
+      "address": "松本市県3丁目2102番15",
+      "phone": null,
+      "lat": 36.2309305665313,
+      "lng": 137.984191122147,
+      "feeText": "入園無料",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "乳幼児〜小学生まで利用可（芝生広場「平和ひろば」・散策路／隣接のあがたの森文化会館に赤ちゃん休憩室あり）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "公園の散策・広場利用は予約不要（文化会館の貸室や広場を専用・イベント利用する場合のみ要申請）",
+      "usageConditions": [
+        "公園自体は常時開放。授乳・おむつ替えは隣接「あがたの森文化会館」（県3-1-1）の開館時間内に利用可",
+        "使用済みおむつ等のゴミは持ち帰り"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "available",
+          "detail": "公園内「あがたの森文化会館」バリアフリートイレ（2か所）におむつ替えベッドあり（文化会館開館時間のみ：9:00〜22:00、日曜〜17:00／月・祝・12/29〜1/3休館）"
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "公園内「あがたの森文化会館」で職員案内による授乳場所・調乳用のお湯提供あり（文化会館開館時間のみ／月・祝・12/29〜1/3休館）"
+        },
+        "parking": {
+          "status": "available",
+          "detail": "無料駐車場あり（公園・文化会館共用 約130台。イベント開催時や週末は混雑・満車注意）"
+        }
+      },
+      "normalScheduleText": "公園内は終日開放（あがたの森文化会館は 9:00〜22:00・日曜〜17:00／あがたの森図書館は火〜金 10:00〜19:00・土日 〜17:00）",
+      "closedDaysText": "公園は年中無休（併設の文化会館・図書館は月曜・祝日・年末年始休館など各施設基準による）",
+      "temporaryClosureNotice": "※通常開放の参考情報です。園内ヒマラヤスギ等の伐採・剪定作業やイベント（クラフトフェア等）による利用制限・駐車場混雑が発生する場合があるため、事前に松本市公式案内をご確認ください。",
+      "schedule": {
+        "kind": "outdoor_open",
+        "subFacilityHoursNote": "文化会館（赤ちゃん休憩室）は月曜・日曜以外の祝日・12/29〜1/3休館"
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/soshiki/84/3292.html",
+      "sourceUpdatedAt": "2026-11-13",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 2
+    },
+    {
+      "id": "komiya-kodomo-plaza",
+      "sourceRecordId": "1561",
+      "name": "小宮こどもプラザ",
+      "venueType": "indoor",
+      "category": "kodomo_plaza",
+      "categoryLabel": "こどもプラザ",
+      "areaGroup": "west",
+      "district": "島内",
+      "address": "松本市島内155番地2",
+      "phone": "0263-47-8310",
+      "lat": 36.2359485499572,
+      "lng": 137.925652543584,
+      "feeText": "無料",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "unavailable"
+      },
+      "targetAgeSummary": "就学前（主に入園前）の幼児と保護者・妊娠中の方等（小学生は対象外／市外在住・里帰りも利用可）",
+      "reservationStatus": "registration_required",
+      "reservationDetail": "初回LINE事前登録が必要（スマホがない場合は施設用紙で登録可）。サークル利用は事前登録・予約要。定員制イベント開催中は参加者のみ利用可。",
+      "usageConditions": [
+        "館内は土足厳禁・入館時は手洗いと手指消毒が必要",
+        "館内での携帯電話・スマートフォンの使用はご遠慮ください",
+        "水分補給は荷物置き場前、軽食は11:30〜13:00に職員へ相談のうえ可",
+        "発熱・鼻水・咳等の症状がある場合や、通園先が感染症で休園・クラス閉鎖中は利用不可"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "available",
+          "detail": "ベビーベッド等あり（使用済みおむつは持ち帰り／公式案内 108300.html 明記）"
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "授乳室あり（利用時は職員へお声がけ／公式案内 108300.html 明記）"
+        },
+        "parking": {
+          "status": "available",
+          "detail": "15台(小宮保育園と共通駐車場)"
+        }
+      },
+      "normalScheduleText": "月〜金 8:30〜17:00（16:30〜夕方のお楽しみタイム）",
+      "closedDaysText": "土曜・日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。定員制・事前申込制のイベント開催中は行事参加者のみの利用となるほか、社会情勢や感染症等による臨時休館・時間変更の可能性があるため、来館前に公式案内やLINEの混雑・行事案内をご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "defaultWindow": {
+          "openMinutes": 510,
+          "closeMinutes": 1020
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/108300.html",
+      "sourceUpdatedAt": "2026-04-01",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 2
+    },
+    {
+      "id": "shinshu-skypark",
+      "sourceRecordId": "1031",
+      "name": "松本平広域公園（信州スカイパーク）",
+      "venueType": "outdoor",
+      "category": "park",
+      "categoryLabel": "公園",
+      "areaGroup": "central",
+      "district": "神林・今井",
+      "address": "松本市神林5300(今井・神林・笹賀・空港東エリア)",
+      "phone": null,
+      "lat": 36.1758811635293,
+      "lng": 137.922918589313,
+      "feeText": "入園無料（競技場・コート等の有料施設を除く）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "乳幼児〜小学生まで利用可（大芝生広場・アスレチック広場・おもしろ自転車広場・ファミリースポーツゾーン南管理棟に授乳室あり）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "公園・芝生広場・遊具・授乳室は予約不要（競技場・球技場・会議室等の有料施設利用は窓口・システム予約要）",
+      "usageConditions": [
+        "公園内はゴミ箱なし（ゴミは各自持ち帰り）。夜間・長時間の駐車は不可",
+        "信州まつもと空港に隣接するため、凧揚げ・ラジコン・小型無人機（ドローン等）・花火は禁止"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "available",
+          "detail": "ファミリースポーツゾーン・南管理棟内（最寄り：第4号駐車場）の授乳室にオムツ替え用ベビーベッドあり"
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "ファミリースポーツゾーン・南管理棟内に授乳室あり（授乳用ソファ・ベビーチェア・ミルク用お湯あり、キッズコーナー併設）"
+        },
+        "parking": {
+          "status": "available",
+          "detail": "園内各ゾーンに無料駐車場あり（普通車2,305台・大型バス57台。夜間・長時間駐車は不可）"
+        }
+      },
+      "normalScheduleText": "公園内は終日開放（南管理棟・サイクルセンター・有料施設は施設ごとの開館時間あり）",
+      "closedDaysText": "公園は年中無休（管理施設・有料スポーツ施設は別途規定あり）",
+      "temporaryClosureNotice": "※通常開放の参考情報です。イベント・大会開催時の駐車場規制や、積雪・冬季の施設利用制限・管理棟開館時間変更等があるため、お出かけ前に信州スカイパーク公式案内をご確認ください。",
+      "schedule": {
+        "kind": "outdoor_open",
+        "subFacilityHoursNote": "南管理棟の授乳室・キッズコーナーは第4号駐車場最寄り（夜間駐車不可）"
+      },
+      "officialUrl": "https://shinshu-skypark.net/",
+      "sourceUpdatedAt": null,
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 2
+    },
+    {
+      "id": "nango-kodomo-plaza",
+      "sourceRecordId": "1562",
+      "name": "南郷こどもプラザ",
+      "venueType": "indoor",
+      "category": "kodomo_plaza",
+      "categoryLabel": "こどもプラザ",
+      "areaGroup": "north_east",
+      "district": "本郷",
+      "address": "松本市横田3丁目23番1号",
+      "phone": "0263-32-6315",
+      "lat": 36.2455435002941,
+      "lng": 137.988212226,
+      "feeText": "無料",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "unavailable"
+      },
+      "targetAgeSummary": "就学前（主に入園前）の幼児と保護者・妊娠中の方等（小学生は対象外／市外在住・里帰りも利用可）",
+      "reservationStatus": "registration_required",
+      "reservationDetail": "初回LINE事前登録が必要（スマホがない場合は施設用紙で登録可）。サークル利用は事前登録・予約要。定員制イベント開催中は参加者のみ利用可。",
+      "usageConditions": [
+        "館内は土足厳禁・入館時は手洗いと手指消毒が必要",
+        "館内での携帯電話・スマートフォンの使用はご遠慮ください",
+        "水分補給は荷物置き場前、軽食は11:30〜13:00に職員へ相談のうえ可",
+        "発熱・鼻水・咳等の症状がある場合や、通園先が感染症で休園・クラス閉鎖中は利用不可"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "available",
+          "detail": "ベビーベッド等あり（使用済みおむつは持ち帰り／公式案内 108300.html 明記）"
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "授乳室あり（利用時は職員へお声がけ／公式案内 108300.html 明記）"
+        },
+        "parking": {
+          "status": "available",
+          "detail": "40台(南郷保育園及び南郷福祉ひろばと共通駐車場)"
+        }
+      },
+      "normalScheduleText": "月〜金 8:30〜17:00（16:30〜夕方のお楽しみタイム）",
+      "closedDaysText": "土曜・日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。定員制・事前申込制のイベント開催中は行事参加者のみの利用となるほか、社会情勢や感染症等による臨時休館・時間変更の可能性があるため、来館前に公式案内やLINEの混雑・行事案内をご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "defaultWindow": {
+          "openMinutes": 510,
+          "closeMinutes": 1020
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/108300.html",
+      "sourceUpdatedAt": "2026-04-01",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 2
+    },
+    {
+      "id": "hata-kodomo-plaza",
+      "sourceRecordId": "678",
+      "name": "波田こどもプラザ",
+      "venueType": "indoor",
+      "category": "kodomo_plaza",
+      "categoryLabel": "こどもプラザ",
+      "areaGroup": "west",
+      "district": "波田",
+      "address": "松本市波田6861番地",
+      "phone": "0263-91-3113",
+      "lat": 36.2017541557807,
+      "lng": 137.865447245348,
+      "feeText": "無料",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "unavailable"
+      },
+      "targetAgeSummary": "就学前（主に入園前）の幼児と保護者・妊娠中の方等（小学生は対象外／市外在住・里帰りも利用可）",
+      "reservationStatus": "registration_required",
+      "reservationDetail": "初回LINE事前登録が必要（スマホがない場合は施設用紙で登録可）。サークル利用は事前登録・予約要。定員制イベント開催中は参加者のみ利用可。",
+      "usageConditions": [
+        "館内は土足厳禁・入館時は手洗いと手指消毒が必要",
+        "館内での携帯電話・スマートフォンの使用はご遠慮ください",
+        "水分補給は荷物置き場前、軽食は11:30〜13:00に職員へ相談のうえ可",
+        "発熱・鼻水・咳等の症状がある場合や、通園先が感染症で休園・クラス閉鎖中は利用不可"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "available",
+          "detail": "ベビーベッド等あり（使用済みおむつは持ち帰り／公式案内 108300.html 明記）"
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "授乳室あり（利用時は職員へお声がけ／公式案内 108300.html 明記）"
+        },
+        "parking": {
+          "status": "available",
+          "detail": "50台(みつば保育園と共通駐車場)"
+        }
+      },
+      "normalScheduleText": "月〜金 8:30〜17:00（16:30〜夕方のお楽しみタイム）",
+      "closedDaysText": "土曜・日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。定員制・事前申込制のイベント開催中は行事参加者のみの利用となるほか、社会情勢や感染症等による臨時休館・時間変更の可能性があるため、来館前に公式案内やLINEの混雑・行事案内をご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "defaultWindow": {
+          "openMinutes": 510,
+          "closeMinutes": 1020
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/108300.html",
+      "sourceUpdatedAt": "2026-04-01",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 3
+    },
+    {
+      "id": "azusagawa-furusato-park",
+      "sourceRecordId": "965",
+      "name": "梓川ふるさと公園",
+      "venueType": "outdoor",
+      "category": "park",
+      "categoryLabel": "公園",
+      "areaGroup": "west",
+      "district": "梓川",
+      "address": "松本市梓川梓7077-1",
+      "phone": null,
+      "lat": 36.2373086148349,
+      "lng": 137.837507056138,
+      "feeText": "入園無料（バーベキュー施設・マレットゴルフ無料／運動場等は有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "乳幼児〜小学生まで利用可（水辺の広場のコンビネーション遊具・水遊び・散策路・フットサルハーフコート等）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "公園・水辺の広場・BBQ・マレットゴルフは予約不要・無料（自由の広場・多目的グラウンド・屋内多目的運動場は窓口等での事前予約・有料）",
+      "usageConditions": [
+        "駐車場の利用時間は 9:00〜17:00（公式案内記載）",
+        "バーベキュー施設（4/1〜11/30・9:30〜21:00）とマレットゴルフ場（4月中旬〜11月下旬）は冬季閉鎖"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "available",
+          "detail": "普通車150台あり（公式案内記載・駐車場利用時間は 9:00〜17:00）"
+        }
+      },
+      "normalScheduleText": "公園エリアは終日開放（駐車場利用は 9:00〜17:00／BBQ施設は 4/1〜11/30 9:30〜21:00）",
+      "closedDaysText": "公園は年中無休（BBQ・マレットゴルフ等は12月〜3月頃の冬季利用制限あり）",
+      "temporaryClosureNotice": "※通常開放の参考情報です。駐車場の開閉時間（9:00〜17:00）や冬季の設備閉鎖（BBQは12月〜3月休止・水遊び場の稼働時期等）、大会開催による混雑があるため、事前に公式案内をご確認ください。",
+      "schedule": {
+        "kind": "outdoor_open",
+        "subFacilityHoursNote": "駐車場 9:00〜17:00／BBQ・マレットゴルフ冬季休止"
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/soshiki/84/4238.html",
+      "sourceUpdatedAt": "2024-04-01",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 4
+    },
+    {
+      "id": "agata-jidokan-center",
+      "sourceRecordId": "640",
+      "name": "あがた児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "central",
+      "district": "第三",
+      "address": "松本市県1-3-20",
+      "phone": "0263-32-0945",
+      "lat": 36.233266045081,
+      "lng": 137.98236390613,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/agatajidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "azusagawa-jidokan-center",
+      "sourceRecordId": "667",
+      "name": "梓川児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "west",
+      "district": "梓川",
+      "address": "松本市梓川梓736-1",
+      "phone": "0263-78-6123",
+      "lat": 36.2277975480648,
+      "lng": 137.871403341845,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: シダックス大新東ヒューマンサービス（株）",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/2449.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "okada-jidokan-center",
+      "sourceRecordId": "656",
+      "name": "岡田児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "north_east",
+      "district": "岡田",
+      "address": "松本市岡田松岡513",
+      "phone": "0263-46-9620",
+      "lat": 36.264178499736,
+      "lng": 137.979105983048,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: 労働者協同組合ワーカーズコープ・センター事業団",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://workerscoop-matsumoto.jp/okada/",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "kamada-jidokan-center",
+      "sourceRecordId": "653",
+      "name": "鎌田児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "central",
+      "district": "鎌田",
+      "address": "松本市両島5-50",
+      "phone": "0263-26-4747",
+      "lat": 36.2232397194617,
+      "lng": 137.952704673171,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/kamadajidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "takamiya-jidokan-center",
+      "sourceRecordId": "641",
+      "name": "高宮児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "central",
+      "district": "鎌田",
+      "address": "松本市高宮南7-40",
+      "phone": "0263-25-9263",
+      "lat": 36.2114159921206,
+      "lng": 137.956192310455,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/takamiyajidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "imai-jidokan-center",
+      "sourceRecordId": "661",
+      "name": "今井児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "south",
+      "district": "今井",
+      "address": "松本市今井1595",
+      "phone": "0263-59-2765",
+      "lat": 36.1524431110289,
+      "lng": 137.905811884821,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/imaijidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "yamabe-jidokan-center",
+      "sourceRecordId": "655",
+      "name": "山辺児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "north_east",
+      "district": "里山辺",
+      "address": "松本市里山辺7241-2",
+      "phone": "0263-39-1210",
+      "lat": 36.2353415935129,
+      "lng": 138.00697551321,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/yamabejidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "kotobuki-jidokan-center",
+      "sourceRecordId": "651",
+      "name": "寿児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "south",
+      "district": "寿",
+      "address": "松本市寿豊丘1032-3",
+      "phone": "0263-57-4746",
+      "lat": 36.1821608314879,
+      "lng": 137.972048238016,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/kotobukijidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "joyama-park",
+      "sourceRecordId": "1033",
+      "name": "城山公園",
+      "venueType": "outdoor",
+      "category": "park",
+      "categoryLabel": "公園",
+      "areaGroup": "central",
+      "district": "城北",
+      "address": "松本市蟻ヶ崎1219",
+      "phone": null,
+      "lat": 36.2482470153352,
+      "lng": 137.955297662587,
+      "feeText": "入園無料",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "乳幼児〜小学生まで利用可（展望台・芝生・散策路あり。授乳室・おむつ替え設備の有無は未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般入園・散策は予約不要（団体・イベント等の占用は公園緑地課への行為許可申請要）",
+      "usageConditions": [
+        "おむつ替え設備・授乳室の設置情報は公式ページに明記がないため「未確認」としています",
+        "高台の公園のため、小さなお子様と展望台・斜面周辺を歩く際はご注意ください"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "available",
+          "detail": "普通車駐車場あり（松本市公式観光サイト記載・収容台数は未掲載）"
+        }
+      },
+      "normalScheduleText": "終日開放（入園自由）",
+      "closedDaysText": "なし（年中開放）",
+      "temporaryClosureNotice": "※通常開放の参考情報です。積雪・凍結や桜まつり期間等の交通規制・工事により利用や駐車が制限される場合があるため、事前に公式案内をご確認ください。",
+      "schedule": {
+        "kind": "outdoor_open",
+        "subFacilityHoursNote": null
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/soshiki/84/3292.html",
+      "sourceUpdatedAt": "2021-12-20",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "niimura-jidokan-center",
+      "sourceRecordId": "666",
+      "name": "新村児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "west",
+      "district": "新村",
+      "address": "松本市新村1985-2",
+      "phone": "0263-47-4260",
+      "lat": 36.2172957390635,
+      "lng": 137.912727466265,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: シダックス大新東ヒューマンサービス（株）",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/2449.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "sugano-jidokan-center",
+      "sourceRecordId": "648",
+      "name": "菅野児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "south",
+      "district": "神林",
+      "address": "松本市神林2663-3",
+      "phone": "0263-57-2870",
+      "lat": 36.1811124762707,
+      "lng": 137.932879759245,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/suganojidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "asama-jidokan-center",
+      "sourceRecordId": "658",
+      "name": "浅間児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "north_east",
+      "district": "本郷",
+      "address": "松本市浅間温泉2-9-2",
+      "phone": "0263-46-0605",
+      "lat": 36.2624662806103,
+      "lng": 137.986148552002,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/asamajidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "sawamura-jidokan-center",
+      "sourceRecordId": "kd05",
+      "name": "沢村児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "central",
+      "district": "城北",
+      "address": "松本市沢村2-6-14-3",
+      "phone": "0263-32-6264",
+      "lat": 36.2511539373806,
+      "lng": 137.970080147218,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: NPO法人しろがね",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/2449.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "nakayama-jidokan-center",
+      "sourceRecordId": "663",
+      "name": "中山児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "south",
+      "district": "中山",
+      "address": "松本市中山3532-1",
+      "phone": "0263-58-5602",
+      "lat": 36.1974551552895,
+      "lng": 138.002670721317,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: シダックス大新東ヒューマンサービス（株）",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/2449.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "tagawa-jidokan-center",
+      "sourceRecordId": "664",
+      "name": "田川児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "central",
+      "district": "田川",
+      "address": "松本市渚1-6-9",
+      "phone": "0263-25-1206",
+      "lat": 36.2352087970894,
+      "lng": 137.956956964425,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/tagawajidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "shimadachi-jidokan-center",
+      "sourceRecordId": "650",
+      "name": "島立児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "west",
+      "district": "島立",
+      "address": "松本市島立3298-2",
+      "phone": "0263-47-9246",
+      "lat": 36.2211023113919,
+      "lng": 137.941123677511,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/shimadachijidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "nanbu-jidokan-center",
+      "sourceRecordId": "kd01",
+      "name": "南部児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "central",
+      "district": "松南",
+      "address": "松本市双葉4-16",
+      "phone": "0263-24-1562",
+      "lat": 36.2081549931078,
+      "lng": 137.967058577189,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/nanbujidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "futago-jidokan-center",
+      "sourceRecordId": "652",
+      "name": "二子児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "south",
+      "district": "笹賀",
+      "address": "松本市笹賀6071",
+      "phone": "0263-25-5657",
+      "lat": 36.202417963155,
+      "lng": 137.941075250065,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/futagojidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "meizen-jidokan-center",
+      "sourceRecordId": null,
+      "name": "明善児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "south",
+      "district": "寿",
+      "address": "松本市寿豊丘813-7(明善小敷地内)",
+      "phone": "0263-31-5776",
+      "lat": 36.1726130779769,
+      "lng": 137.991691550794,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: シダックス大新東ヒューマンサービス（株）",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/2449.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "wada-jidokan-center",
+      "sourceRecordId": "665",
+      "name": "和田児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "west",
+      "district": "和田",
+      "address": "松本市和田2240-28",
+      "phone": "0263-48-6088",
+      "lat": 36.2036490900276,
+      "lng": 137.914994506714,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "0歳〜18歳未満（つどいの広場は月〜金 9:00〜14:00に未就園児および就園中の3歳未満乳幼児と保護者対象／未就学児は保護者同伴想定）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: シダックス大新東ヒューマンサービス（株）",
+        "つどいの広場（月〜金 9:00〜14:00）は登録・申込不要で授乳可・食事不可（就園中の3歳未満乳幼児も利用可）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": true,
+      "tsudoiScheduleText": "月〜金 9:00〜14:00（祝日・12/29〜1/3除く／無料・登録不要・授乳可・食事不可）",
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "available",
+          "detail": "つどいの広場（月〜金 9:00〜14:00）実施案内にて授乳可と明記（専用授乳室の有無や食事不可条件あり）"
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "つどいの広場 月〜金 9:00〜14:00 / 通常開館 登校日(月〜金) 12:30〜18:30・休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": {
+          "openDays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "window": {
+            "openMinutes": 540,
+            "closeMinutes": 840
+          }
+        },
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/2449.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 5
+    },
+    {
+      "id": "yoshikawa-park",
+      "sourceRecordId": "1103",
+      "name": "芳川公園",
+      "venueType": "outdoor",
+      "category": "park",
+      "categoryLabel": "公園",
+      "areaGroup": "south",
+      "district": "芳川",
+      "address": "松本市芳川小屋955番(小屋北1丁目)",
+      "phone": null,
+      "lat": 36.1854549913154,
+      "lng": 137.959257110656,
+      "feeText": "入園無料（芳川公園グラウンドの専用利用は有料）",
+      "ageSuitability": {
+        "infant": "available",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "乳幼児〜小学生まで利用可（わんぱく広場の大型コンビネーション遊具・芝生広場・夏場の噴水・カナール／おむつ替え・授乳・駐車場は公式ページ未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "公園・遊具広場・芝生広場の利用は予約不要（併設の芳川公園グラウンドを専用利用する場合のみ要予約・有料）",
+      "usageConditions": [
+        "おむつ替え設備・授乳室・駐車場の公式記載がないため「未確認」としています",
+        "夏場の噴水・カナールでの水遊びは季節稼働のため、稼働時期は現地・公式案内をご確認ください"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "公園エリアは終日開放（併設の芳川公園グラウンドは通年 5:00〜日没まで）",
+      "closedDaysText": "なし（公園は年中開放）",
+      "temporaryClosureNotice": "※通常開放の参考情報です。冬季の噴水停止や少年野球等の大会による混雑・工事等が発生する場合があるため、事前に公式案内をご確認ください。",
+      "schedule": {
+        "kind": "outdoor_open",
+        "subFacilityHoursNote": "夏場の噴水・カナールは季節稼働"
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/soshiki/84/3292.html",
+      "sourceUpdatedAt": "2021-12-20",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 6
+    },
+    {
+      "id": "motomachi-jidokan",
+      "sourceRecordId": "642",
+      "name": "元町児童館",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童館",
+      "areaGroup": "central",
+      "district": "城東",
+      "address": "松本市元町2-6-5",
+      "phone": "0263-34-1753",
+      "lat": 36.2438052795726,
+      "lng": 137.981141209503,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "conditional",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "18歳未満のすべての児童（未就学児は保護者同伴想定。つどいの広場非実施のため乳幼児専用の時間帯・設備は未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: 労働者協同組合ワーカーズコープ・センター事業団",
+        "18歳未満利用可ですが、つどいの広場は非実施（乳幼児向けの専用時間帯や授乳・おむつ替え設備は公式ページ未確認）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "通常開館 登校日(月〜金) 12:30〜18:30・小学校休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://workerscoop-matsumoto.jp/motomachi/",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 15
+    },
+    {
+      "id": "tsukama-jidokan-center",
+      "sourceRecordId": "659",
+      "name": "筑摩児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "central",
+      "district": "庄内",
+      "address": "松本市筑摩1-13-22",
+      "phone": "0263-25-5790",
+      "lat": 36.2221597567174,
+      "lng": 137.977293745067,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "conditional",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "18歳未満のすべての児童（未就学児は保護者同伴想定。つどいの広場非実施のため乳幼児専用の時間帯・設備は未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "18歳未満利用可ですが、つどいの広場は非実施（乳幼児向けの専用時間帯や授乳・おむつ替え設備は公式ページ未確認）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "通常開館 登校日(月〜金) 12:30〜18:30・小学校休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/tsukamajidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 15
+    },
+    {
+      "id": "shimauchi-jidokan-center",
+      "sourceRecordId": "644",
+      "name": "島内児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "west",
+      "district": "島内",
+      "address": "松本市島内4884-5",
+      "phone": "0263-47-1680",
+      "lat": 36.252421228882,
+      "lng": 137.943133451963,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "conditional",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "18歳未満のすべての児童（未就学児は保護者同伴想定。つどいの広場非実施のため乳幼児専用の時間帯・設備は未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "18歳未満利用可ですが、つどいの広場は非実施（乳幼児向けの専用時間帯や授乳・おむつ替え設備は公式ページ未確認）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "通常開館 登校日(月〜金) 12:30〜18:30・小学校休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/shimauchijidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 15
+    },
+    {
+      "id": "nango-jidokan",
+      "sourceRecordId": "645",
+      "name": "南郷児童館",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童館",
+      "areaGroup": "north_east",
+      "district": "本郷",
+      "address": "松本市横田4-25-1",
+      "phone": "0263-36-1006",
+      "lat": 36.247408448645,
+      "lng": 137.987400368191,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "conditional",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "18歳未満のすべての児童（未就学児は保護者同伴想定。つどいの広場非実施のため乳幼児専用の時間帯・設備は未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: 労働者協同組合ワーカーズコープ・センター事業団",
+        "18歳未満利用可ですが、つどいの広場は非実施（乳幼児向けの専用時間帯や授乳・おむつ替え設備は公式ページ未確認）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "通常開館 登校日(月〜金) 12:30〜18:30・小学校休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://workerscoop-matsumoto.jp/nangou/",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 15
+    },
+    {
+      "id": "hata-jidokan-center",
+      "sourceRecordId": "668",
+      "name": "波田児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "west",
+      "district": "波田",
+      "address": "松本市波田10098-3",
+      "phone": "0263-91-3071",
+      "lat": 36.2039193369086,
+      "lng": 137.856377875771,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "conditional",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "18歳未満のすべての児童（未就学児は保護者同伴想定。つどいの広場非実施のため乳幼児専用の時間帯・設備は未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: シダックス大新東ヒューマンサービス（株）",
+        "18歳未満利用可ですが、つどいの広場は非実施（乳幼児向けの専用時間帯や授乳・おむつ替え設備は公式ページ未確認）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "通常開館 登校日(月〜金) 12:30〜18:30・小学校休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.city.matsumoto.nagano.jp/site/kosodate/2449.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 15
+    },
+    {
+      "id": "namiyanagi-jidokan-center",
+      "sourceRecordId": "649",
+      "name": "並柳児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "central",
+      "district": "庄内",
+      "address": "松本市並柳4-9-2",
+      "phone": "0263-26-9843",
+      "lat": 36.2084768293501,
+      "lng": 137.981405263501,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "conditional",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "18歳未満のすべての児童（未就学児は保護者同伴想定。つどいの広場非実施のため乳幼児専用の時間帯・設備は未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "18歳未満利用可ですが、つどいの広場は非実施（乳幼児向けの専用時間帯や授乳・おむつ替え設備は公式ページ未確認）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "通常開館 登校日(月〜金) 12:30〜18:30・小学校休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/namiyanagijidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 15
+    },
+    {
+      "id": "yoshikawa-jidokan-center",
+      "sourceRecordId": "647",
+      "name": "芳川児童センター",
+      "venueType": "indoor",
+      "category": "jidokan_center",
+      "categoryLabel": "児童センター",
+      "areaGroup": "south",
+      "district": "芳川",
+      "address": "松本市村井町北1-9-38",
+      "phone": "0263-86-2857",
+      "lat": 36.1861916032815,
+      "lng": 137.96263160921,
+      "feeText": "無料（放課後児童健全育成事業のみ登録制・有料）",
+      "ageSuitability": {
+        "infant": "conditional",
+        "preschool": "available",
+        "elementary": "available"
+      },
+      "targetAgeSummary": "18歳未満のすべての児童（未就学児は保護者同伴想定。つどいの広場非実施のため乳幼児専用の時間帯・設備は未確認）",
+      "reservationStatus": "not_required",
+      "reservationDetail": "一般利用は予約・登録不要（放課後児童健全育成事業は登録制・有料／一部行事は申込制の場合あり）",
+      "usageConditions": [
+        "指定管理者: （福）松本市社会福祉協議会",
+        "18歳未満利用可ですが、つどいの広場は非実施（乳幼児向けの専用時間帯や授乳・おむつ替え設備は公式ページ未確認）",
+        "日没時間や地域性により早期帰宅指導を行う場合あり（通常開館時間目安: 登校日12:30〜18:30／休業日・土曜8:30〜18:30）"
+      ],
+      "hasTsudoiNoHiroba": false,
+      "tsudoiScheduleText": null,
+      "amenities": {
+        "diaperChanging": {
+          "status": "unknown",
+          "detail": null
+        },
+        "nursingRoom": {
+          "status": "unknown",
+          "detail": null
+        },
+        "parking": {
+          "status": "unknown",
+          "detail": null
+        }
+      },
+      "normalScheduleText": "通常開館 登校日(月〜金) 12:30〜18:30・小学校休業日・土曜 8:30〜18:30",
+      "closedDaysText": "日曜・祝日・年末年始（12/29〜1/3）",
+      "temporaryClosureNotice": "※通常開館スケジュールの参考表示です。学校休業日・振替休業日による開館開始時刻（8:30）の変動、行事開催や感染症・天候等による臨時休館、また日没による早期帰宅指導があるため、来館前に公式ページまたは各館へご確認ください。",
+      "schedule": {
+        "kind": "structured",
+        "openDays": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "defaultWindow": {
+          "openMinutes": 750,
+          "closeMinutes": 1110
+        },
+        "dayWindows": {
+          "6": {
+            "openMinutes": 510,
+            "closeMinutes": 1110
+          }
+        },
+        "tsudoiWindow": null,
+        "closedOnHolidays": true,
+        "mondayHolidayRule": "none",
+        "yearEndClosed": {
+          "startMmdd": "12-29",
+          "endMmdd": "01-03"
+        }
+      },
+      "officialUrl": "https://www.syakyo-matsumoto.or.jp/about/facilities/yoshikawajidou.html",
+      "sourceUpdatedAt": "2026-09-10",
+      "verifiedAt": "2026-12-02",
+      "recommendedRank": 15
+    }
+  ]
+}
