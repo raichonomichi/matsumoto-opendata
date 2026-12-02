@@ -1,0 +1,1456 @@
+---
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  buildOyakoSearchText,
+  type OyakoAgeBand,
+  type OyakoPresetId,
+} from "@/lib/oyako-odekake-client";
+import {
+  type AgeSuitabilityStatus,
+  type AmenityStatus,
+  type OyakoAreaGroup,
+  type OyakoFacility,
+  oyakoDatasetSchema,
+  type ReservationStatus,
+} from "@/lib/oyako-odekake-schema";
+
+const rawJson = readFileSync(
+  path.resolve("src/data/oyako-odekake.json"),
+  "utf-8",
+);
+const dataset = oyakoDatasetSchema.parse(JSON.parse(rawJson));
+
+const datasetIds = [
+  "matsumoto-public-facilities",
+  "matsumoto-kosodate-facilities",
+  "cao-national-holidays",
+];
+
+const areaButtons: {
+  id: "all" | OyakoAreaGroup;
+  label: string;
+  shortLabel: string;
+}[] = [
+  { id: "all", label: "すべて", shortLabel: "すべて" },
+  {
+    id: "central",
+    label: "市街地（中心・城北・城東・庄内・鎌田など）",
+    shortLabel: "市街地",
+  },
+  {
+    id: "north_east",
+    label: "北部・東部（浅間・本郷・岡田・山辺など）",
+    shortLabel: "北部・東部",
+  },
+  {
+    id: "south",
+    label: "南部（芳川・寿・笹賀・神林・今井・中山など）",
+    shortLabel: "南部",
+  },
+  {
+    id: "west",
+    label: "西部（島内・島立・新村・和田・梓川・波田）",
+    shortLabel: "西部",
+  },
+];
+
+const areaFullLabels: Record<OyakoAreaGroup, string> = {
+  central: "市街地（中心・城北・城東・庄内・鎌田など）",
+  north_east: "北部・東部（浅間・本郷・岡田・山辺など）",
+  south: "南部（芳川・寿・笹賀・神林・今井・中山など）",
+  west: "西部（島内・島立・新村・和田・梓川・波田）",
+};
+
+const areaShortLabels: Record<OyakoAreaGroup, string> = {
+  central: "市街地",
+  north_east: "北部・東部",
+  south: "南部",
+  west: "西部",
+};
+
+const presetButtons: { id: OyakoPresetId; label: string; hint: string }[] = [
+  { id: "all", label: "すべて", hint: "条件をリセット" },
+  {
+    id: "rainy_infant",
+    label: "☔ 雨の日 × 乳幼児（屋内）",
+    hint: "屋内かつ0〜2歳利用可",
+  },
+  {
+    id: "sunny_outdoor",
+    label: "☀️ 晴れの日 × 外あそび（公園）",
+    hint: "屋外の公園のみ",
+  },
+  { id: "elementary", label: "🏫 小学生と行く", hint: "小学生が利用可" },
+  {
+    id: "no_prep",
+    label: "予約・登録なしで行ける",
+    hint: "事前登録・予約不要のみ",
+  },
+];
+
+const venueButtons = [
+  { id: "all", label: "すべて" },
+  { id: "indoor", label: "屋内（雨の日OK）" },
+  { id: "outdoor", label: "屋外（公園）" },
+] as const;
+
+const ageButtons: { id: OyakoAgeBand; label: string }[] = [
+  { id: "all", label: "すべての年齢" },
+  { id: "infant", label: "乳幼児（0〜2歳）" },
+  { id: "preschool", label: "幼児（3〜5歳）" },
+  { id: "elementary", label: "小学生" },
+];
+
+const timePresets = [
+  { id: "now", label: "現在時刻（JST）" },
+  { id: "today_10", label: "今日 10:00" },
+  { id: "today_15", label: "今日 15:00" },
+  { id: "saturday_10", label: "土曜 10:00" },
+] as const;
+
+const ageStatusMeta: Record<
+  AgeSuitabilityStatus,
+  { text: string; badgeClass: string }
+> = {
+  available: {
+    text: "利用可",
+    badgeClass: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  },
+  conditional: {
+    text: "条件あり",
+    badgeClass: "bg-amber-50 text-amber-900 ring-amber-200",
+  },
+  unavailable: {
+    text: "対象外",
+    badgeClass: "bg-rose-50 text-rose-800 ring-rose-200",
+  },
+  unknown: {
+    text: "未確認",
+    badgeClass: "bg-slate-100 text-slate-700 ring-slate-200",
+  },
+};
+
+const reservationMeta: Record<
+  ReservationStatus,
+  { label: string; badgeClass: string }
+> = {
+  not_required: {
+    label: "予約・登録不要",
+    badgeClass: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  },
+  registration_required: {
+    label: "初回LINE事前登録要",
+    badgeClass: "bg-amber-50 text-amber-900 ring-amber-300",
+  },
+  reservation_required: {
+    label: "事前予約要",
+    badgeClass: "bg-rose-50 text-rose-800 ring-rose-200",
+  },
+  conditional: {
+    label: "条件付き（一部要予約）",
+    badgeClass: "bg-amber-50 text-amber-900 ring-amber-200",
+  },
+  unknown: {
+    label: "未確認",
+    badgeClass: "bg-slate-100 text-slate-700 ring-slate-200",
+  },
+};
+
+const amenityStatusMeta: Record<
+  AmenityStatus,
+  { label: string; badgeClass: string }
+> = {
+  available: {
+    label: "あり（確認済）",
+    badgeClass: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  },
+  unavailable: {
+    label: "なし",
+    badgeClass: "bg-rose-50 text-rose-800 ring-rose-200",
+  },
+  unknown: {
+    label: "未確認",
+    badgeClass: "bg-slate-100 text-slate-600 ring-slate-200",
+  },
+};
+
+function getSsrScheduleBadge(facility: OyakoFacility): {
+  label: string;
+  badgeClass: string;
+} {
+  if (facility.schedule.kind === "outdoor_open") {
+    return {
+      label: "終日開放（公園・参考）",
+      badgeClass: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+    };
+  }
+  if (facility.schedule.kind === "unknown") {
+    return {
+      label: "開館時間未確認",
+      badgeClass: "bg-slate-100 text-slate-700 ring-slate-200",
+    };
+  }
+  return {
+    label: "通常開館目安あり（参考）",
+    badgeClass: "bg-alps-50 text-alps-800 ring-alps-200",
+  };
+}
+
+function getFacilityHighlights(facility: OyakoFacility): string[] {
+  const notes: string[] = [];
+  if (facility.ageSuitability.elementary === "unavailable") {
+    notes.push("小学生は対象外（就学前幼児と保護者等向け）");
+  }
+  if (facility.ageSuitability.infant === "conditional") {
+    notes.push(
+      "つどいの広場非実施のため、乳幼児専用の時間帯・授乳/おむつ替え設備は未確認",
+    );
+  }
+  if (facility.reservationStatus === "registration_required") {
+    notes.push("利用には初回LINE事前登録が必要（スマホ未所持時は施設用紙）");
+  }
+  return notes;
+}
+
+const embeddedPayload = {
+  holidays: dataset.holidays,
+  facilities: dataset.facilities.map((f) => ({
+    id: f.id,
+    name: f.name,
+    venueType: f.venueType,
+    category: f.category,
+    areaGroup: f.areaGroup,
+    district: f.district,
+    ageSuitability: f.ageSuitability,
+    reservationStatus: f.reservationStatus,
+    hasTsudoiNoHiroba: f.hasTsudoiNoHiroba,
+    amenities: {
+      diaperChanging: f.amenities.diaperChanging.status,
+      nursingRoom: f.amenities.nursingRoom.status,
+      parking: f.amenities.parking.status,
+    },
+    lat: f.lat,
+    lng: f.lng,
+    recommendedRank: f.recommendedRank,
+    schedule: f.schedule,
+    searchText: buildOyakoSearchText(f, areaFullLabels[f.areaGroup]),
+  })),
+};
+const embeddedJson = JSON.stringify(embeddedPayload).replace(/</g, "\\u003c");
+---
+
+<BaseLayout
+  title="松本の親子おでかけ先さがし"
+  description="松本市内のこどもプラザ（5館）・児童館・児童センター（26館）・代表的な公園（6か所）を、雨の日／晴れの日・子どもの年齢・エリア・予約要否・おむつ替えや駐車場などの確認済み情報から探せます。"
+  datasetIds={datasetIds}
+>
+  <div class="space-y-7">
+    <!-- Hero -->
+    <section class="rounded-3xl border border-alps-200 bg-gradient-to-br from-alps-950 via-alps-900 to-alps-800 px-5 py-8 text-white sm:px-9 sm:py-10">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-alps-200 ring-1 ring-white/15">
+          松本市 子育て施設・公園公式案内 × 公共施設データ
+        </span>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs text-alps-100 ring-1 ring-white/15">
+          全 {dataset.count} か所 / 情報確認日: {dataset.generatedAt}
+        </span>
+      </div>
+
+      <h1 class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+        松本の親子おでかけ先さがし
+      </h1>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-alps-100 sm:text-base">
+        「雨の日に乳幼児と行ける屋内施設はどこ？」「晴れの日に外で遊べる公園は？」「年齢制限や事前登録は必要？」——松本市が案内するこどもプラザ・児童館・児童センターを中心に、公式確認できた代表的な公園をまとめて探せます。
+      </p>
+
+      <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="min-w-0 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] text-alps-200">屋内施設（雨の日OK）</p>
+          <p class="mt-0.5 text-xl font-bold">{dataset.counts.indoor} 施設</p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            こどもプラザ {dataset.counts.kodomoPlaza}・児童館等 {dataset.counts.jidokanCenter}
+          </p>
+        </div>
+        <div class="min-w-0 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] text-alps-200">うち「つどいの広場」実施</p>
+          <p class="mt-0.5 text-xl font-bold">{dataset.counts.tsudoiSupported} 館</p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            月〜金 9:00〜14:00（未就園・3歳未満）
+          </p>
+        </div>
+        <div class="min-w-0 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] text-alps-200">屋外の代表的な公園</p>
+          <p class="mt-0.5 text-xl font-bold">{dataset.counts.outdoor} か所</p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            公式案内確認済みのみ収録
+          </p>
+        </div>
+        <div class="min-w-0 rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] text-alps-200">現在の該当件数</p>
+          <p class="mt-0.5 text-xl font-bold">
+            <span id="hero-visible-count">{dataset.count}</span> / {dataset.count} 件
+          </p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            未記載の設備は「未確認」と明記
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Non-guarantee Notice & Official Links -->
+    <aside
+      aria-label="開館情報のご注意と公式案内"
+      class="rounded-2xl border border-amber-300 bg-amber-50/80 px-4 py-4 text-xs leading-relaxed text-amber-950 sm:px-5 sm:text-sm"
+    >
+      <p class="font-bold text-amber-900">
+        ご注意：通常開館時間の参考表示であり、当日の開館を保証しません
+      </p>
+      <p class="mt-1 text-amber-900/95">
+        各カードの時間帯・ステータスは通常スケジュール上の参考表示です。臨時休館・行事貸切（定員制イベント中は参加者のみ利用可の場合あり）・学校休業日の変動・冬季閉鎖等があるため、お出かけ前に必ず各施設の公式ページをご確認ください。公式情報に根拠記載がない設備（おむつ替え・授乳室・駐車場等）は「未確認」として表示し、「利用可」には含めません。
+      </p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <a
+          href={dataset.officialLinks.kodomoPlazaGuide}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center rounded-xl bg-amber-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-amber-800"
+        >
+          こどもプラザ公式案内 ↗
+        </a>
+        <a
+          href={dataset.officialLinks.kodomoPlazaLine}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 transition hover:bg-amber-100"
+        >
+          LINE事前登録・混雑確認 ↗
+        </a>
+        <a
+          href={dataset.officialLinks.jidokanList}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 transition hover:bg-amber-100"
+        >
+          児童館・児童センター一覧 ↗
+        </a>
+        <a
+          href={dataset.officialLinks.tsudoiList}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 transition hover:bg-amber-100"
+        >
+          つどいの広場実施場所 ↗
+        </a>
+        <a
+          href={dataset.officialLinks.babyRestRoom}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 transition hover:bg-amber-100"
+        >
+          赤ちゃん休憩室 ↗
+        </a>
+        <a
+          href={dataset.officialLinks.cityParks}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 transition hover:bg-amber-100"
+        >
+          松本市 特色のある公園 ↗
+        </a>
+      </div>
+    </aside>
+
+    <!-- Control Panel -->
+    <section
+      aria-label="おでかけ先の絞り込み条件"
+      class="space-y-5 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-6"
+    >
+      <!-- 1. One-tap Presets -->
+      <div class="min-w-0">
+        <p class="mb-2 text-xs font-semibold tracking-wider text-slate-600">
+          1. シーンからワンタップで探す
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {presetButtons.map((preset) => {
+            const isInitial = preset.id === "all";
+            return (
+              <button
+                type="button"
+                data-preset-filter={preset.id}
+                aria-pressed={isInitial ? "true" : "false"}
+                class:list={[
+                  "inline-flex min-h-[44px] items-center rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition sm:text-sm",
+                  isInitial
+                    ? "border-alps-900 bg-alps-900 text-white shadow-sm"
+                    : "border-slate-300 bg-white text-slate-800 hover:border-alps-500 hover:bg-alps-50",
+                ]}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- 2. Venue Type & Age Band -->
+      <div class="grid gap-4 border-t border-slate-200/80 pt-4 md:grid-cols-2">
+        <div class="min-w-0">
+          <p class="mb-2 text-xs font-semibold tracking-wider text-slate-600">
+            2. 屋内／屋外を切り替える
+          </p>
+          <div class="flex flex-wrap gap-2">
+            {venueButtons.map((btn) => {
+              const isInitial = btn.id === "all";
+              return (
+                <button
+                  type="button"
+                  data-venue-btn={btn.id}
+                  aria-pressed={isInitial ? "true" : "false"}
+                  class:list={[
+                    "inline-flex min-h-[44px] items-center rounded-xl border px-3.5 py-2 text-xs font-semibold transition",
+                    isInitial
+                      ? "border-alps-900 bg-alps-900 text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-alps-500 hover:text-alps-900",
+                  ]}
+                >
+                  {btn.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div class="min-w-0">
+          <p class="mb-2 text-xs font-semibold tracking-wider text-slate-600">
+            3. お子さんの年齢（利用可の確認済み施設のみ一致）
+          </p>
+          <div class="flex flex-wrap gap-2">
+            {ageButtons.map((btn) => {
+              const isInitial = btn.id === "all";
+              return (
+                <button
+                  type="button"
+                  data-age-btn={btn.id}
+                  aria-pressed={isInitial ? "true" : "false"}
+                  class:list={[
+                    "inline-flex min-h-[44px] items-center rounded-xl border px-3.5 py-2 text-xs font-semibold transition",
+                    isInitial
+                      ? "border-alps-900 bg-alps-900 text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-alps-500 hover:text-alps-900",
+                  ]}
+                >
+                  {btn.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Area -->
+      <div class="min-w-0 border-t border-slate-200/80 pt-4">
+        <p class="mb-2 text-xs font-semibold tracking-wider text-slate-600">
+          4. エリアを選ぶ
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {areaButtons.map((area) => {
+            const isInitial = area.id === "all";
+            return (
+              <button
+                type="button"
+                data-area-btn={area.id}
+                aria-pressed={isInitial ? "true" : "false"}
+                class:list={[
+                  "inline-flex min-h-[44px] items-center rounded-xl border px-3.5 py-2 text-xs font-semibold transition",
+                  isInitial
+                    ? "border-alps-900 bg-alps-900 text-white"
+                    : "border-slate-300 bg-white text-slate-700 hover:border-alps-500 hover:text-alps-900",
+                ]}
+              >
+                {area.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- 5. Confirmed Amenities & No Prep -->
+      <div class="min-w-0 border-t border-slate-200/80 pt-4">
+        <p class="mb-2 text-xs font-semibold tracking-wider text-slate-600">
+          5. 設備・事前準備の条件（公式案内で確認済みの施設のみ表示）
+        </p>
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-alps-500">
+            <input
+              id="filter-diaper"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-300 text-alps-900 focus:ring-alps-500"
+            />
+            <span>おむつ替えあり（確認済）</span>
+          </label>
+          <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-alps-500">
+            <input
+              id="filter-nursing"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-300 text-alps-900 focus:ring-alps-500"
+            />
+            <span>授乳室・授乳可（確認済）</span>
+          </label>
+          <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-alps-500">
+            <input
+              id="filter-parking"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-300 text-alps-900 focus:ring-alps-500"
+            />
+            <span>駐車場あり（確認済）</span>
+          </label>
+          <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-alps-500">
+            <input
+              id="filter-no-prep"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-300 text-alps-900 focus:ring-alps-500"
+            />
+            <span>予約・登録不要のみ</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 6. Reference Time & Keyword & Sort -->
+      <div class="space-y-4 border-t border-slate-200/80 pt-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-semibold tracking-wider text-slate-600">
+              6. 通常開館目安の参考時刻（JST）
+            </p>
+            <p id="jst-clock" class="font-mono text-[11px] text-slate-600" />
+          </div>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {timePresets.map((tp) => {
+              const isInitial = tp.id === "now";
+              return (
+                <button
+                  type="button"
+                  data-time-btn={tp.id}
+                  aria-pressed={isInitial ? "true" : "false"}
+                  class:list={[
+                    "inline-flex min-h-[44px] items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition",
+                    isInitial
+                      ? "border-alps-900 bg-alps-900 text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:border-alps-500 hover:text-alps-900",
+                  ]}
+                >
+                  {tp.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label
+              for="filter-keyword"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              キーワード検索
+            </label>
+            <input
+              id="filter-keyword"
+              type="search"
+              placeholder="施設名・地域名・特徴（例: 筑摩 / アルプス / つどい）"
+              class="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-alps-700 focus:outline-none"
+            />
+          </div>
+
+          <div class="min-w-0">
+            <label
+              for="sort-order"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              並び替え
+            </label>
+            <select
+              id="sort-order"
+              class="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-alps-700 focus:outline-none"
+            >
+              <option value="recommended">おすすめ順</option>
+              <option value="available_first">通常開館目安・開放優先</option>
+              <option value="distance">現在地から近い順</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Geolocation & Count Status -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
+        <div class="flex min-w-0 flex-wrap items-center gap-2.5">
+          <button
+            id="btn-geolocation"
+            type="button"
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-alps-300 bg-white px-3.5 py-2 text-xs font-semibold text-alps-900 transition hover:border-alps-500 hover:bg-alps-50"
+          >
+            <span aria-hidden="true">📍</span>
+            <span>現在地から近い順に並べる</span>
+          </button>
+          <p class="text-[11px] text-slate-500">
+            ※位置情報はブラウザ内の距離計算のみに使用し、外部送信しません
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="text-xs font-semibold text-slate-700">
+            <span id="visible-count">{dataset.count}</span> / {dataset.count} 件表示中
+          </p>
+          <button
+            id="filter-reset"
+            type="button"
+            class="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+          >
+            条件リセット
+          </button>
+        </div>
+      </div>
+
+      <p
+        id="geo-status"
+        role="status"
+        aria-live="polite"
+        class="hidden rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-700"
+      />
+    </section>
+
+    <!-- Facility Cards -->
+    <section id="facility-list-section" aria-label="親子おでかけ先一覧" class="space-y-4">
+      <div id="facility-list" class="grid gap-4 md:grid-cols-2">
+        {dataset.facilities.map((facility) => {
+          const ssrBadge = getSsrScheduleBadge(facility);
+          const resMeta = reservationMeta[facility.reservationStatus];
+          const highlights = getFacilityHighlights(facility);
+          const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${facility.lat},${facility.lng}`;
+          const diaperMeta =
+            amenityStatusMeta[facility.amenities.diaperChanging.status];
+          const nursingMeta =
+            amenityStatusMeta[facility.amenities.nursingRoom.status];
+          const parkingMeta = amenityStatusMeta[facility.amenities.parking.status];
+
+          return (
+            <article
+              data-facility-card
+              data-facility-id={facility.id}
+              class="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-alps-300 hover:shadow-sm sm:p-5"
+            >
+              <div class="min-w-0">
+                <!-- Badges -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span
+                    class:list={[
+                      "rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1",
+                      facility.venueType === "indoor"
+                        ? "bg-sky-50 text-sky-900 ring-sky-200"
+                        : "bg-emerald-50 text-emerald-900 ring-emerald-200",
+                    ]}
+                  >
+                    {facility.venueType === "indoor"
+                      ? "屋内（雨の日OK）"
+                      : "屋外（公園）"}
+                  </span>
+
+                  <span class="rounded-full bg-alps-50 px-2.5 py-0.5 text-[11px] font-semibold text-alps-900 ring-1 ring-alps-200">
+                    {facility.categoryLabel}
+                  </span>
+
+                  <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200">
+                    {areaShortLabels[facility.areaGroup]}（{facility.district}）
+                  </span>
+
+                  {facility.hasTsudoiNoHiroba && (
+                    <span class="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-900 ring-1 ring-violet-200">
+                      つどいの広場あり
+                    </span>
+                  )}
+
+                  <span
+                    data-status-badge
+                    class:list={[
+                      "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1",
+                      ssrBadge.badgeClass,
+                    ]}
+                  >
+                    {ssrBadge.label}
+                  </span>
+
+                  <span
+                    data-distance-badge
+                    class="hidden rounded-full bg-alps-900 px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                  />
+                </div>
+
+                <!-- Title & Address -->
+                <h3 class="mt-3 break-words text-base font-bold leading-snug text-slate-900 sm:text-lg">
+                  {facility.name}
+                </h3>
+                <p class="mt-1 break-words text-xs text-slate-600">
+                  {facility.address} / 料金: {facility.feeText}
+                </p>
+
+                <!-- Highlighted Conditions / Restrictions -->
+                {highlights.length > 0 && (
+                  <div class="mt-3 rounded-xl border border-amber-300 bg-amber-50/90 px-3 py-2 text-xs text-amber-950">
+                    <p class="font-bold text-amber-900">利用時の重要な条件</p>
+                    <ul class="mt-1 list-disc space-y-0.5 pl-4">
+                      {highlights.map((note) => (
+                        <li>{note}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <!-- Age & Reservation Box -->
+                <div class="mt-3 space-y-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-semibold text-slate-700">対象年齢の目安</span>
+                    <span
+                      class:list={[
+                        "rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1",
+                        resMeta.badgeClass,
+                      ]}
+                    >
+                      {resMeta.label}
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-1.5 text-center">
+                    <div class="rounded-lg bg-white px-2 py-1.5 ring-1 ring-slate-200/80">
+                      <p class="text-[10px] text-slate-500">乳幼児(0〜2歳)</p>
+                      <span
+                        class:list={[
+                          "mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1",
+                          ageStatusMeta[facility.ageSuitability.infant].badgeClass,
+                        ]}
+                      >
+                        {ageStatusMeta[facility.ageSuitability.infant].text}
+                      </span>
+                    </div>
+                    <div class="rounded-lg bg-white px-2 py-1.5 ring-1 ring-slate-200/80">
+                      <p class="text-[10px] text-slate-500">幼児(3〜5歳)</p>
+                      <span
+                        class:list={[
+                          "mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1",
+                          ageStatusMeta[facility.ageSuitability.preschool]
+                            .badgeClass,
+                        ]}
+                      >
+                        {ageStatusMeta[facility.ageSuitability.preschool].text}
+                      </span>
+                    </div>
+                    <div class="rounded-lg bg-white px-2 py-1.5 ring-1 ring-slate-200/80">
+                      <p class="text-[10px] text-slate-500">小学生</p>
+                      <span
+                        class:list={[
+                          "mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1",
+                          ageStatusMeta[facility.ageSuitability.elementary]
+                            .badgeClass,
+                        ]}
+                      >
+                        {ageStatusMeta[facility.ageSuitability.elementary].text}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p class="leading-relaxed text-slate-700">
+                    {facility.targetAgeSummary}
+                  </p>
+                  <p class="leading-relaxed text-slate-700">
+                    <span class="font-semibold text-slate-800">予約・登録: </span>
+                    {facility.reservationDetail}
+                  </p>
+                </div>
+
+                <!-- Dynamic Reference Schedule & Temporary Closure Distinction -->
+                <div
+                  data-schedule-box
+                  class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs"
+                >
+                  <p class="text-[11px] font-semibold text-slate-500">
+                    通常スケジュール上の参考状態
+                  </p>
+                  <p
+                    data-schedule-detail
+                    class="mt-0.5 font-semibold text-slate-900"
+                  >
+                    {facility.normalScheduleText}
+                  </p>
+                </div>
+
+                <dl class="mt-3 space-y-2 text-xs leading-relaxed text-slate-700">
+                  <div>
+                    <dt class="font-semibold text-slate-600">通常の曜日・時間</dt>
+                    <dd class="mt-0.5 text-slate-900">
+                      {facility.normalScheduleText}
+                    </dd>
+                    {facility.tsudoiScheduleText && (
+                      <dd class="mt-1 rounded-lg bg-violet-50/70 px-2.5 py-1 text-[11px] text-violet-950">
+                        つどいの広場: {facility.tsudoiScheduleText}
+                      </dd>
+                    )}
+                  </div>
+
+                  <div>
+                    <dt class="font-semibold text-slate-600">休館日（通常）</dt>
+                    <dd class="mt-0.5 text-slate-800">{facility.closedDaysText}</dd>
+                  </div>
+
+                  <div class="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 text-[11px] leading-relaxed text-amber-950">
+                    <dt class="font-semibold text-amber-900">
+                      臨時休館・イベント・冬季閉鎖の注意
+                    </dt>
+                    <dd class="mt-0.5">{facility.temporaryClosureNotice}</dd>
+                  </div>
+
+                  <!-- Amenities -->
+                  <div>
+                    <dt class="font-semibold text-slate-600">
+                      設備（おむつ替え・授乳室・駐車場）
+                    </dt>
+                    <dd class="mt-1 space-y-1.5">
+                      <div class="flex flex-wrap items-baseline gap-1.5">
+                        <span class="font-medium text-slate-700">おむつ替え:</span>
+                        <span
+                          class:list={[
+                            "rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1",
+                            diaperMeta.badgeClass,
+                          ]}
+                        >
+                          {diaperMeta.label}
+                        </span>
+                        <span class="text-[11px] text-slate-600">
+                          {facility.amenities.diaperChanging.detail ??
+                            "公式案内未記載"}
+                        </span>
+                      </div>
+
+                      <div class="flex flex-wrap items-baseline gap-1.5">
+                        <span class="font-medium text-slate-700">授乳室・授乳:</span>
+                        <span
+                          class:list={[
+                            "rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1",
+                            nursingMeta.badgeClass,
+                          ]}
+                        >
+                          {nursingMeta.label}
+                        </span>
+                        <span class="text-[11px] text-slate-600">
+                          {facility.amenities.nursingRoom.detail ??
+                            "公式案内未記載"}
+                        </span>
+                      </div>
+
+                      <div class="flex flex-wrap items-baseline gap-1.5">
+                        <span class="font-medium text-slate-700">駐車場:</span>
+                        <span
+                          class:list={[
+                            "rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1",
+                            parkingMeta.badgeClass,
+                          ]}
+                        >
+                          {parkingMeta.label}
+                        </span>
+                        <span class="text-[11px] text-slate-600">
+                          {facility.amenities.parking.detail ?? "公式案内未記載"}
+                        </span>
+                      </div>
+                    </dd>
+                  </div>
+
+                  {facility.usageConditions.length > 0 && (
+                    <div>
+                      <dt class="font-semibold text-slate-600">利用条件・補足</dt>
+                      <dd class="mt-0.5">
+                        <ul class="list-disc space-y-0.5 pl-4 text-[11px] text-slate-600">
+                          {facility.usageConditions.map((cond) => (
+                            <li>{cond}</li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+
+                  {facility.phone && (
+                    <div>
+                      <dt class="inline font-semibold text-slate-600">電話: </dt>
+                      <dd class="inline">
+                        <a
+                          href={`tel:${facility.phone.replace(/[^0-9+]/g, "")}`}
+                          class="font-medium text-alps-800 underline decoration-alps-300 underline-offset-2 hover:text-alps-950"
+                        >
+                          {facility.phone}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+
+                  <div class="pt-0.5 text-[11px] text-slate-500">
+                    情報確認日: {facility.verifiedAt}
+                    {facility.sourceUpdatedAt
+                      ? `（公式ページ更新日: ${facility.sourceUpdatedAt}）`
+                      : ""}
+                  </div>
+                </dl>
+              </div>
+
+              <!-- Card Footer Actions -->
+              <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                <a
+                  href={facility.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-[44px] items-center rounded-xl bg-alps-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-alps-800"
+                >
+                  公式ページを見る ↗
+                </a>
+                <a
+                  href={googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-alps-500 hover:text-alps-950"
+                >
+                  地図を開く ↗
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- Empty State -->
+      <div
+        id="empty-state"
+        class="hidden rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"
+      >
+        <p class="text-sm font-semibold text-slate-800">
+          選択した条件に一致するおでかけ先が見つかりませんでした
+        </p>
+        <p class="mt-1 text-xs text-slate-600">
+          未確認の項目は「利用可」に含めていないため、設備や年齢の条件を緩めるか条件をリセットしてお試しください。
+        </p>
+        <div class="mt-4 flex justify-center">
+          <button
+            id="empty-reset"
+            type="button"
+            class="inline-flex min-h-[44px] items-center rounded-xl bg-alps-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-alps-800"
+          >
+            条件をすべてリセットする
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Practical Family Guide -->
+    <section aria-labelledby="oyako-guide-heading" class="space-y-4">
+      <div>
+        <h2
+          id="oyako-guide-heading"
+          class="text-lg font-bold text-slate-900 sm:text-xl"
+        >
+          松本の親子おでかけ先を選ぶときのポイント
+        </h2>
+        <p class="mt-1 text-xs text-slate-600">
+          同じ屋内施設でも「こどもプラザ」と「児童館・児童センター」では対象年齢や事前登録ルールが異なります。
+        </p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5">
+          <h3 class="text-sm font-bold text-alps-950">
+            1. こどもプラザ（全5か所・就学前向け）
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-slate-600">
+            主に入園前の幼児と保護者向けで、授乳室・ベビーベッド・駐車場が公式に案内されています。初回LINE事前登録が必要です。筑摩・小宮・南郷・波田は平日（月〜金）開館、芳川（あんさんぶる）のみ火〜日開館（月曜・月曜祝日の翌平日休館）です。
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-5">
+          <h3 class="text-sm font-bold text-alps-950">
+            2. 児童館・児童センター（つどいの広場）
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-slate-600">
+            18歳未満まで登録・予約不要（一般利用）で遊べます。うち19館では月〜金 9:00〜14:00に未就園児・3歳未満対象の「つどいの広場」を実施（授乳可・食事不可）。なお四賀地区には児童センターではなく「四賀つどいの広場（四賀支所内）」があります。
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 bg-white p-5">
+          <h3 class="text-sm font-bold text-alps-950">
+            3. 公園・赤ちゃん休憩室の活用
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-slate-600">
+            アルプス公園（山と自然博物館）・あがたの森公園（あがたの森文化会館）・信州スカイパーク（南管理棟）にはおむつ替え・授乳設備が確認できていますが、文化会館や博物館の休館日・開館時間外や、冬季の一部トイレ閉鎖にはご注意ください。
+          </p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <script
+    id="oyako-odekake-data"
+    type="application/json"
+    set:html={embeddedJson}
+  />
+
+  <script>
+    import {
+      applyOyakoPreset,
+      compareOyakoFacilities,
+      createDefaultOyakoFilterCriteria,
+      detectActiveOyakoPreset,
+      formatOyakoDistanceBadge,
+      matchesOyakoFacilityFilter,
+      type OyakoAgeBand,
+      type OyakoFilterableFacility,
+      type OyakoFilterCriteria,
+      type OyakoPresetId,
+      type OyakoSortKey,
+    } from "@/lib/oyako-odekake-client";
+    import {
+      buildTargetDateForOyakoPreset,
+      evaluateOyakoSchedule,
+      getJstDateParts,
+      haversineDistanceKm,
+      type OyakoScheduleEvaluation,
+      type OyakoScheduleStatus,
+      type OyakoTimePreset,
+    } from "@/lib/oyako-odekake-schedule";
+    import type { OyakoAreaGroup, VenueType } from "@/lib/oyako-odekake-schema";
+
+    interface EmbeddedPayload {
+      holidays: Record<string, string>;
+      facilities: OyakoFilterableFacility[];
+    }
+
+    const dataEl = document.getElementById("oyako-odekake-data");
+    const payload: EmbeddedPayload = dataEl?.textContent
+      ? JSON.parse(dataEl.textContent)
+      : { holidays: {}, facilities: [] };
+
+    const facilityById = new Map(payload.facilities.map((f) => [f.id, f]));
+    const listEl = document.getElementById("facility-list");
+    const cards = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-facility-card]"),
+    );
+
+    const presetBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-preset-filter]"),
+    );
+    const venueBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-venue-btn]"),
+    );
+    const ageBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-age-btn]"),
+    );
+    const areaBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-area-btn]"),
+    );
+    const timeBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-time-btn]"),
+    );
+
+    const diaperCheck = document.getElementById(
+      "filter-diaper",
+    ) as HTMLInputElement | null;
+    const nursingCheck = document.getElementById(
+      "filter-nursing",
+    ) as HTMLInputElement | null;
+    const parkingCheck = document.getElementById(
+      "filter-parking",
+    ) as HTMLInputElement | null;
+    const noPrepCheck = document.getElementById(
+      "filter-no-prep",
+    ) as HTMLInputElement | null;
+    const keywordInput = document.getElementById(
+      "filter-keyword",
+    ) as HTMLInputElement | null;
+    const sortSelect = document.getElementById(
+      "sort-order",
+    ) as HTMLSelectElement | null;
+    const geoButton = document.getElementById(
+      "btn-geolocation",
+    ) as HTMLButtonElement | null;
+    const geoStatusEl = document.getElementById("geo-status");
+    const jstClockEl = document.getElementById("jst-clock");
+    const visibleCountEl = document.getElementById("visible-count");
+    const heroVisibleCountEl = document.getElementById("hero-visible-count");
+    const emptyStateEl = document.getElementById("empty-state");
+    const resetButton = document.getElementById("filter-reset");
+    const emptyResetButton = document.getElementById("empty-reset");
+
+    let criteria: OyakoFilterCriteria = createDefaultOyakoFilterCriteria();
+    let activeTimePreset: OyakoTimePreset = "now";
+    let userLocation: { lat: number; lng: number } | null = null;
+    const distanceMap = new Map<string, number>();
+    let evaluations = new Map<string, OyakoScheduleEvaluation>();
+
+    const STATUS_BADGE_CLASSES: Record<OyakoScheduleStatus, string> = {
+      open_tsudoi: "bg-violet-50 text-violet-900 ring-violet-200",
+      open_normal: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+      outdoor_open: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+      outside_hours: "bg-amber-50 text-amber-900 ring-amber-200",
+      closed_normal: "bg-slate-100 text-slate-600 ring-slate-200",
+      unknown: "bg-slate-100 text-slate-700 ring-slate-200",
+    };
+
+    const BOX_CLASSES: Record<OyakoScheduleStatus, string> = {
+      open_tsudoi:
+        "mt-3 rounded-xl border border-violet-200 bg-violet-50/70 px-3 py-2.5 text-xs",
+      open_normal:
+        "mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 text-xs",
+      outdoor_open:
+        "mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5 text-xs",
+      outside_hours:
+        "mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-xs",
+      closed_normal:
+        "mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs",
+      unknown:
+        "mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs",
+    };
+
+    const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
+
+    function refreshScheduleEvaluations(): void {
+      const targetDate = buildTargetDateForOyakoPreset(
+        new Date(),
+        activeTimePreset,
+      );
+      const jst = getJstDateParts(targetDate);
+      if (jstClockEl) {
+        const hh = String(Math.floor(jst.minutesOfDay / 60)).padStart(2, "0");
+        const mm = String(jst.minutesOfDay % 60).padStart(2, "0");
+        const hol = payload.holidays[jst.ymd]
+          ? ` [${payload.holidays[jst.ymd]}]`
+          : "";
+        jstClockEl.textContent = `参考判定: ${jst.year}/${String(jst.month).padStart(2, "0")}/${String(jst.day).padStart(2, "0")}(${WEEKDAY_JA[jst.weekday]})${hol} ${hh}:${mm} JST`;
+      }
+
+      const nextMap = new Map<string, OyakoScheduleEvaluation>();
+      for (const f of payload.facilities) {
+        nextMap.set(
+          f.id,
+          evaluateOyakoSchedule(f.schedule, targetDate, payload.holidays),
+        );
+      }
+      evaluations = nextMap;
+
+      for (const card of cards) {
+        const id = card.dataset.facilityId ?? "";
+        const ev = evaluations.get(id);
+        if (!ev) continue;
+
+        const badge = card.querySelector<HTMLElement>("[data-status-badge]");
+        if (badge) {
+          badge.textContent = ev.label;
+          badge.className = `inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${STATUS_BADGE_CLASSES[ev.status]}`;
+        }
+
+        const box = card.querySelector<HTMLElement>("[data-schedule-box]");
+        if (box) {
+          box.className = BOX_CLASSES[ev.status];
+        }
+
+        const detailEl = card.querySelector<HTMLElement>(
+          "[data-schedule-detail]",
+        );
+        if (detailEl) {
+          detailEl.textContent = ev.detailText;
+        }
+      }
+    }
+
+    function syncControlUi(): void {
+      const activePreset = detectActiveOyakoPreset(criteria);
+      for (const btn of presetBtns) {
+        const isSelected = btn.dataset.presetFilter === activePreset;
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.className = isSelected
+          ? "inline-flex min-h-[44px] items-center rounded-xl border border-alps-900 bg-alps-900 px-3.5 py-2 text-left text-xs font-semibold text-white shadow-sm transition sm:text-sm"
+          : "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-left text-xs font-semibold text-slate-800 transition hover:border-alps-500 hover:bg-alps-50 sm:text-sm";
+      }
+
+      for (const btn of venueBtns) {
+        const isSelected = btn.dataset.venueBtn === criteria.venueType;
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.className = isSelected
+          ? "inline-flex min-h-[44px] items-center rounded-xl border border-alps-900 bg-alps-900 px-3.5 py-2 text-xs font-semibold text-white transition"
+          : "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-alps-500 hover:text-alps-900";
+      }
+
+      for (const btn of ageBtns) {
+        const isSelected = btn.dataset.ageBtn === criteria.ageBand;
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.className = isSelected
+          ? "inline-flex min-h-[44px] items-center rounded-xl border border-alps-900 bg-alps-900 px-3.5 py-2 text-xs font-semibold text-white transition"
+          : "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-alps-500 hover:text-alps-900";
+      }
+
+      for (const btn of areaBtns) {
+        const isSelected = btn.dataset.areaBtn === criteria.areaGroup;
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.className = isSelected
+          ? "inline-flex min-h-[44px] items-center rounded-xl border border-alps-900 bg-alps-900 px-3.5 py-2 text-xs font-semibold text-white transition"
+          : "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-alps-500 hover:text-alps-900";
+      }
+
+      for (const btn of timeBtns) {
+        const isSelected = btn.dataset.timeBtn === activeTimePreset;
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.className = isSelected
+          ? "inline-flex min-h-[44px] items-center rounded-full border border-alps-900 bg-alps-900 px-3.5 py-1.5 text-xs font-semibold text-white transition"
+          : "inline-flex min-h-[44px] items-center rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-alps-500 hover:text-alps-900";
+      }
+
+      if (diaperCheck) diaperCheck.checked = criteria.requireDiaperChanging;
+      if (nursingCheck) nursingCheck.checked = criteria.requireNursingRoom;
+      if (parkingCheck) parkingCheck.checked = criteria.requireParking;
+      if (noPrepCheck) noPrepCheck.checked = criteria.noPrepOnly;
+      if (keywordInput && keywordInput.value !== criteria.keyword) {
+        keywordInput.value = criteria.keyword;
+      }
+    }
+
+    function applyFilterAndSort(): void {
+      const sortBy = (sortSelect?.value ?? "recommended") as OyakoSortKey;
+
+      const sortedCards = [...cards].sort((a, b) => {
+        const fA = facilityById.get(a.dataset.facilityId ?? "");
+        const fB = facilityById.get(b.dataset.facilityId ?? "");
+        if (!fA || !fB) return 0;
+        return compareOyakoFacilities(fA, fB, sortBy, {
+          evaluations,
+          distanceMap,
+          hasUserLocation: userLocation !== null,
+        });
+      });
+
+      let visibleCount = 0;
+      for (const card of sortedCards) {
+        const f = facilityById.get(card.dataset.facilityId ?? "");
+        if (!f) continue;
+        const visible = matchesOyakoFacilityFilter(f, criteria);
+        card.classList.toggle("hidden", !visible);
+        if (visible) visibleCount++;
+        listEl?.appendChild(card);
+      }
+
+      if (visibleCountEl) visibleCountEl.textContent = String(visibleCount);
+      if (heroVisibleCountEl) {
+        heroVisibleCountEl.textContent = String(visibleCount);
+      }
+      if (emptyStateEl) {
+        emptyStateEl.classList.toggle("hidden", visibleCount > 0);
+      }
+    }
+
+    function showGeoStatus(
+      message: string,
+      tone: "info" | "error" | "ok",
+    ): void {
+      if (!geoStatusEl) return;
+      geoStatusEl.textContent = message;
+      geoStatusEl.className =
+        tone === "error"
+          ? "rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900"
+          : tone === "ok"
+            ? "rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-900"
+            : "rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-700";
+      geoStatusEl.classList.remove("hidden");
+    }
+
+    function requestGeolocationAndSort(): void {
+      if (!navigator.geolocation) {
+        showGeoStatus(
+          "お使いのブラウザは現在地取得に対応していません。エリアボタンやキーワード検索で場所をお選びください。",
+          "error",
+        );
+        return;
+      }
+
+      if (geoButton) geoButton.disabled = true;
+      showGeoStatus("現在地を取得しています…", "info");
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+          };
+          distanceMap.clear();
+          for (const f of payload.facilities) {
+            distanceMap.set(
+              f.id,
+              haversineDistanceKm(
+                userLocation.lat,
+                userLocation.lng,
+                f.lat,
+                f.lng,
+              ),
+            );
+          }
+
+          for (const card of cards) {
+            const id = card.dataset.facilityId ?? "";
+            const km = distanceMap.get(id);
+            const badge = card.querySelector<HTMLElement>(
+              "[data-distance-badge]",
+            );
+            if (badge) {
+              if (km !== undefined) {
+                badge.textContent = formatOyakoDistanceBadge(km);
+                badge.classList.remove("hidden");
+              } else {
+                badge.classList.add("hidden");
+              }
+            }
+          }
+
+          if (sortSelect) sortSelect.value = "distance";
+          if (geoButton) geoButton.disabled = false;
+          showGeoStatus(
+            "現在地からの直線距離を計算し、近い順に並べ替えました。",
+            "ok",
+          );
+          applyFilterAndSort();
+        },
+        (err) => {
+          if (geoButton) geoButton.disabled = false;
+          if (sortSelect && sortSelect.value === "distance" && !userLocation) {
+            sortSelect.value = "recommended";
+          }
+          const detail =
+            err.code === err.PERMISSION_DENIED
+              ? "位置情報の利用が許可されませんでした。"
+              : "現在地を取得できませんでした。";
+          showGeoStatus(
+            `${detail}エリアボタンやキーワード検索でお探しください。`,
+            "error",
+          );
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+      );
+    }
+
+    function resetAllFilters(): void {
+      criteria = createDefaultOyakoFilterCriteria();
+      if (sortSelect && sortSelect.value === "distance" && !userLocation) {
+        sortSelect.value = "recommended";
+      }
+      syncControlUi();
+      applyFilterAndSort();
+    }
+
+    for (const btn of presetBtns) {
+      btn.addEventListener("click", () => {
+        const presetId = btn.dataset.presetFilter as OyakoPresetId | undefined;
+        if (!presetId) return;
+        criteria = applyOyakoPreset(presetId, {
+          areaGroup: criteria.areaGroup,
+          requireDiaperChanging: criteria.requireDiaperChanging,
+          requireNursingRoom: criteria.requireNursingRoom,
+          requireParking: criteria.requireParking,
+          keyword: criteria.keyword,
+        });
+        syncControlUi();
+        applyFilterAndSort();
+      });
+    }
+
+    for (const btn of venueBtns) {
+      btn.addEventListener("click", () => {
+        const next = (btn.dataset.venueBtn ?? "all") as "all" | VenueType;
+        criteria = { ...criteria, venueType: next };
+        syncControlUi();
+        applyFilterAndSort();
+      });
+    }
+
+    for (const btn of ageBtns) {
+      btn.addEventListener("click", () => {
+        const next = (btn.dataset.ageBtn ?? "all") as OyakoAgeBand;
+        criteria = { ...criteria, ageBand: next };
+        syncControlUi();
+        applyFilterAndSort();
+      });
+    }
+
+    for (const btn of areaBtns) {
+      btn.addEventListener("click", () => {
+        const next = (btn.dataset.areaBtn ?? "all") as "all" | OyakoAreaGroup;
+        criteria = { ...criteria, areaGroup: next };
+        syncControlUi();
+        applyFilterAndSort();
+      });
+    }
+
+    for (const btn of timeBtns) {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.timeBtn as OyakoTimePreset | undefined;
+        if (!next) return;
+        activeTimePreset = next;
+        refreshScheduleEvaluations();
+        syncControlUi();
+        applyFilterAndSort();
+      });
+    }
+
+    diaperCheck?.addEventListener("change", () => {
+      criteria = { ...criteria, requireDiaperChanging: diaperCheck.checked };
+      syncControlUi();
+      applyFilterAndSort();
+    });
+
+    nursingCheck?.addEventListener("change", () => {
+      criteria = { ...criteria, requireNursingRoom: nursingCheck.checked };
+      syncControlUi();
+      applyFilterAndSort();
+    });
+
+    parkingCheck?.addEventListener("change", () => {
+      criteria = { ...criteria, requireParking: parkingCheck.checked };
+      syncControlUi();
+      applyFilterAndSort();
+    });
+
+    noPrepCheck?.addEventListener("change", () => {
+      criteria = { ...criteria, noPrepOnly: noPrepCheck.checked };
+      syncControlUi();
+      applyFilterAndSort();
+    });
+
+    keywordInput?.addEventListener("input", () => {
+      criteria = { ...criteria, keyword: keywordInput.value };
+      syncControlUi();
+      applyFilterAndSort();
+    });
+
+    sortSelect?.addEventListener("change", () => {
+      if (sortSelect.value === "distance" && !userLocation) {
+        requestGeolocationAndSort();
+        return;
+      }
+      applyFilterAndSort();
+    });
+
+    geoButton?.addEventListener("click", requestGeolocationAndSort);
+    resetButton?.addEventListener("click", resetAllFilters);
+    emptyResetButton?.addEventListener("click", resetAllFilters);
+
+    refreshScheduleEvaluations();
+    syncControlUi();
+    applyFilterAndSort();
+
+    window.setInterval(() => {
+      if (activeTimePreset === "now") {
+        refreshScheduleEvaluations();
+        applyFilterAndSort();
+      }
+    }, 60_000);
+  </script>
+</BaseLayout>
