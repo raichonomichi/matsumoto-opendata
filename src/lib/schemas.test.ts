@@ -1,6 +1,11 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  daytimeBusRouteSchema,
+  daytimeStopTimeTupleSchema,
+  mhlwVerificationSchema,
+} from "./daytime-bus-schema";
 import { wifiSpotSchema } from "./free-wifi-schema";
 import { lastBusRouteSchema } from "./last-bus-schema";
 import { branchYearMetricsSchema } from "./library-usage-schema";
@@ -163,7 +168,7 @@ describe("serviceSchema", () => {
       }
     }
 
-    expect(pagesWithDatasetIds).toBeGreaterThanOrEqual(9);
+    expect(pagesWithDatasetIds).toBeGreaterThanOrEqual(10);
   });
 
   it("validates a service manifest and rejects invalid fields", () => {
@@ -302,6 +307,16 @@ describe("domain schema invariants", () => {
     expect(lastBusRouteSchema.shape.color.safeParse("#123456").success).toBe(
       false,
     );
+    expect(
+      daytimeBusRouteSchema.shape.timetablePdfUrl.safeParse("not-a-url")
+        .success,
+    ).toBe(false);
+    expect(
+      daytimeStopTimeTupleSchema.safeParse([0, 500, 505, 0, 0, 4]).success,
+    ).toBe(false);
+    expect(
+      mhlwVerificationSchema.shape.facilityId.safeParse("abc").success,
+    ).toBe(false);
 
     expect(
       oyakoTimeWindowSchema.safeParse({ openMinutes: 600, closeMinutes: 600 })

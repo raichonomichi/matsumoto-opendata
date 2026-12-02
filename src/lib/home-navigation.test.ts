@@ -22,20 +22,21 @@ async function loadServiceManifests(): Promise<ServiceMeta[]> {
 }
 
 describe("home-navigation", () => {
-  it("resolves the exact 6 purpose entries and standalone weather section from service manifests", async () => {
+  it("resolves the exact 7 purpose entries and standalone weather section from service manifests", async () => {
     const services = await loadServiceManifests();
     const published = services.filter(
       (s) => s.status === "published" || s.status === "beta",
     );
-    expect(published).toHaveLength(9);
+    expect(published).toHaveLength(10);
 
     const navigation = resolveHomeNavigation(services);
     expect(navigation.sectionHeading).toBe("松本で、何をしたいですか？");
     expect(HOME_SERVICES_HEADING).toBe("松本で、何をしたいですか？");
 
-    expect(navigation.entries).toHaveLength(6);
+    expect(navigation.entries).toHaveLength(7);
     expect(navigation.entries.map((entry) => entry.title)).toEqual([
       "松本で暮らす・通う",
+      "車を使わず通院・買い物に行く",
       "外で勉強・仕事をする",
       "松本の街を旅する",
       "松本から山へ行く",
@@ -43,7 +44,7 @@ describe("home-navigation", () => {
       "子どもと出かける",
     ]);
     expect(navigation.entries.map((entry) => entry.order)).toEqual([
-      1, 2, 3, 4, 5, 6,
+      1, 2, 3, 4, 5, 6, 7,
     ]);
 
     expect(
@@ -52,6 +53,7 @@ describe("home-navigation", () => {
       ),
     ).toEqual([
       ["last-bus", "sentou"],
+      ["daytime-bus"],
       ["free-wifi"],
       ["matsumoto-castle", "sentou", "last-bus"],
       ["yamagoya", "sentou"],
@@ -78,7 +80,7 @@ describe("home-navigation", () => {
     ).toBe(false);
   });
 
-  it("covers all 9 published services and resolves canonical paths", async () => {
+  it("covers all 10 published services and resolves canonical paths", async () => {
     const services = await loadServiceManifests();
     const published = services.filter(
       (s) => s.status === "published" || s.status === "beta",
@@ -87,7 +89,7 @@ describe("home-navigation", () => {
     const reachableIds = collectReachableServiceIds(navigation);
 
     expect(new Set(reachableIds)).toEqual(new Set(published.map((s) => s.id)));
-    expect(reachableIds).toHaveLength(9);
+    expect(reachableIds).toHaveLength(10);
 
     const canonicalPaths = new Map(published.map((s) => [s.id, s.path]));
     for (const entry of navigation.entries) {
@@ -105,7 +107,7 @@ describe("home-navigation", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("gives duplicated services distinct, scene-specific descriptions while sharing canonical paths", async () => {
+  it("gives duplicated services distinct, scene-specific descriptions while separating daytime-bus and last-bus", async () => {
     const services = await loadServiceManifests();
     const navigation = resolveHomeNavigation(services);
 
@@ -143,10 +145,19 @@ describe("home-navigation", () => {
     expect(
       new Set(lastBusLinks.map((item) => item.sceneDescription)).size,
     ).toBe(2);
+
+    const daytimeBusLinks = navigation.entries.flatMap((entry) =>
+      entry.services
+        .filter((item) => item.service.id === "daytime-bus")
+        .map((item) => ({ entryId: entry.id, ...item })),
+    );
+    expect(daytimeBusLinks).toHaveLength(1);
+    expect(daytimeBusLinks[0]?.entryId).toBe("errands-without-car");
+    expect(daytimeBusLinks[0]?.service.path).toBe("/daytime-bus/");
   });
 
-  it("excludes deferred entry themes (migration, daytime errands)", () => {
-    const forbiddenTerms = ["移住", "転入", "通院", "買い物"];
+  it("excludes deferred entry themes (migration)", () => {
+    const forbiddenTerms = ["移住", "転入"];
     const combinedText = PURPOSE_ENTRY_SPECS.map(
       (entry) => `${entry.title} ${entry.scene}`,
     ).join("\n");
