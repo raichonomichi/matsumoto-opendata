@@ -241,7 +241,12 @@ export function isServiceActiveOnDate(
  * 指定日の代表ダイヤ種別ラベルを返す。
  */
 export function describeDayPattern(
-  dataset: LastBusDataset,
+  dataset: {
+    sources: {
+      gtfs: { feeds: Array<{ validFrom: string; validUntil: string }> };
+    };
+    services: LastBusService[];
+  },
   ymd: string,
   jsWeekday: number,
 ): string {
