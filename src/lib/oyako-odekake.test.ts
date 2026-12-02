@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyOyakoPreset,
   buildOyakoSearchText,
+  createDefaultOyakoFilterCriteria,
   matchesOyakoFacilityFilter,
   type OyakoFilterableFacility,
 } from "./oyako-odekake-client";
@@ -116,6 +117,24 @@ describe("oyako-odekake generated dataset", () => {
     expect(yoshikawaPark?.amenities.diaperChanging.status).toBe("unknown");
     expect(yoshikawaPark?.amenities.nursingRoom.status).toBe("unknown");
     expect(yoshikawaPark?.amenities.parking.status).toBe("unknown");
+
+    const skypark = filterable.find((f) => f.id === "shinshu-skypark");
+    expect(skypark).toBeDefined();
+    expect(skypark?.areaGroup).toBe("south");
+    if (skypark) {
+      expect(
+        matchesOyakoFacilityFilter(skypark, {
+          ...createDefaultOyakoFilterCriteria(),
+          areaGroup: "south",
+        }),
+      ).toBe(true);
+      expect(
+        matchesOyakoFacilityFilter(skypark, {
+          ...createDefaultOyakoFilterCriteria(),
+          areaGroup: "central",
+        }),
+      ).toBe(false);
+    }
   });
 
   it("reflects Yoshikawa Kodomo Plaza Tue-Sun schedule and LINE registration requirement accurately", async () => {

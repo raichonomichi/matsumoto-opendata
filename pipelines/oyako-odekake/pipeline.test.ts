@@ -209,6 +209,7 @@ describe("oyako-odekake HTML parsers and area inference", () => {
     expect(inferOyakoAreaGroup("庄内")).toBe("central");
     expect(inferOyakoAreaGroup("本郷")).toBe("north_east");
     expect(inferOyakoAreaGroup("芳川")).toBe("south");
+    expect(inferOyakoAreaGroup("神林・今井")).toBe("south");
     expect(inferOyakoAreaGroup("梓川")).toBe("west");
     expect(inferOyakoAreaGroup("未分類")).toBe("central");
   });
@@ -377,6 +378,9 @@ describe("buildOyakoOdekakeDataset", () => {
     expect(motomachi?.hasTsudoiNoHiroba).toBe(false);
     expect(motomachi?.ageSuitability.infant).toBe("conditional");
     expect(motomachi?.amenities.nursingRoom.status).toBe("unknown");
+
+    const skypark = dataset.facilities.find((f) => f.id === "shinshu-skypark");
+    expect(skypark?.areaGroup).toBe("south");
   });
 
   it("throws when required Wagmap records are missing", () => {

@@ -73,15 +73,30 @@ const WEST_DISTRICTS = new Set([
   "奈川",
 ]);
 
+function lookupSingleAreaGroup(token: string): OyakoAreaGroup | null {
+  if (CENTRAL_DISTRICTS.has(token)) return "central";
+  if (NORTH_EAST_DISTRICTS.has(token)) return "north_east";
+  if (SOUTH_DISTRICTS.has(token)) return "south";
+  if (WEST_DISTRICTS.has(token)) return "west";
+  return null;
+}
+
 /**
  * 松本市の地域区分文字列を 4 つの親エリア区分へ分類する。
+ * 「神林・今井」のような複合地域名も構成地域から判定する。
  */
 export function inferOyakoAreaGroup(district: string): OyakoAreaGroup {
   const norm = district.trim();
-  if (CENTRAL_DISTRICTS.has(norm)) return "central";
-  if (NORTH_EAST_DISTRICTS.has(norm)) return "north_east";
-  if (SOUTH_DISTRICTS.has(norm)) return "south";
-  if (WEST_DISTRICTS.has(norm)) return "west";
+  const direct = lookupSingleAreaGroup(norm);
+  if (direct) return direct;
+
+  for (const part of norm.split(/[・、/,\s]+/)) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const matched = lookupSingleAreaGroup(trimmed);
+    if (matched) return matched;
+  }
+
   return "central";
 }
 
