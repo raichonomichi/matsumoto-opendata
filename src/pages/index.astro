@@ -2,14 +2,12 @@
 import { getCollection } from "astro:content";
 import ServiceCard from "@/components/ServiceCard.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { resolveHomeNavigation } from "@/lib/home-navigation";
 
 const allServices = await getCollection("services");
-const publishedServices = allServices
-  .map((entry) => entry.data)
-  .filter(
-    (service) => service.status === "published" || service.status === "beta",
-  )
-  .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+const navigation = resolveHomeNavigation(
+  allServices.map((entry) => entry.data),
+);
 ---
 
 <BaseLayout title="松本市オープンデータ活用サイト">
@@ -54,14 +52,17 @@ const publishedServices = allServices
     </div>
   </section>
 
-  <section id="services" class="mt-14 scroll-mt-24">
+  <section id="services" aria-labelledby="services-heading" class="mt-14 scroll-mt-24">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-          公開中のサービス
+        <h2
+          id="services-heading"
+          class="text-2xl font-bold tracking-tight text-slate-900"
+        >
+          {navigation.sectionHeading}
         </h2>
         <p class="mt-1 text-sm text-slate-600">
-          1つのデータテーマに特化した、1ページ完結型のミニサービス群です。
+          {navigation.sectionDescription}
         </p>
       </div>
       <a
@@ -74,31 +75,70 @@ const publishedServices = allServices
       </a>
     </div>
 
-    {publishedServices.length > 0 ? (
-      <div class="mt-6 grid gap-5 sm:grid-cols-2">
-        {publishedServices.map((service) => (
-          <ServiceCard service={service} />
-        ))}
-      </div>
-    ) : (
-      <div class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-alps-50/50 p-8 text-center">
-        <p class="text-base font-semibold text-slate-800">
-          現在、最初のサービスを準備中です
-        </p>
-        <p class="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-600">
-          山小屋さがし、ごみ収集カレンダー、防災カルテなどのアイデアを GitHub Issues で整理しながら順次実装を進めています。
-        </p>
-        <div class="mt-5">
-          <a
-            href="https://github.com/raichonomichi/matsumoto-opendata/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center rounded-xl bg-alps-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-alps-800"
-          >
-            GitHub Issues でアイデア一覧を見る
-          </a>
-        </div>
-      </div>
-    )}
+    <div class="mt-7 space-y-5">
+      {navigation.entries.map((entry) => (
+        <article
+          aria-labelledby={`purpose-${entry.id}`}
+          class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-7"
+        >
+          <div class="min-w-0 lg:col-span-5">
+            <div class="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                class="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-alps-100 px-2 font-mono text-xs font-bold text-alps-800"
+              >
+                {String(entry.order).padStart(2, "0")}
+              </span>
+              <h3
+                id={`purpose-${entry.id}`}
+                class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
+              >
+                {entry.title}
+              </h3>
+            </div>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+              {entry.scene}
+            </p>
+          </div>
+
+          <ul class="mt-4 min-w-0 space-y-3 lg:col-span-7 lg:mt-0">
+            {entry.services.map((item) => (
+              <li>
+                <ServiceCard
+                  service={item.service}
+                  description={item.sceneDescription}
+                  headingTag="h4"
+                />
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section
+    aria-labelledby="weather-comparison-heading"
+    class="mt-12 rounded-2xl border border-alps-200 bg-alps-50/60 p-5 sm:p-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-7"
+  >
+    <div class="min-w-0 lg:col-span-5">
+      <h2
+        id="weather-comparison-heading"
+        class="text-xl font-bold tracking-tight text-slate-900"
+      >
+        {navigation.standaloneSection.heading}
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600">
+        {navigation.standaloneSection.intro}
+      </p>
+    </div>
+
+    <div class="mt-4 min-w-0 lg:col-span-7 lg:mt-0">
+      <ServiceCard
+        service={navigation.standaloneSection.item.service}
+        description={navigation.standaloneSection.item.sceneDescription}
+        headingTag="h3"
+      />
+    </div>
   </section>
 </BaseLayout>
