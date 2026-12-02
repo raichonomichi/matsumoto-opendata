@@ -24,6 +24,7 @@
     "pipeline:population": "tsx pipelines/build-population.ts",
     "pipeline:library-usage": "tsx pipelines/build-library-usage.ts",
     "pipeline:last-bus": "tsx pipelines/build-last-bus.ts",
+    "pipeline:area-compare": "tsx pipelines/build-area-compare.ts",
     "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {

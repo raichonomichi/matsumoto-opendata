@@ -1,6 +1,10 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  districtAreaReferenceSchema,
+  districtPopulationSchema,
+} from "./area-compare-schema";
 import { wifiSpotSchema } from "./free-wifi-schema";
 import { lastBusRouteSchema } from "./last-bus-schema";
 import { branchYearMetricsSchema } from "./library-usage-schema";
@@ -297,5 +301,37 @@ describe("domain schema invariants", () => {
     expect(lastBusRouteSchema.shape.color.safeParse("#123456").success).toBe(
       false,
     );
+
+    expect(
+      districtPopulationSchema.safeParse({
+        snapshotYm: "2026-12",
+        asOfDate: "2026-12-01",
+        households: 100,
+        total: 200,
+        male: 95,
+        female: 100,
+        avgHouseholdSize: 2,
+        chokaiCount: 5,
+        chokaiNames: ["町会1"],
+        ageGroups: {
+          youth0to14: 20,
+          youthPct: 10,
+          working15to64: 120,
+          workingPct: 60,
+          elderly65Plus: 60,
+          elderlyPct: 30,
+        },
+      }).success,
+    ).toBe(false);
+
+    expect(
+      districtAreaReferenceSchema.safeParse({
+        status: "aggregated",
+        areaKm2: 1.5,
+        densityPerKm2: 100,
+        asOfYear: 2023,
+        note: "invalid central area",
+      }).success,
+    ).toBe(false);
   });
 });

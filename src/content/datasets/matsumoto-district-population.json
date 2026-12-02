@@ -1,0 +1,14 @@
+{
+  "id": "matsumoto-district-population",
+  "name": "松本市 地区町会別人口・世帯数／地区別年齢別人口・面積",
+  "provider": "松本市（DX推進本部）",
+  "description": "住民基本台帳に基づく松本市35地区別の世帯数・男女別人口、年齢別人口（令和8年12月1日現在）、および地区別面積・人口推移参考データ（平成12年〜令和5年、旧本庁管内13地区は一括集計）。",
+  "sourceUrl": "https://www.city.matsumoto.nagano.jp/soshiki/5/5935.html",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/deed.ja",
+  "attribution": "松本市 DX推進本部「令和8年地区町会別人口・世帯数」「令和8年地区別年齢別人口」「地区別面積・人口及び世帯数」（LinkData.org 公開 / クリエイティブ・コモンズ・ライセンス 表示 3.0 非移植）",
+  "format": ["TSV", "Excel", "RDF/Turtle"],
+  "updateFrequency": "毎月更新（面積データは年次参考）",
+  "updatedAt": "2026-12-02",
+  "notes": "LinkData.org 配布ファイルヘッダの明記に従い CC BY 3.0 として登録しています（rdf1s10409i・rdf1s10407i・rdf1s8696i）。面積データは旧本庁管内13地区（19.95 km²）および旧寿地区3地区（寿・寿台・松原、9.47 km²）が合算で収録されているため、該当16地区では個別面積未公表として明示します。"
+}

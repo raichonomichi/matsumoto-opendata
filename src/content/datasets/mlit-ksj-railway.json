@@ -1,0 +1,13 @@
+{
+  "id": "mlit-ksj-railway",
+  "name": "国土数値情報 鉄道データ（N02）",
+  "provider": "国土交通省",
+  "description": "国土数値情報「鉄道データ（N02-24）」に含まれる松本市内の鉄道駅（JR篠ノ井線・大糸線・アルピコ交通上高地線）の位置・路線・事業者データ。",
+  "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html",
+  "license": "公共データ利用規約（第1.0版）",
+  "licenseUrl": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+  "attribution": "国土交通省「国土数値情報（鉄道データ N02-24）」を加工して作成",
+  "format": ["GeoJSON", "Shapefile", "GML"],
+  "updateFrequency": "年次更新",
+  "updatedAt": "2026-12-02"
+}

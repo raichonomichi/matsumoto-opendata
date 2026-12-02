@@ -1,0 +1,13 @@
+{
+  "id": "estat-matsumoto-small-areas",
+  "name": "令和2年国勢調査 町丁・字等別境界データ（松本市）",
+  "provider": "総務省統計局（e-Stat）／NII ROIS-DS CODH",
+  "description": "令和2年国勢調査の小地域（町丁・字等）ポリゴンデータ（松本市 20202）。鉄道駅およびバス停と市内35地区の空間照合のために使用。",
+  "sourceUrl": "https://geoshape.ex.nii.ac.jp/ka/resource/20202.html",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+  "attribution": "「令和2年国勢調査 町丁・字等別境界データセット」（CODH作成 / 総務省統計局e-Stat加工 / クリエイティブ・コモンズ・ライセンス 表示 4.0 国際）",
+  "format": ["TopoJSON"],
+  "updateFrequency": "5年ごと（国勢調査）",
+  "updatedAt": "2026-12-02"
+}
