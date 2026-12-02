@@ -5,7 +5,8 @@ export type PurposeEntryId =
   | "study-and-work"
   | "explore-town"
   | "head-to-mountains"
-  | "understand-with-data";
+  | "understand-with-data"
+  | "go-out-with-kids";
 
 export interface PurposeServiceSpec {
   readonly serviceId: string;
@@ -145,6 +146,19 @@ export const PURPOSE_ENTRY_SPECS: readonly PurposeEntrySpec[] = [
       },
     ],
   },
+  {
+    id: "go-out-with-kids",
+    title: "子どもと出かける",
+    scene:
+      "乳幼児〜小学生の子どもと市内で過ごす家族。雨の日でも行ける屋内施設や、晴れの日に遊べる公園を年齢・利用条件から探したい。",
+    services: [
+      {
+        serviceId: "oyako-odekake",
+        sceneDescription:
+          "児童館・児童センター、こどもプラザ、公園をエリア・屋内／屋外・対象年齢・予約要否から検索",
+      },
+    ],
+  },
 ];
 
 export const STANDALONE_WEATHER_SPEC: StandaloneSectionSpec = {
@@ -175,7 +189,7 @@ function resolveServiceLink(
 }
 
 /**
- * Resolves the top page's 5 purpose-based entries and standalone weather comparison
+ * Resolves the top page's 6 purpose-based entries and standalone weather comparison
  * against active (`published` or `beta`) services from the `services` collection.
  */
 export function resolveHomeNavigation(

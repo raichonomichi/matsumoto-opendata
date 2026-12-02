@@ -22,27 +22,28 @@ async function loadServiceManifests(): Promise<ServiceMeta[]> {
 }
 
 describe("home-navigation", () => {
-  it("resolves the exact 5 purpose entries and standalone weather section from service manifests", async () => {
+  it("resolves the exact 6 purpose entries and standalone weather section from service manifests", async () => {
     const services = await loadServiceManifests();
     const published = services.filter(
       (s) => s.status === "published" || s.status === "beta",
     );
-    expect(published).toHaveLength(8);
+    expect(published).toHaveLength(9);
 
     const navigation = resolveHomeNavigation(services);
     expect(navigation.sectionHeading).toBe("松本で、何をしたいですか？");
     expect(HOME_SERVICES_HEADING).toBe("松本で、何をしたいですか？");
 
-    expect(navigation.entries).toHaveLength(5);
+    expect(navigation.entries).toHaveLength(6);
     expect(navigation.entries.map((entry) => entry.title)).toEqual([
       "松本で暮らす・通う",
       "外で勉強・仕事をする",
       "松本の街を旅する",
       "松本から山へ行く",
       "松本をデータで知る",
+      "子どもと出かける",
     ]);
     expect(navigation.entries.map((entry) => entry.order)).toEqual([
-      1, 2, 3, 4, 5,
+      1, 2, 3, 4, 5, 6,
     ]);
 
     expect(
@@ -55,6 +56,7 @@ describe("home-navigation", () => {
       ["matsumoto-castle", "sentou", "last-bus"],
       ["yamagoya", "sentou"],
       ["population", "library-usage"],
+      ["oyako-odekake"],
     ]);
 
     expect(navigation.standaloneSection.heading).toBe(
@@ -76,7 +78,7 @@ describe("home-navigation", () => {
     ).toBe(false);
   });
 
-  it("covers all 8 published services and resolves canonical paths", async () => {
+  it("covers all 9 published services and resolves canonical paths", async () => {
     const services = await loadServiceManifests();
     const published = services.filter(
       (s) => s.status === "published" || s.status === "beta",
@@ -85,7 +87,7 @@ describe("home-navigation", () => {
     const reachableIds = collectReachableServiceIds(navigation);
 
     expect(new Set(reachableIds)).toEqual(new Set(published.map((s) => s.id)));
-    expect(reachableIds).toHaveLength(8);
+    expect(reachableIds).toHaveLength(9);
 
     const canonicalPaths = new Map(published.map((s) => [s.id, s.path]));
     for (const entry of navigation.entries) {
@@ -143,8 +145,8 @@ describe("home-navigation", () => {
     ).toBe(2);
   });
 
-  it("excludes deferred entry themes (child-rearing, migration, daytime errands)", () => {
-    const forbiddenTerms = ["子連れ", "移住", "転入", "通院", "買い物"];
+  it("excludes deferred entry themes (migration, daytime errands)", () => {
+    const forbiddenTerms = ["移住", "転入", "通院", "買い物"];
     const combinedText = PURPOSE_ENTRY_SPECS.map(
       (entry) => `${entry.title} ${entry.scene}`,
     ).join("\n");

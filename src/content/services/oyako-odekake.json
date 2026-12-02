@@ -1,0 +1,15 @@
+{
+  "id": "oyako-odekake",
+  "title": "松本の親子おでかけ先さがし",
+  "summary": "こどもプラザ（5館）・児童館・児童センター（26館）・代表的な都市公園（6か所）を対象年齢・屋内／屋外・エリア・予約要否・おむつ替えや駐車場などの確認済み情報から探せます。",
+  "status": "published",
+  "path": "/oyako-odekake/",
+  "datasets": [
+    "matsumoto-public-facilities",
+    "matsumoto-kosodate-facilities",
+    "cao-national-holidays"
+  ],
+  "tags": ["子育て", "親子おでかけ", "雨の日", "児童館・こどもプラザ", "公園"],
+  "publishedAt": "2026-12-02",
+  "issueUrl": "https://github.com/raichonomichi/matsumoto-opendata/issues/19"
+}
