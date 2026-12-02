@@ -9,6 +9,11 @@ import { wifiSpotSchema } from "./free-wifi-schema";
 import { lastBusRouteSchema } from "./last-bus-schema";
 import { branchYearMetricsSchema } from "./library-usage-schema";
 import { castleEventSchema } from "./matsumoto-castle-schema";
+import {
+  amenityEntrySchema,
+  oyakoFacilitySchema,
+  oyakoTimeWindowSchema,
+} from "./oyako-odekake-schema";
 import { populationSnapshotSchema } from "./population-schema";
 import { datasetSchema, serviceSchema } from "./schemas";
 import { bathTimeWindowSchema } from "./sentou-schema";
@@ -162,7 +167,7 @@ describe("serviceSchema", () => {
       }
     }
 
-    expect(pagesWithDatasetIds).toBeGreaterThanOrEqual(8);
+    expect(pagesWithDatasetIds).toBeGreaterThanOrEqual(10);
   });
 
   it("validates a service manifest and rejects invalid fields", () => {
@@ -332,6 +337,25 @@ describe("domain schema invariants", () => {
         asOfYear: 2023,
         note: "invalid central area",
       }).success,
+    ).toBe(false);
+
+    expect(
+      oyakoTimeWindowSchema.safeParse({ openMinutes: 600, closeMinutes: 600 })
+        .success,
+    ).toBe(false);
+    expect(
+      amenityEntrySchema.safeParse({ status: "available", detail: null })
+        .success,
+    ).toBe(false);
+    expect(
+      amenityEntrySchema.safeParse({ status: "unknown", detail: null }).success,
+    ).toBe(true);
+    expect(oyakoFacilitySchema.shape.lat.safeParse(34.9).success).toBe(false);
+    expect(
+      oyakoFacilitySchema.shape.officialUrl.safeParse("not-a-url").success,
+    ).toBe(false);
+    expect(
+      oyakoFacilitySchema.shape.verifiedAt.safeParse("2026/12/02").success,
     ).toBe(false);
   });
 });
