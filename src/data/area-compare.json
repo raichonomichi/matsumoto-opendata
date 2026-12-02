@@ -28,7 +28,7 @@
     "バス停・路線数は松本市公式 GTFS-JP（ぐるっとまつもとバス34路線）のみを対象としています。高速バス・アルピコ交通の一般路線/山岳シャトル・AIオンデマンドバス「のるーと松本」等は未収録です。",
     "駅やバス停が地区内にあることと、運行便数・徒歩距離・生活の便利さは異なります。同じ地区内でも町会や番地により最寄り駅・バス停や環境は大きく異なるため、地区内データだけで住所ごとの便利さを断定しないでください。",
     "駅・バス停の地区対応は、国勢調査小地域境界（e-Stat）と松本市町会区分・公共施設座標を用いて空間照合しています（駅舎が地区境界に跨る松本駅・南松本駅・西松本駅等は注記を併記）。",
-    "公共施設（図書館・公民館・福祉ひろば・小中学校等）は松本デジタルまっぷ公共施設データの「地域区分」列をもとに集計し、座標未設定のため地図CSVに含まれない農村環境改善センター（笹賀公民館・今井公民館）をLinkData公開版（rdf1s9911i）から補完しています（通学区域は町会単位で指定されるため、別途公式の通学区域表をご確認ください）。",
+    "公共施設（図書館・公民館・福祉ひろば・小中学校等）は松本デジタルまっぷ公共施設データの「地域区分」列をもとに集計し、小中学校は開校中の市立本校のみ（実習地・旧校舎・分校を除外）、公民館は座標未設定のため地図CSVに含まれない農村環境改善センター（笹賀公民館・今井公民館）をLinkData公開版（rdf1s9911i）から補完しています（通学区域は町会単位で指定されるため、別途公式の通学区域表をご確認ください）。",
     "本サービスは事実に基づく比較ツールであり、住みやすさランキング・総合スコア・家賃推定は一切行いません。"
   ],
   "officialLinks": {
@@ -5994,7 +5994,7 @@
           "kominkan": 1,
           "welfarePlazas": 1,
           "branchOffices": 0,
-          "elementarySchools": 3,
+          "elementarySchools": 2,
           "juniorHighSchools": 0,
           "childCenters": 1,
           "culturalMuseums": 0,
@@ -6025,12 +6025,6 @@
               "name": "寿小学校",
               "category": "小学校",
               "address": "大字寿豊丘1004",
-              "hoursSummary": null
-            },
-            {
-              "name": "寿小学校実習地",
-              "category": "小学校",
-              "address": "寿中2丁目1444-21",
               "hoursSummary": null
             },
             {
@@ -6916,7 +6910,7 @@
           "kominkan": 1,
           "welfarePlazas": 1,
           "branchOffices": 0,
-          "elementarySchools": 2,
+          "elementarySchools": 1,
           "juniorHighSchools": 0,
           "childCenters": 0,
           "culturalMuseums": 0,
@@ -6947,12 +6941,6 @@
               "name": "山辺小学校",
               "category": "小学校",
               "address": "大字入山辺34",
-              "hoursSummary": null
-            },
-            {
-              "name": "山辺小美ヶ原分校",
-              "category": "小学校",
-              "address": "大字入山辺8961-1356",
               "hoursSummary": null
             }
           ],
@@ -9045,7 +9033,7 @@
           "kominkan": 1,
           "welfarePlazas": 1,
           "branchOffices": 1,
-          "elementarySchools": 2,
+          "elementarySchools": 1,
           "juniorHighSchools": 1,
           "childCenters": 0,
           "culturalMuseums": 1,
@@ -9079,12 +9067,6 @@
             }
           ],
           "schools": [
-            {
-              "name": "旧五常小学校",
-              "category": "小学校",
-              "address": "五常6391",
-              "hoursSummary": null
-            },
             {
               "name": "四賀小学校",
               "category": "小学校",

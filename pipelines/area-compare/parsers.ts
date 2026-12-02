@@ -462,6 +462,19 @@ export function parseLinkDataKominkanSupplements(
 }
 
 /**
+ * 「小学校」「中学校」レイヤに含まれる実習地・旧校舎・分校など、
+ * 現在開校している独立した市立小中学校ではない付帯施設・旧施設を除外する。
+ */
+export function isOperatingMunicipalSchool(facilityName: string): boolean {
+  const normalized = normalizeText(facilityName);
+  if (!normalized) return false;
+  if (normalized.startsWith("旧")) return false;
+  if (normalized.includes("実習地")) return false;
+  if (normalized.endsWith("分校")) return false;
+  return true;
+}
+
+/**
  * 地区別施設リスト・件数を生成する。
  */
 export function buildDistrictFacilitiesMap(
@@ -502,10 +515,14 @@ export function buildDistrictFacilitiesMap(
       .filter((f) => f.category === "市庁舎・支所・出張所")
       .sort(sortByName);
     const elementarySchools = list
-      .filter((f) => f.category === "小学校")
+      .filter(
+        (f) => f.category === "小学校" && isOperatingMunicipalSchool(f.name),
+      )
       .sort(sortByName);
     const juniorHighSchools = list
-      .filter((f) => f.category === "中学校")
+      .filter(
+        (f) => f.category === "中学校" && isOperatingMunicipalSchool(f.name),
+      )
       .sort(sortByName);
     const childCenters = list
       .filter((f) => f.category === "児童館・児童センター")

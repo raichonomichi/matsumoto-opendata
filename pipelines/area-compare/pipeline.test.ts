@@ -117,6 +117,41 @@ describe("area-compare pipeline parsers", () => {
     expect(byDist.get("鎌田")?.counts.parks).toBe(1);
   });
 
+  it("excludes ancillary grounds, former schools, and suspended branch schools from school counts", () => {
+    const csv = [
+      "施設番号,施設名,所在地,地域区分,区分,利用可能曜日,開始時間,終了時間,経度,緯度",
+      "10,寿小学校,大字寿豊丘1004,寿,小学校,,,,137.98,36.19",
+      "11,寿小学校実習地,寿中2丁目1444-21,寿,小学校,,,,137.98,36.19",
+      "12,明善小学校,大字寿豊丘813,寿,小学校,,,,137.98,36.19",
+      "20,四賀小学校,会田1113,四賀,小学校,,,,137.99,36.38",
+      "21,旧五常小学校,五常6391,四賀,小学校,,,,137.99,36.35",
+      "22,会田中学校,会田8923,四賀,中学校,,,,137.99,36.38",
+      "30,山辺小学校,大字入山辺34,入山辺,小学校,,,,138.00,36.22",
+      "31,山辺小美ヶ原分校,大字入山辺8961-1356,入山辺,小学校,,,,138.10,36.20",
+    ].join("\n");
+
+    const facilities = parseWagmapFacilities([csv]);
+    const byDist = buildDistrictFacilitiesMap(facilities);
+
+    expect(byDist.get("寿")?.counts.elementarySchools).toBe(2);
+    expect(byDist.get("寿")?.items.schools.map((s) => s.name)).toEqual([
+      "寿小学校",
+      "明善小学校",
+    ]);
+
+    expect(byDist.get("四賀")?.counts.elementarySchools).toBe(1);
+    expect(byDist.get("四賀")?.counts.juniorHighSchools).toBe(1);
+    expect(byDist.get("四賀")?.items.schools.map((s) => s.name)).toEqual([
+      "四賀小学校",
+      "会田中学校",
+    ]);
+
+    expect(byDist.get("入山辺")?.counts.elementarySchools).toBe(1);
+    expect(byDist.get("入山辺")?.items.schools.map((s) => s.name)).toEqual([
+      "山辺小学校",
+    ]);
+  });
+
   it("decodes TopoJSON polygons, assigns stations/bus stops, and excludes out-of-city points", () => {
     const topoJson = JSON.stringify({
       type: "Topology",
@@ -262,5 +297,27 @@ describe("area-compare pipeline parsers", () => {
     expect(
       parsed.districts.find((d) => d.id === "kotobuki")?.areaReference.status,
     ).toBe("aggregated");
+    const totalElementary = parsed.districts.reduce(
+      (sum, d) => sum + d.facilities.counts.elementarySchools,
+      0,
+    );
+    const totalJuniorHigh = parsed.districts.reduce(
+      (sum, d) => sum + d.facilities.counts.juniorHighSchools,
+      0,
+    );
+    expect(totalElementary).toBe(28);
+    expect(totalJuniorHigh).toBe(19);
+    expect(
+      parsed.districts.find((d) => d.id === "kotobuki")?.facilities.counts
+        .elementarySchools,
+    ).toBe(2);
+    expect(
+      parsed.districts.find((d) => d.id === "shiga")?.facilities.counts
+        .elementarySchools,
+    ).toBe(1);
+    expect(
+      parsed.districts.find((d) => d.id === "iriyamabe")?.facilities.counts
+        .elementarySchools,
+    ).toBe(1);
   });
 });
