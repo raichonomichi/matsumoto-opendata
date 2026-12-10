@@ -27,7 +27,7 @@ describe("home-navigation", () => {
     const published = services.filter(
       (s) => s.status === "published" || s.status === "beta",
     );
-    expect(published).toHaveLength(11);
+    expect(published).toHaveLength(12);
 
     const navigation = resolveHomeNavigation(services);
     expect(navigation.sectionHeading).toBe("松本で、何をしたいですか？");
@@ -60,7 +60,7 @@ describe("home-navigation", () => {
       ["yamagoya", "sentou"],
       ["population", "library-usage"],
       ["oyako-odekake"],
-      ["area-compare"],
+      ["car-free-check", "area-compare"],
     ]);
 
     expect(navigation.standaloneSection.heading).toBe(
@@ -82,7 +82,7 @@ describe("home-navigation", () => {
     ).toBe(false);
   });
 
-  it("covers all 11 published services and resolves canonical paths", async () => {
+  it("covers all 12 published services and resolves canonical paths", async () => {
     const services = await loadServiceManifests();
     const published = services.filter(
       (s) => s.status === "published" || s.status === "beta",
@@ -91,7 +91,7 @@ describe("home-navigation", () => {
     const reachableIds = collectReachableServiceIds(navigation);
 
     expect(new Set(reachableIds)).toEqual(new Set(published.map((s) => s.id)));
-    expect(reachableIds).toHaveLength(11);
+    expect(reachableIds).toHaveLength(12);
 
     const canonicalPaths = new Map(published.map((s) => [s.id, s.path]));
     for (const entry of navigation.entries) {

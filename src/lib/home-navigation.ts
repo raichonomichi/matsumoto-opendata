@@ -178,8 +178,13 @@ export const PURPOSE_ENTRY_SPECS: readonly PurposeEntrySpec[] = [
     id: "find-a-place-to-live",
     title: "松本で住む場所を探す",
     scene:
-      "移住、転勤、進学などで松本に住む場所を検討している人。自分の年代や目的に合う候補地区と暮らしの情報を知りたい。",
+      "移住、転勤、進学などで松本に住む場所を検討している人。自分の年代や目的に合う候補地区や、車なしで暮らせるかをデータで確かめたい。",
     services: [
+      {
+        serviceId: "car-free-check",
+        sceneDescription:
+          "5つの質問に答えるだけで、バスの本数・帰り終バス・日曜運行の時刻表データから車なし生活にマッチ率が高い地区を診断",
+      },
       {
         serviceId: "area-compare",
         sceneDescription:

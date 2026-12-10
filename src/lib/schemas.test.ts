@@ -5,6 +5,7 @@ import {
   districtAreaReferenceSchema,
   districtPopulationSchema,
 } from "./area-compare-schema";
+import { carFreeStopStatsSchema } from "./car-free-check-schema";
 import {
   daytimeBusRouteSchema,
   daytimeStopTimeTupleSchema,
@@ -371,6 +372,29 @@ describe("domain schema invariants", () => {
     ).toBe(false);
     expect(
       oyakoFacilitySchema.shape.verifiedAt.safeParse("2026/12/02").success,
+    ).toBe(false);
+
+    expect(
+      carFreeStopStatsSchema.safeParse({
+        name: "テスト停留所",
+        routeCount: 1,
+        routeNames: ["テスト線"],
+        hasStationDirect: true,
+        runsEveryWeekday: true,
+        isWeekdayLimited: false,
+        weekdayOneWayTrips: 10,
+        weekdayMorningOneWayTrips: 2,
+        weekdayDaytimeOneWayTrips: 5,
+        saturdayOneWayTrips: 4,
+        sundayOneWayTrips: 0,
+        weekdayLastReturnArrivalMin: 1100,
+        weekdayLastReturnStationDepMin: 1200,
+        weekdayLastDepartureMin: 1150,
+        saturdayLastReturnArrivalMin: null,
+        saturdayLastDepartureMin: null,
+        sundayLastReturnArrivalMin: null,
+        sundayLastDepartureMin: null,
+      }).success,
     ).toBe(false);
   });
 });

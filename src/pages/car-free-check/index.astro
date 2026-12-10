@@ -1,0 +1,789 @@
+---
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { rankStyles } from "@/lib/car-free-check-dom";
+import {
+  CAR_FREE_PRESETS,
+  CAR_FREE_QUESTIONS,
+  type CriterionStatus,
+  DEFAULT_CAR_FREE_ANSWERS,
+  evaluateCarFreeDiagnosis,
+  formatLastBusLabel,
+  formatMinutesToHHMM,
+} from "@/lib/car-free-check-engine";
+import { carFreeDatasetSchema } from "@/lib/car-free-check-schema";
+
+const rawJson = readFileSync(
+  path.resolve("src/data/car-free-check.json"),
+  "utf-8",
+);
+const dataset = carFreeDatasetSchema.parse(JSON.parse(rawJson));
+const initialOutput = evaluateCarFreeDiagnosis(
+  dataset,
+  DEFAULT_CAR_FREE_ANSWERS,
+);
+
+const datasetIds = [
+  "matsumoto-gtfs-jp",
+  "mlit-ksj-railway",
+  "matsumoto-district-population",
+  "estat-matsumoto-small-areas",
+];
+
+function criterionBadge(status: CriterionStatus): {
+  symbol: string;
+  className: string;
+} {
+  if (status === "ok") {
+    return {
+      symbol: "○",
+      className: "bg-emerald-100 text-emerald-900 ring-emerald-200",
+    };
+  }
+  if (status === "partial") {
+    return {
+      symbol: "△",
+      className: "bg-amber-100 text-amber-900 ring-amber-200",
+    };
+  }
+  if (status === "rail") {
+    return {
+      symbol: "駅",
+      className: "bg-sky-100 text-sky-900 ring-sky-200",
+    };
+  }
+  return {
+    symbol: "×",
+    className: "bg-rose-100 text-rose-900 ring-rose-200",
+  };
+}
+
+const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
+---
+
+<BaseLayout
+  title="松本 車なし暮らし診断（バス本数・終バスで地区判定）"
+  description="松本市のバス時刻表オープンデータ（GTFS-JP全34路線・628停留所）と鉄道駅データをもとに、5つの質問に答えるだけで車なし生活にマッチ率が高い松本の地区を診断します。"
+  datasetIds={datasetIds}
+>
+  <div class="space-y-8">
+    <!-- Hero -->
+    <section class="rounded-3xl border border-alps-200 bg-gradient-to-br from-alps-950 via-alps-900 to-alps-800 px-6 py-7 text-white sm:px-9 sm:py-9">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-white/20">
+          GTFS-JP 全{dataset.stats.routeCount}路線・{dataset.stats.mappedStopCount}停留所
+        </span>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs text-alps-100 ring-1 ring-white/15">
+          ダイヤ有効期間: {dataset.periods.gtfsValidFrom} 〜{" "}
+          {dataset.periods.gtfsValidUntil}
+        </span>
+      </div>
+
+      <h1 class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
+        松本 車なし暮らし診断
+      </h1>
+      <p class="mt-2.5 max-w-3xl text-sm leading-relaxed text-alps-100 sm:text-base">
+        「バス停が近くても、日曜運休や18時台で終バスになる場所がある」——そんな不動産情報だけでは分からない運行実績を、松本市の公開時刻表データから計算して判定します。5つの質問に答えると、あなたの暮らし方にマッチ率が高い地区がわかります。
+      </p>
+
+      <div class="mt-5 grid gap-3 sm:grid-cols-3">
+        <div class="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] font-medium text-alps-200">
+            判定対象エリア・交通
+          </p>
+          <p class="mt-0.5 text-lg font-bold tabular-nums">
+            {dataset.stats.districtCount}地区 / {dataset.stats.mappedStopCount}停留所
+          </p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            鉄道 {dataset.stats.railStationCount}駅も併用評価に対応
+          </p>
+        </div>
+        <div class="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] font-medium text-alps-200">
+            日曜運休の停留所（実測）
+          </p>
+          <p class="mt-0.5 text-lg font-bold tabular-nums">
+            {dataset.stats.noSundayStopCount} / {dataset.stats.mappedStopCount}箇所
+          </p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            うち土日とも運休 {dataset.stats.noWeekendStopCount}箇所
+          </p>
+        </div>
+        <div class="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+          <p class="text-[11px] font-medium text-alps-200">
+            平日・曜日限定運行の停留所
+          </p>
+          <p class="mt-0.5 text-lg font-bold tabular-nums">
+            {dataset.stats.weekdayLimitedStopCount} 箇所
+          </p>
+          <p class="mt-0.5 text-[11px] text-alps-200">
+            月〜金のうち特定曜日のみの便を自動検出
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Step Diagnosis Wizard -->
+    <section
+      aria-labelledby="wizard-heading"
+      class="space-y-5 rounded-2xl border border-slate-200 bg-alps-50/70 p-4 sm:p-6"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2
+            id="wizard-heading"
+            class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
+          >
+            5問でわかる 車なし暮らし診断
+          </h2>
+          <p class="mt-0.5 text-xs text-slate-600">
+            当てはまるものをタップして進めると、下にマッチ率が高い地区が表示されます。
+          </p>
+        </div>
+        <span
+          id="wizard-step-counter"
+          class="rounded-full bg-alps-900 px-3 py-1 font-mono text-xs font-bold text-white"
+        >
+          質問 1 / {CAR_FREE_QUESTIONS.length}
+        </span>
+      </div>
+
+      <!-- Step Progress Bar & Step Tabs -->
+      <div class="space-y-2">
+        <div class="h-2 w-full overflow-hidden rounded-full bg-white ring-1 ring-slate-200">
+          <div
+            id="wizard-progress-bar"
+            class="h-full rounded-full bg-alps-700 transition-all duration-200"
+            style="width: 20%"
+          />
+        </div>
+        <div class="grid grid-cols-5 gap-1.5">
+          {CAR_FREE_QUESTIONS.map((q, idx) => (
+            <button
+              type="button"
+              data-jump-step={idx}
+              aria-current={idx === 0 ? "step" : undefined}
+              class:list={[
+                "wizard-tab-btn min-h-[36px] rounded-lg px-2 py-1 text-[11px] font-semibold transition",
+                idx === 0
+                  ? "bg-alps-800 text-white"
+                  : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-alps-50",
+              ]}
+            >
+              Q{q.step}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Step Panels -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        {CAR_FREE_QUESTIONS.map((q, idx) => (
+          <div
+            data-step-panel={idx}
+            class:list={["space-y-4", idx === 0 ? "" : "hidden"]}
+          >
+            <div>
+              <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                {q.title}
+              </h3>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                {q.helper}
+              </p>
+            </div>
+
+            <div class="space-y-2.5" role="radiogroup" aria-label={q.title}>
+              {q.options.map((opt) => {
+                const isSelected =
+                  DEFAULT_CAR_FREE_ANSWERS[q.id] === opt.value;
+                return (
+                  <button
+                    type="button"
+                    data-question-id={q.id}
+                    data-option-value={opt.value}
+                    aria-checked={isSelected ? "true" : "false"}
+                    role="radio"
+                    class:list={[
+                      "wizard-option-btn flex min-h-[54px] w-full flex-col items-start rounded-xl border p-3.5 text-left transition",
+                      isSelected
+                        ? "border-alps-600 bg-alps-50/70 ring-2 ring-alps-200"
+                        : "border-slate-200 bg-white hover:border-alps-400 hover:bg-slate-50",
+                    ]}
+                  >
+                    <span class="text-sm font-bold text-slate-900">
+                      {opt.label}
+                    </span>
+                    <span class="mt-0.5 text-xs leading-relaxed text-slate-600">
+                      {opt.description}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+          <button
+            id="wizard-prev-btn"
+            type="button"
+            disabled
+            class="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            ← 前の質問
+          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="wizard-next-btn"
+              type="button"
+              class="inline-flex min-h-[40px] items-center rounded-xl bg-alps-800 px-4 py-2 text-xs font-semibold text-white transition hover:bg-alps-900"
+            >
+              次の質問 →
+            </button>
+            <a
+              href="#diagnosis-result-section"
+              class="inline-flex min-h-[40px] items-center rounded-xl border border-alps-300 bg-alps-50 px-3.5 py-2 text-xs font-semibold text-alps-900 transition hover:bg-alps-100"
+            >
+              現在の結果を見る ↓
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-slate-800">
+          代表的な暮らし方で1タップ診断を試す
+        </p>
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {CAR_FREE_PRESETS.map((preset) => (
+            <button
+              type="button"
+              data-preset-id={preset.id}
+              class="preset-btn flex min-h-[44px] flex-col items-start justify-center rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left transition hover:border-alps-500 hover:bg-alps-50/40"
+            >
+              <span class="text-xs font-bold text-alps-950">
+                {preset.label}
+              </span>
+              <span class="mt-0.5 text-[11px] text-slate-600">
+                {preset.description}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagnosis Result Section -->
+    <section
+      id="diagnosis-result-section"
+      aria-labelledby="result-section-heading"
+      class="scroll-mt-20 space-y-5"
+    >
+      <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            id="result-section-heading"
+            class="text-base font-bold tracking-tight text-slate-900 sm:text-lg"
+          >
+            選択中の条件（1タップで微調整できます）
+          </h2>
+          <span class="text-[11px] text-slate-500">
+            変更すると下のマッチ率が即時更新されます
+          </span>
+        </div>
+
+        <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {CAR_FREE_QUESTIONS.map((q) => (
+            <label class="block text-[11px] font-semibold text-slate-700">
+              <span>{q.title.replace(/^Q\d+\.\s*/, "")}</span>
+              <select
+                data-quick-select={q.id}
+                class="mt-1 min-h-[40px] w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-alps-500 focus:bg-white focus:outline-none"
+              >
+                {q.options.map((opt) => (
+                  <option
+                    value={opt.value}
+                    selected={DEFAULT_CAR_FREE_ANSWERS[q.id] === opt.value}
+                  >
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <!-- SSR Initial Result + Client Updates -->
+      <div id="diagnosis-result-root" class="space-y-6" aria-live="polite">
+        <div class="rounded-2xl border-2 border-alps-300 bg-alps-50/80 p-4 sm:p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-alps-800">
+            診断結果サマリー
+          </p>
+          <h3 class="mt-1 text-lg font-bold tracking-tight text-alps-950 sm:text-xl">
+            {initialOutput.headline}
+          </h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
+            {initialOutput.overviewText}
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+            マッチ率が高い地区（上位5地区）
+          </h3>
+          {initialOutput.topMatches.map((item, idx) => {
+            const styles = rankStyles(item.rank);
+            const { district } = item;
+            return (
+              <article class:list={["rounded-2xl border p-4 sm:p-5", styles.borderClass]}>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex items-center rounded-full bg-alps-900 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
+                        #{idx + 1}
+                      </span>
+                      <span
+                        class:list={[
+                          "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1",
+                          styles.badgeClass,
+                        ]}
+                      >
+                        {item.rankLabel}
+                      </span>
+                      <span class="inline-flex items-center rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200">
+                        {district.areaTypeLabel}
+                      </span>
+                      {item.railAssisted && (
+                        <span class="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900 ring-1 ring-sky-200">
+                          鉄道併用評価
+                        </span>
+                      )}
+                    </div>
+                    <h3 class="mt-2 text-lg font-bold tracking-tight text-slate-900">
+                      {district.displayName}（{district.landmark}）
+                    </h3>
+                    <p class="mt-1 text-xs leading-relaxed text-slate-700">
+                      {item.summaryText}
+                    </p>
+                  </div>
+                  <div class="shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-right">
+                    <p class="text-[10px] font-medium text-slate-500">
+                      マッチ率
+                    </p>
+                    <p class="text-2xl font-extrabold tabular-nums text-slate-900">
+                      {item.matchPercent}%
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+                  <div
+                    class:list={["h-full rounded-full", styles.barClass]}
+                    style={`width: ${item.matchPercent}%`}
+                  />
+                </div>
+
+                <ul class="mt-3.5 grid gap-2 sm:grid-cols-2">
+                  {item.criteria.map((c) => {
+                    const info = criterionBadge(c.status);
+                    return (
+                      <li class="flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+                        <span
+                          class:list={[
+                            "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ring-1",
+                            info.className,
+                          ]}
+                        >
+                          {info.symbol}
+                        </span>
+                        <div class="min-w-0">
+                          <p class="font-bold text-slate-900">{c.label}</p>
+                          <p class="mt-0.5 text-[11px] leading-snug text-slate-600">
+                            {c.detail}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {district.stopCount > 0 && (
+                  <div class="mt-3.5 space-y-2">
+                    <p class="text-xs font-bold text-slate-800">
+                      地区内の条件適合停留所：{item.matchedStopCount} /{" "}
+                      {district.stopCount}箇所（カバー率 {item.coveragePercent}%）
+                    </p>
+                    {item.topStops.map(({ stop, stopMatchPercent }) => {
+                      const returnLabel =
+                        stop.weekdayLastReturnArrivalMin !== null &&
+                        stop.weekdayLastReturnStationDepMin !== null
+                          ? `駅発 ${formatMinutesToHHMM(stop.weekdayLastReturnStationDepMin)}→着 ${formatMinutesToHHMM(stop.weekdayLastReturnArrivalMin)}`
+                          : `最終発 ${formatMinutesToHHMM(stop.weekdayLastDepartureMin)}`;
+                      return (
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="font-bold text-slate-900">
+                              {stop.name}（{stop.routeCount}系統・適合{" "}
+                              {stopMatchPercent}%）
+                            </p>
+                            <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200">
+                              {stop.hasStationDirect
+                                ? "松本駅直通あり"
+                                : "地域路線中心"}
+                            </span>
+                          </div>
+                          <div class="mt-2 grid gap-1.5 text-[11px] text-slate-700 sm:grid-cols-3">
+                            <p>
+                              平日: {stop.weekdayOneWayTrips}便（朝6-9時{" "}
+                              {stop.weekdayMorningOneWayTrips} / 昼{" "}
+                              {stop.weekdayDaytimeOneWayTrips}）
+                            </p>
+                            <p>帰り終バス: {returnLabel}</p>
+                            <p>
+                              土曜: {stop.saturdayOneWayTrips}便 / 日曜:{" "}
+                              {stop.sundayOneWayTrips}便
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {item.warnings.length > 0 && (
+                  <div class="mt-3.5 space-y-1 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-950">
+                    <p class="font-bold text-amber-900">現地確認のポイント</p>
+                    {item.warnings.map((w) => (
+                      <p class="text-[11px] leading-relaxed">・{w}</p>
+                    ))}
+                  </div>
+                )}
+
+                <div class="mt-3.5 flex flex-wrap gap-2 border-t border-slate-200/80 pt-3 text-[11px]">
+                  <a
+                    href="/last-bus/"
+                    class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-alps-800 hover:border-alps-400"
+                  >
+                    停留所ごとの最終バス時刻を見る →
+                  </a>
+                  <a
+                    href={district.officialLinks.chikuInfoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:border-alps-400"
+                  >
+                    {district.displayName} 地域の掲示板 ↗
+                  </a>
+                  <a
+                    href={district.officialLinks.hazardMapPageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:border-alps-400"
+                  >
+                    ハザードマップ一覧 ↗
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <details
+          data-all-districts-details
+          class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+        >
+          <summary class="cursor-pointer text-sm font-bold text-alps-900">
+            全35地区のマッチ率一覧を見る（{initialOutput.allResults.length}地区）
+          </summary>
+          <div class="mt-4 divide-y divide-slate-100 border-t border-slate-100 pt-2">
+            {initialOutput.allResults.map((item, idx) => {
+              const styles = rankStyles(item.rank);
+              const bestStop = item.topStops[0]?.stop;
+              return (
+                <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <p class="font-bold text-slate-900">
+                      {idx + 1}. {item.district.displayName}（{item.district.landmark}）
+                    </p>
+                    <p class="text-[11px] text-slate-600">
+                      {bestStop
+                        ? `代表停留所: ${bestStop.name}（平日${bestStop.weekdayOneWayTrips}便 / 日曜${bestStop.sundayOneWayTrips}便 / ${formatLastBusLabel(bestStop)}）`
+                        : item.district.stations.length > 0
+                          ? `対象バス停なし（鉄道駅: ${item.district.stations.map((s) => `${s.name}駅`).join("・")}）`
+                          : "対象バス停なし・鉄道駅なし"}
+                    </p>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2">
+                    <span
+                      class:list={[
+                        "rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1",
+                        styles.badgeClass,
+                      ]}
+                    >
+                      {item.rankLabel}
+                    </span>
+                    <span class="w-11 text-right font-mono text-sm font-bold text-slate-900">
+                      {item.matchPercent}%
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Related Services -->
+    <section class="rounded-2xl border border-alps-200 bg-alps-50/70 p-5 sm:p-6">
+      <h2 class="text-base font-bold text-slate-900 sm:text-lg">
+        候補地区が見つかったら、あわせて確認したいこと
+      </h2>
+      <div class="mt-4 grid gap-3 text-xs sm:grid-cols-3">
+        <a
+          href="/area-compare/"
+          class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
+        >
+          <p class="font-bold text-alps-900">松本で住む場所ガイド →</p>
+          <p class="mt-1 text-[11px] text-slate-600">
+            学校・図書館・公園・人口構成や年代別おすすめ地区を確認
+          </p>
+        </a>
+        <a
+          href="/last-bus/"
+          class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
+        >
+          <p class="font-bold text-alps-900">松本 最終バス・カウントダウン →</p>
+          <p class="mt-1 text-[11px] text-slate-600">
+            停留所・路線ごとの正確な最終便と今乗れる便を検索
+          </p>
+        </a>
+        <a
+          href="/daytime-bus/"
+          class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
+        >
+          <p class="font-bold text-alps-900">日中の往復バス案内 →</p>
+          <p class="mt-1 text-[11px] text-slate-600">
+            主要な病院・スーパーへ乗換えなしで往復できるか確認
+          </p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Coverage Notes -->
+    <details class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-xs leading-relaxed text-slate-700">
+      <summary class="cursor-pointer font-bold text-slate-900">
+        診断ロジック・データ前提・収録範囲についての注記を見る
+      </summary>
+      <div class="mt-3 space-y-2.5 border-t border-slate-200/80 pt-3">
+        <p class="text-[11px] text-slate-600">
+          集計基準週：{dataset.representativeWeek.startDate} 〜{" "}
+          {dataset.representativeWeek.endDate} ／ GTFS-JP有効期間：
+          {dataset.periods.gtfsValidFrom}〜{dataset.periods.gtfsValidUntil} ／
+          鉄道駅データ：{dataset.periods.railwayYear}
+        </p>
+        <ul class="list-disc space-y-1.5 pl-5">
+          {dataset.coverageNotes.map((note) => <li>{note}</li>)}
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <script
+    id="car-free-check-data"
+    type="application/json"
+    is:inline
+    set:html={embeddedJson}
+  />
+
+  <script>
+    import { renderDiagnosisResult } from "@/lib/car-free-check-dom";
+    import {
+      buildCarFreeQuery,
+      CAR_FREE_PRESETS,
+      CAR_FREE_QUESTIONS,
+      type CarFreeAnswers,
+      DEFAULT_CAR_FREE_ANSWERS,
+      evaluateCarFreeDiagnosis,
+      parseCarFreeQuery,
+    } from "@/lib/car-free-check-engine";
+    import type { CarFreeDataset } from "@/lib/car-free-check-schema";
+
+    const dataEl = document.getElementById("car-free-check-data");
+    const rootEl = document.getElementById("diagnosis-result-root");
+    const resultSectionEl = document.getElementById("diagnosis-result-section");
+    const stepCounterEl = document.getElementById("wizard-step-counter");
+    const progressBarEl = document.getElementById("wizard-progress-bar");
+    const prevBtn = document.getElementById(
+      "wizard-prev-btn",
+    ) as HTMLButtonElement | null;
+    const nextBtn = document.getElementById(
+      "wizard-next-btn",
+    ) as HTMLButtonElement | null;
+
+    if (dataEl?.textContent && rootEl) {
+      const dataset = JSON.parse(dataEl.textContent) as CarFreeDataset;
+      const totalSteps = CAR_FREE_QUESTIONS.length;
+      let currentStep = 0;
+      let answers: CarFreeAnswers = { ...DEFAULT_CAR_FREE_ANSWERS };
+
+      function syncWizardStepUI(): void {
+        for (const panel of document.querySelectorAll<HTMLElement>(
+          "[data-step-panel]",
+        )) {
+          const idx = Number.parseInt(panel.dataset.stepPanel ?? "-1", 10);
+          panel.classList.toggle("hidden", idx !== currentStep);
+        }
+
+        for (const tab of document.querySelectorAll<HTMLButtonElement>(
+          "[data-jump-step]",
+        )) {
+          const idx = Number.parseInt(tab.dataset.jumpStep ?? "-1", 10);
+          const isCurrent = idx === currentStep;
+          tab.setAttribute("aria-current", isCurrent ? "step" : "false");
+          tab.classList.toggle("bg-alps-800", isCurrent);
+          tab.classList.toggle("text-white", isCurrent);
+          tab.classList.toggle("bg-white", !isCurrent);
+          tab.classList.toggle("text-slate-700", !isCurrent);
+        }
+
+        if (stepCounterEl) {
+          stepCounterEl.textContent = `質問 ${currentStep + 1} / ${totalSteps}`;
+        }
+        if (progressBarEl) {
+          progressBarEl.style.width = `${((currentStep + 1) / totalSteps) * 100}%`;
+        }
+        if (prevBtn) {
+          prevBtn.disabled = currentStep === 0;
+        }
+        if (nextBtn) {
+          nextBtn.textContent =
+            currentStep === totalSteps - 1 ? "診断結果を見る ↓" : "次の質問 →";
+        }
+      }
+
+      function syncSelectionsUI(): void {
+        for (const btn of document.querySelectorAll<HTMLButtonElement>(
+          ".wizard-option-btn",
+        )) {
+          const qId = btn.dataset.questionId as keyof CarFreeAnswers | undefined;
+          const val = btn.dataset.optionValue;
+          if (!qId || !val) continue;
+          const selected = answers[qId] === val;
+          btn.setAttribute("aria-checked", selected ? "true" : "false");
+          btn.classList.toggle("border-alps-600", selected);
+          btn.classList.toggle("bg-alps-50/70", selected);
+          btn.classList.toggle("ring-2", selected);
+          btn.classList.toggle("ring-alps-200", selected);
+          btn.classList.toggle("border-slate-200", !selected);
+          btn.classList.toggle("bg-white", !selected);
+        }
+
+        for (const sel of document.querySelectorAll<HTMLSelectElement>(
+          "[data-quick-select]",
+        )) {
+          const qId = sel.dataset.quickSelect as keyof CarFreeAnswers | undefined;
+          if (qId) {
+            sel.value = answers[qId];
+          }
+        }
+      }
+
+      function applyAnswers(nextAnswers: CarFreeAnswers, syncUrl: boolean): void {
+        answers = { ...nextAnswers };
+        syncSelectionsUI();
+        const output = evaluateCarFreeDiagnosis(dataset, answers);
+        if (rootEl) {
+          renderDiagnosisResult(rootEl, output);
+        }
+        if (syncUrl) {
+          const query = buildCarFreeQuery(answers);
+          history.replaceState(null, "", `${window.location.pathname}${query}`);
+        }
+      }
+
+      const initialQuery = parseCarFreeQuery(window.location.search);
+      if (initialQuery.hasExplicitQuery) {
+        applyAnswers(initialQuery.answers, false);
+      } else {
+        syncSelectionsUI();
+      }
+      syncWizardStepUI();
+
+      for (const tab of document.querySelectorAll<HTMLButtonElement>(
+        "[data-jump-step]",
+      )) {
+        tab.addEventListener("click", () => {
+          const idx = Number.parseInt(tab.dataset.jumpStep ?? "0", 10);
+          if (idx >= 0 && idx < totalSteps) {
+            currentStep = idx;
+            syncWizardStepUI();
+          }
+        });
+      }
+
+      prevBtn?.addEventListener("click", () => {
+        if (currentStep > 0) {
+          currentStep -= 1;
+          syncWizardStepUI();
+        }
+      });
+
+      nextBtn?.addEventListener("click", () => {
+        if (currentStep < totalSteps - 1) {
+          currentStep += 1;
+          syncWizardStepUI();
+        } else {
+          resultSectionEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      for (const btn of document.querySelectorAll<HTMLButtonElement>(
+        ".wizard-option-btn",
+      )) {
+        btn.addEventListener("click", () => {
+          const qId = btn.dataset.questionId as keyof CarFreeAnswers | undefined;
+          const val = btn.dataset.optionValue;
+          if (!qId || !val) return;
+          applyAnswers({ ...answers, [qId]: val } as CarFreeAnswers, true);
+
+          if (currentStep < totalSteps - 1) {
+            currentStep += 1;
+            syncWizardStepUI();
+          } else {
+            resultSectionEl?.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }
+        });
+      }
+
+      for (const sel of document.querySelectorAll<HTMLSelectElement>(
+        "[data-quick-select]",
+      )) {
+        sel.addEventListener("change", () => {
+          const qId = sel.dataset.quickSelect as keyof CarFreeAnswers | undefined;
+          if (!qId) return;
+          applyAnswers({ ...answers, [qId]: sel.value } as CarFreeAnswers, true);
+        });
+      }
+
+      for (const btn of document.querySelectorAll<HTMLButtonElement>(
+        ".preset-btn",
+      )) {
+        btn.addEventListener("click", () => {
+          const preset = CAR_FREE_PRESETS.find(
+            (p) => p.id === btn.dataset.presetId,
+          );
+          if (!preset) return;
+          applyAnswers(preset.answers, true);
+          resultSectionEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,15 @@
+{
+  "id": "car-free-check",
+  "title": "松本 車なし暮らし診断（バス本数・終バスで地区判定）",
+  "summary": "ぐるっとまつもとバス（GTFS-JP全34路線・628停留所）の運行本数・朝通勤便・帰り最終便・日曜運休の実態と鉄道駅データをもとに、5つの質問から車なし生活にマッチ率が高い松本の地区を診断します。",
+  "status": "published",
+  "path": "/car-free-check/",
+  "datasets": [
+    "matsumoto-gtfs-jp",
+    "mlit-ksj-railway",
+    "matsumoto-district-population",
+    "estat-matsumoto-small-areas"
+  ],
+  "tags": ["移住・転入", "路線バス", "車なし生活", "GTFS-JP", "地区診断"],
+  "publishedAt": "2026-12-10"
+}
