@@ -97,46 +97,46 @@ function renderStopRow(
   const { stop, stopMatchPercent } = stopItem;
   const row = el(
     "div",
-    "rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs",
+    "rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs",
   );
 
   const head = el("div", "flex flex-wrap items-center justify-between gap-2");
   head.append(
     el(
       "p",
-      "font-bold text-slate-900",
-      `${stop.name}（${stop.routeCount}系統・適合 ${stopMatchPercent}%）`,
+      "font-semibold text-slate-900",
+      `${stop.name}（${stop.routeCount}系統・適合${stopMatchPercent}%）`,
     ),
     el(
       "span",
-      "rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200",
-      stop.hasStationDirect ? "松本駅直通あり" : "地域路線中心",
+      "rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-slate-700 ring-1 ring-slate-200",
+      stop.hasStationDirect ? "駅直通" : "地域路線",
     ),
   );
   row.append(head);
 
   const metrics = el(
     "div",
-    "mt-2 grid gap-1.5 text-[11px] text-slate-700 sm:grid-cols-3",
+    "mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600",
   );
 
   const returnLabel =
     stop.weekdayLastReturnArrivalMin !== null &&
     stop.weekdayLastReturnStationDepMin !== null
-      ? `駅発 ${formatMinutesToHHMM(stop.weekdayLastReturnStationDepMin)}→着 ${formatMinutesToHHMM(stop.weekdayLastReturnArrivalMin)}`
-      : `最終発 ${formatMinutesToHHMM(stop.weekdayLastDepartureMin)}`;
+      ? `駅発${formatMinutesToHHMM(stop.weekdayLastReturnStationDepMin)}→着${formatMinutesToHHMM(stop.weekdayLastReturnArrivalMin)}`
+      : `最終発${formatMinutesToHHMM(stop.weekdayLastDepartureMin)}`;
 
   metrics.append(
     el(
-      "p",
+      "span",
       undefined,
-      `平日: ${stop.weekdayOneWayTrips}便（朝6-9時 ${stop.weekdayMorningOneWayTrips} / 昼 ${stop.weekdayDaytimeOneWayTrips}）`,
+      `平日${stop.weekdayOneWayTrips}便(朝${stop.weekdayMorningOneWayTrips}/昼${stop.weekdayDaytimeOneWayTrips})`,
     ),
-    el("p", undefined, `帰り終バス: ${returnLabel}`),
+    el("span", undefined, `終バス:${returnLabel}`),
     el(
-      "p",
+      "span",
       undefined,
-      `土曜: ${stop.saturdayOneWayTrips}便 / 日曜: ${stop.sundayOneWayTrips}便`,
+      `土${stop.saturdayOneWayTrips}/日${stop.sundayOneWayTrips}便`,
     ),
   );
   row.append(metrics);
@@ -181,7 +181,7 @@ function renderTopDistrictCard(
       el(
         "span",
         "inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900 ring-1 ring-sky-200",
-        "鉄道併用評価",
+        "鉄道併用",
       ),
     );
   }
@@ -190,21 +190,20 @@ function renderTopDistrictCard(
     badges,
     el(
       "h3",
-      "mt-2 text-lg font-bold tracking-tight text-slate-900",
+      "mt-1.5 text-base font-bold tracking-tight text-slate-900 sm:text-lg",
       `${district.displayName}（${district.landmark}）`,
     ),
-    el("p", "mt-1 text-xs leading-relaxed text-slate-700", item.summaryText),
   );
 
   const scoreBox = el(
     "div",
-    "shrink-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-right",
+    "shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-right",
   );
   scoreBox.append(
     el("p", "text-[10px] font-medium text-slate-500", "マッチ率"),
     el(
       "p",
-      "text-2xl font-extrabold tabular-nums text-slate-900",
+      "text-xl font-extrabold tabular-nums text-slate-900 sm:text-2xl",
       `${item.matchPercent}%`,
     ),
   );
@@ -215,63 +214,66 @@ function renderTopDistrictCard(
   // Progress bar
   const barTrack = el(
     "div",
-    "mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200/80",
+    "mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80",
   );
   const barFill = el("div", `h-full rounded-full ${styles.barClass}`);
   barFill.style.width = `${item.matchPercent}%`;
   barTrack.append(barFill);
   card.append(barTrack);
 
-  // Criteria pills
-  const criteriaGrid = el("ul", "mt-3.5 grid gap-2 sm:grid-cols-2");
+  // Criteria pills (compact inline tags)
+  const criteriaList = el("ul", "mt-3 flex flex-wrap gap-1.5");
   for (const c of item.criteria) {
     const li = el(
       "li",
-      "flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs",
+      "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px]",
     );
     const info = statusBadgeInfo(c.status);
     li.append(
       el(
         "span",
-        `mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ring-1 ${info.className}`,
+        `inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ring-1 ${info.className}`,
         info.symbol,
       ),
+      el("span", "font-bold text-slate-900", `${c.label}:`),
+      el("span", "text-slate-600", c.detail),
     );
-    const body = el("div", "min-w-0");
-    body.append(
-      el("p", "font-bold text-slate-900", c.label),
-      el("p", "mt-0.5 text-[11px] leading-snug text-slate-600", c.detail),
-    );
-    li.append(body);
-    criteriaGrid.append(li);
+    criteriaList.append(li);
   }
-  card.append(criteriaGrid);
+  card.append(criteriaList);
 
-  // District stop coverage & representative stops
+  // District stop coverage + collapsible top stops
   if (district.stopCount > 0) {
-    const stopsBox = el("div", "mt-3.5 space-y-2");
-    stopsBox.append(
+    const stopsDetails = el(
+      "details",
+      "mt-3 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs",
+    );
+    stopsDetails.append(
       el(
-        "p",
-        "text-xs font-bold text-slate-800",
-        `地区内の条件適合停留所：${item.matchedStopCount} / ${district.stopCount}箇所（カバー率 ${item.coveragePercent}%）`,
+        "summary",
+        "cursor-pointer font-semibold text-slate-700 hover:text-alps-900",
+        `停留所詳細（適合 ${item.matchedStopCount}/${district.stopCount}箇所・カバー${item.coveragePercent}%）`,
       ),
     );
+    const stopsWrap = el("div", "mt-2 space-y-1.5");
     for (const stItem of item.topStops) {
-      stopsBox.append(renderStopRow(stItem));
+      stopsWrap.append(renderStopRow(stItem));
     }
-    card.append(stopsBox);
+    stopsDetails.append(stopsWrap);
+    card.append(stopsDetails);
   }
 
-  // Warnings
+  // Warnings (inline chips)
   if (item.warnings.length > 0) {
-    const warnBox = el(
-      "div",
-      "mt-3.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-950 space-y-1",
-    );
-    warnBox.append(el("p", "font-bold text-amber-900", "現地確認のポイント"));
+    const warnBox = el("div", "mt-2.5 flex flex-wrap gap-1.5");
     for (const w of item.warnings) {
-      warnBox.append(el("p", "text-[11px] leading-relaxed", `・${w}`));
+      warnBox.append(
+        el(
+          "span",
+          "inline-flex items-center rounded-md border border-amber-200 bg-amber-50/90 px-2 py-0.5 text-[11px] font-medium text-amber-900",
+          `⚠ ${w}`,
+        ),
+      );
     }
     card.append(warnBox);
   }
@@ -279,23 +281,23 @@ function renderTopDistrictCard(
   // Links
   const links = el(
     "div",
-    "mt-3.5 flex flex-wrap gap-2 border-t border-slate-200/80 pt-3 text-[11px]",
+    "mt-3 flex flex-wrap gap-2 border-t border-slate-200/80 pt-2.5 text-[11px]",
   );
   const lastBusLink = el(
     "a",
-    "inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-alps-800 hover:border-alps-400",
-    "停留所ごとの最終バス時刻を見る →",
+    "inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-alps-800 hover:border-alps-400",
+    "最終バス時刻 →",
   );
   lastBusLink.href = "/last-bus/";
   const chikuLink = externalLink(
     district.officialLinks.chikuInfoUrl,
-    `${district.displayName} 地域の掲示板 ↗`,
-    "inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:border-alps-400",
+    "地域の掲示板 ↗",
+    "inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:border-alps-400",
   );
   const hazardLink = externalLink(
     district.officialLinks.hazardMapPageUrl,
-    "ハザードマップ一覧 ↗",
-    "inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:border-alps-400",
+    "ハザードマップ ↗",
+    "inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:border-alps-400",
   );
   links.append(lastBusLink, chikuLink, hazardLink);
   card.append(links);
@@ -319,34 +321,29 @@ export function renderDiagnosisResult(
   // Summary banner
   const banner = el(
     "div",
-    "rounded-2xl border-2 border-alps-300 bg-alps-50/80 p-4 sm:p-5",
+    "rounded-2xl border-2 border-alps-300 bg-alps-50/80 px-4 py-3.5 sm:px-5 sm:py-4",
   );
   banner.append(
     el(
       "p",
       "text-xs font-bold uppercase tracking-wider text-alps-800",
-      "診断結果サマリー",
+      "診断結果",
     ),
     el(
       "h3",
-      "mt-1 text-lg font-bold tracking-tight text-alps-950 sm:text-xl",
+      "mt-0.5 text-lg font-bold tracking-tight text-alps-950 sm:text-xl",
       output.headline,
-    ),
-    el(
-      "p",
-      "mt-1.5 text-xs leading-relaxed text-slate-700 sm:text-sm",
-      output.overviewText,
     ),
   );
   fragment.append(banner);
 
   // Top 5 matches
-  const topWrap = el("div", "space-y-4");
+  const topWrap = el("div", "space-y-3");
   topWrap.append(
     el(
       "h3",
       "text-base font-bold tracking-tight text-slate-900 sm:text-lg",
-      "マッチ率が高い地区（上位5地区）",
+      "上位5地区",
     ),
   );
   output.topMatches.forEach((item, idx) => {
@@ -365,18 +362,18 @@ export function renderDiagnosisResult(
     el(
       "summary",
       "cursor-pointer text-sm font-bold text-alps-900",
-      `全35地区のマッチ率一覧を見る（${output.allResults.length}地区）`,
+      `全${output.allResults.length}地区の一覧を見る`,
     ),
   );
 
   const list = el(
     "div",
-    "mt-4 divide-y divide-slate-100 border-t border-slate-100 pt-2",
+    "mt-3 divide-y divide-slate-100 border-t border-slate-100 pt-2",
   );
   output.allResults.forEach((item, idx) => {
     const row = el(
       "div",
-      "flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs",
+      "flex flex-wrap items-center justify-between gap-2 py-2 text-xs",
     );
     const styles = rankStyles(item.rank);
     const left = el("div", "min-w-0 flex-1");
@@ -391,10 +388,10 @@ export function renderDiagnosisResult(
         "p",
         "text-[11px] text-slate-600",
         bestStop
-          ? `代表停留所: ${bestStop.name}（平日${bestStop.weekdayOneWayTrips}便 / 日曜${bestStop.sundayOneWayTrips}便 / ${formatLastBusLabel(bestStop)}）`
+          ? `${bestStop.name}（平日${bestStop.weekdayOneWayTrips}便/日${bestStop.sundayOneWayTrips}便・${formatLastBusLabel(bestStop)}）`
           : item.district.stations.length > 0
-            ? `対象バス停なし（鉄道駅: ${item.district.stations.map((s) => `${s.name}駅`).join("・")}）`
-            : "対象バス停なし・鉄道駅なし",
+            ? `駅: ${item.district.stations.map((s) => `${s.name}駅`).join("・")}`
+            : "バス停・鉄道駅なし",
       ),
     );
     const right = el("div", "flex shrink-0 items-center gap-2");

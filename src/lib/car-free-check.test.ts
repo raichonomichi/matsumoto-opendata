@@ -28,6 +28,7 @@ describe("car-free-check-engine", () => {
   it("defines 5 wizard questions and 4 presets covering all answer fields", () => {
     expect(CAR_FREE_QUESTIONS).toHaveLength(5);
     expect(CAR_FREE_QUESTIONS.map((q) => q.step)).toEqual([1, 2, 3, 4, 5]);
+    expect(CAR_FREE_QUESTIONS.every((q) => q.shortLabel.length > 0)).toBe(true);
     expect(CAR_FREE_PRESETS).toHaveLength(4);
   });
 
