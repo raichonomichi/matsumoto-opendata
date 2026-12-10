@@ -2,28 +2,20 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import {
-  buildSideBySideComparison,
-  type ComparisonMetricRow,
-  DEFAULT_DISTRICT_A_ID,
-  DEFAULT_DISTRICT_B_ID,
-  formatIntJa,
-} from "@/lib/area-compare-engine";
-import {
-  CHOKAI_DISTRICT_GUIDE_URL,
-  formatDistrictWithLandmark,
-  getDistrictLandmark,
-} from "@/lib/area-compare-landmarks";
+import { CHOKAI_DISTRICT_GUIDE_URL } from "@/lib/area-compare-landmarks";
 import {
   areaCompareDatasetSchema,
   type DistrictRecord,
+  type FacilitySummary,
 } from "@/lib/area-compare-schema";
+import { buildAreaGuideView, formatIntJa } from "@/lib/area-guide";
 
 const rawJson = readFileSync(
   path.resolve("src/data/area-compare.json"),
   "utf-8",
 );
 const dataset = areaCompareDatasetSchema.parse(JSON.parse(rawJson));
+const view = buildAreaGuideView(dataset);
 
 const datasetIds = [
   "matsumoto-district-population",
@@ -33,33 +25,6 @@ const datasetIds = [
   "mlit-ksj-railway",
   "estat-matsumoto-small-areas",
 ];
-
-const initialView = buildSideBySideComparison(
-  dataset,
-  DEFAULT_DISTRICT_A_ID,
-  DEFAULT_DISTRICT_B_ID,
-);
-
-const centralDistricts = dataset.districts.filter(
-  (d) => d.areaType === "central",
-);
-const suburbanDistricts = dataset.districts.filter(
-  (d) => d.areaType === "suburban",
-);
-const mountainDistricts = dataset.districts.filter(
-  (d) => d.areaType === "mountain",
-);
-
-const areaFilterTabs = [
-  { id: "all", label: `すべて (${dataset.districts.length})` },
-  { id: "central", label: `中心部 (${centralDistricts.length})` },
-  { id: "suburban", label: `周辺・郊外 (${suburbanDistricts.length})` },
-  { id: "mountain", label: `山間・高原 (${mountainDistricts.length})` },
-] as const;
-
-const otherPresets = dataset.presets.filter(
-  (preset) => preset.id !== "daiichi-vs-hata",
-);
 
 function areaBadgeClass(areaType: DistrictRecord["areaType"]): string {
   if (areaType === "central") {
@@ -71,1084 +36,589 @@ function areaBadgeClass(areaType: DistrictRecord["areaType"]): string {
   return "bg-amber-50 text-amber-800 ring-amber-200";
 }
 
-function availabilityBadgeText(
-  availability: "available" | "zero" | "missing",
-): string | null {
-  if (availability === "missing") return "未公表・欠損";
-  if (availability === "zero") return "該当0件";
-  return null;
+function summarizeFacilityNames(
+  items: readonly FacilitySummary[],
+  emptyText: string,
+  limit = 6,
+): string {
+  if (items.length === 0) return emptyText;
+  const shown = items
+    .slice(0, limit)
+    .map((item) =>
+      item.hoursSummary ? `${item.name}（${item.hoursSummary}）` : item.name,
+    )
+    .join("、");
+  return items.length > limit
+    ? `${shown} ほか${items.length - limit}件`
+    : shown;
 }
 
-function districtCardCue(d: DistrictRecord): string {
-  const parts: string[] = [d.areaTypeLabel];
-  if (d.transit.stations.length > 0) {
-    parts.push(`駅: ${d.transit.stations.map((s) => s.name).join("・")}`);
-  } else {
-    parts.push(`バス停${d.transit.busStopCount}`);
-  }
-  if (d.facilities.items.libraries.length > 0) {
-    parts.push(d.facilities.items.libraries.map((f) => f.name).join("・"));
-  } else if (d.facilities.items.schools.length > 0) {
-    parts.push(d.facilities.items.schools[0].name);
-  }
-  return parts.join(" ／ ");
-}
-
-function districtCardBadgeInfo(
-  districtId: string,
-  aId: string,
-  bId: string,
-): { text: string; className: string; cardClass: string } {
-  if (districtId === aId && districtId === bId) {
-    return {
-      text: "候補A・B",
-      className: "bg-amber-100 text-amber-900 ring-amber-300",
-      cardClass: "border-amber-400 bg-amber-50/40",
-    };
-  }
-  if (districtId === aId) {
-    return {
-      text: "候補A",
-      className: "bg-alps-100 text-alps-900 ring-alps-300",
-      cardClass: "border-alps-400 bg-alps-50/40",
-    };
-  }
-  if (districtId === bId) {
-    return {
-      text: "候補B",
-      className: "bg-emerald-100 text-emerald-900 ring-emerald-300",
-      cardClass: "border-emerald-400 bg-emerald-50/40",
-    };
-  }
-  return {
-    text: "",
-    className: "hidden",
-    cardClass: "border-slate-200 bg-white",
-  };
-}
-
-function metricCellPairs(row: ComparisonMetricRow) {
-  return [
-    {
-      slotKey: "A" as const,
-      name: initialView.districtA.displayName,
-      cell: row.cellA,
-      boxClass: "border-alps-100",
-      labelClass: "text-alps-800",
-    },
-    {
-      slotKey: "B" as const,
-      name: initialView.districtB.displayName,
-      cell: row.cellB,
-      boxClass: "border-emerald-100",
-      labelClass: "text-emerald-800",
-    },
-  ];
-}
-
-const initialPairs = [
+const categoryGroups = [
   {
-    roleLabel: "候補 A",
-    accentClass: "border-alps-300",
-    district: initialView.districtA,
+    id: "lifestage",
+    title: "年代・ライフステージで探す",
+    categories: view.lifestageCategories,
   },
   {
-    roleLabel: "候補 B",
-    accentClass: "border-emerald-300",
-    district: initialView.districtB,
+    id: "purpose",
+    title: "暮らし方の目的で探す",
+    categories: view.purposeCategories,
   },
 ] as const;
-
-const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 ---
 
 <BaseLayout
-  title="松本の暮らしエリア比較"
-  description="松本で住む場所、どこから見に行く？気になる2つのエリアの駅・バス停、学校や図書館、防災情報を見比べて、現地で確認したいことを整理できます。駅名・町会名から全35地区を探せます。"
+  title="松本で住む場所ガイド"
+  description="年代や暮らし方の目的別（7タイプ）におすすめの松本市の地区を紹介。気になる地区をタップすると、駅・バス停、学校や図書館、人口・年代構成、ハザードマップなどオープンデータからわかる情報を確認できます。"
   datasetIds={datasetIds}
 >
   <div class="space-y-8">
-    <!-- Hero: 冒頭で「何がわかるか」を言い切る -->
+    <!-- Hero -->
     <section class="rounded-3xl border border-alps-200 bg-gradient-to-br from-alps-950 via-alps-900 to-alps-800 px-6 py-7 text-white sm:px-9 sm:py-9">
       <p class="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-alps-100 ring-1 ring-white/15">
-        松本の暮らしエリア比較（松本市 全{dataset.cityTotals.districtCount}地区）
+        松本で住む場所ガイド（松本市オープンデータ活用）
       </p>
       <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-        松本で住む場所、どこから見に行く？
+        あなたはどのタイプ？松本で住む場所ガイド
       </h1>
       <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-alps-100 sm:text-base">
-        気になる2つのエリアの駅・バス停、学校や図書館を見比べて、現地で確認したいことを整理できます。
+        年代や暮らし方の目的別（7タイプ）に「この地区がおすすめ」を整理しました。気になる地区の「詳しく知りたい人はこちら」をタップすると、駅・バス、学校や図書館、人口構成、ハザードマップを開いて確認できます。
       </p>
     </section>
 
-    <!-- Selector / Entry Section: 地区名を知らなくても比較を始められる入口 -->
-    <section
-      aria-labelledby="search-entry-heading"
+    <!-- Quick Index (7 Categories) -->
+    <nav
+      aria-label="タイプ別の目次"
       class="space-y-5 rounded-2xl border border-slate-200 bg-alps-50/70 p-4 sm:p-6"
     >
-      <!-- 1. Main Entry: 駅名・町会名から探す (常時表示) -->
-      <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-        <div>
-          <h2
-            id="search-entry-heading"
-            class="text-lg font-bold tracking-tight text-slate-900"
-          >
-            駅名・町会名から探す
-          </h2>
-          <p class="mt-1 text-xs leading-relaxed text-slate-600">
-            地区名を知らなくても、気になる駅名・町名・学校や図書館名から2つの候補を選べます。
-          </p>
-        </div>
-
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <input
-            id="district-search-input"
-            type="search"
-            aria-label="駅名・町会名・学校や図書館名で検索"
-            placeholder="例: 松本駅、平田、中町、浅間温泉、中央図書館"
-            class="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-alps-500 focus:ring-2 focus:ring-alps-200 focus:outline-none"
-          />
-          <div class="flex flex-wrap gap-1.5" role="group" aria-label="立地区分フィルタ">
-            {areaFilterTabs.map((tab, idx) => (
-              <button
-                type="button"
-                data-area-filter={tab.id}
-                aria-pressed={idx === 0 ? "true" : "false"}
-                class:list={[
-                  "area-filter-btn min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium transition",
-                  idx === 0
-                    ? "bg-alps-800 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200",
-                ]}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <p class="text-xs leading-relaxed text-slate-600">
-          住所や物件情報に出てくる町名で地区が分からない場合は、
-          <a
-            href={CHOKAI_DISTRICT_GUIDE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-semibold text-alps-800 underline underline-offset-2 hover:text-alps-950"
-          >
-            松本市の町会名・地区名一覧（市公式） ↗
-          </a>
-          でも確認できます。
+      <div>
+        <h2 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+          自分のタイプから探す（7つの区分）
+        </h2>
+        <p class="mt-1 text-xs text-slate-600">
+          当てはまる年代や目的に合う項目をタップすると、該当の地区案内へ移動します。
         </p>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <p id="district-match-status" class="font-medium text-slate-700" aria-live="polite">
-            全{dataset.districts.length}地区を表示中
-          </p>
-          <p class="text-[11px] text-slate-500">
-            各候補の「Aにする」「Bにする」を押すと下の比較結果が切り替わります
-          </p>
-        </div>
-
-        <div
-          id="district-picker-list"
-          class="grid max-h-60 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {dataset.districts.map((d) => {
-            const badge = districtCardBadgeInfo(
-              d.id,
-              initialView.districtA.id,
-              initialView.districtB.id,
-            );
-            return (
-              <div
-                data-district-card={d.id}
-                class:list={[
-                  "flex flex-col justify-between gap-2 rounded-xl border p-3 text-xs transition",
-                  badge.cardClass,
-                ]}
-              >
-                <div>
-                  <div class="flex items-start justify-between gap-1.5">
-                    <span class="font-bold leading-snug text-slate-900">
-                      {formatDistrictWithLandmark(d)}
-                    </span>
-                    <span
-                      data-card-badge={d.id}
-                      class:list={[
-                        "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1",
-                        badge.className,
-                      ]}
-                    >
-                      {badge.text}
-                    </span>
-                  </div>
-                  <p class="mt-1 text-[11px] leading-relaxed text-slate-600">
-                    {districtCardCue(d)}
-                  </p>
-                </div>
-                <div class="flex gap-1.5">
-                  <button
-                    type="button"
-                    data-set-a={d.id}
-                    class="min-h-[36px] flex-1 rounded-lg bg-alps-50 px-2 py-1 text-[11px] font-semibold text-alps-900 ring-1 ring-alps-200 transition hover:bg-alps-100"
-                  >
-                    候補Aにする
-                  </button>
-                  <button
-                    type="button"
-                    data-set-b={d.id}
-                    class="min-h-[36px] flex-1 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-emerald-100"
-                  >
-                    候補Bにする
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div
-          id="district-empty-state"
-          class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700"
-        >
-          <p class="font-semibold text-slate-900">
-            一致する地区が見つかりませんでした。
-          </p>
-          <p class="mt-1 leading-relaxed">
-            駅名・町名の一部だけで試すか、
-            <a
-              href={CHOKAI_DISTRICT_GUIDE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-semibold text-alps-800 underline underline-offset-2"
-            >
-              松本市の町会名・地区名一覧（市公式） ↗
-            </a>
-            で該当地区を確認してください。
-          </p>
-        </div>
       </div>
 
-      <!-- 2. Featured Example (比較例1つ) -->
-      <div class="space-y-2.5">
-        <p class="text-xs font-bold text-slate-800">
-          まだ候補が決まっていないときは
-        </p>
-        <button
-          type="button"
-          data-preset-a={DEFAULT_DISTRICT_A_ID}
-          data-preset-b={DEFAULT_DISTRICT_B_ID}
-          class="featured-example-btn preset-btn flex w-full flex-col gap-1 rounded-2xl border-2 border-alps-300 bg-white px-4 py-3.5 text-left transition hover:border-alps-500 hover:bg-alps-50/50 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div>
-            <span class="block text-sm font-bold text-alps-950 sm:text-base">
-              例を見る：松本駅お城口周辺と波田
-            </span>
-            <span class="mt-0.5 block text-xs text-slate-600">
-              第一地区 × 波田地区 — 駅・バス停や公共施設の違いを見る
-            </span>
-          </div>
-          <span class="inline-flex shrink-0 items-center text-xs font-semibold text-alps-800">
-            この例で見比べる ↓
-          </span>
-        </button>
-
-        {otherPresets.length > 0 && (
-          <details class="rounded-xl border border-slate-200 bg-white/80 px-3.5 py-2.5">
-            <summary class="cursor-pointer text-xs font-semibold text-slate-700">
-              他の比較例を見る（{otherPresets.length}件）
-            </summary>
-            <div class="mt-2.5 flex flex-wrap gap-2">
-              {otherPresets.map((preset) => (
-                <button
-                  type="button"
-                  data-preset-a={preset.districtAId}
-                  data-preset-b={preset.districtBId}
-                  title={preset.description}
-                  class="preset-btn inline-flex min-h-[38px] items-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-medium text-slate-700 transition hover:border-alps-500 hover:text-alps-900"
+      <div class="space-y-4">
+        {categoryGroups.map((group) => (
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold tracking-wide text-alps-900">
+              {group.title}
+            </h3>
+            <div class="grid gap-2.5 sm:grid-cols-2">
+              {group.categories.map((cat) => (
+                <a
+                  href={`#${cat.id}`}
+                  class="flex min-h-[44px] items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-alps-400 hover:bg-alps-50/40"
                 >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </details>
-        )}
-      </div>
-
-      <!-- 3. Current Pair Direct Selectors -->
-      <div class="space-y-3 border-t border-alps-200/80 pt-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold text-slate-900">
-              現在比較中の2地区（一覧から直接切替）
-            </p>
-            <p class="text-[11px] text-slate-600">
-              ※データはいずれも松本市の「地区」単位（例：第一地区・波田地区）で集計しています。
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              id="swap-districts-btn"
-              type="button"
-              class="inline-flex min-h-[40px] items-center rounded-xl border border-alps-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-alps-900 transition hover:bg-alps-100"
-            >
-              A ↔ B を入れ替える
-            </button>
-            <a
-              href="#comparison-root"
-              class="inline-flex min-h-[40px] items-center rounded-xl bg-alps-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-alps-900"
-            >
-              比較結果を見る ↓
-            </a>
-          </div>
-        </div>
-
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div class="min-w-0">
-            <label
-              for="select-district-a"
-              class="block text-xs font-bold text-alps-900"
-            >
-              候補 A
-            </label>
-            <select
-              id="select-district-a"
-              class="mt-1 min-h-[44px] w-full rounded-xl border border-alps-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-alps-500 focus:ring-2 focus:ring-alps-200 focus:outline-none"
-            >
-              <optgroup label="中心部（深志中・深志北・深志南 13地区）">
-                {centralDistricts.map((d) => (
-                  <option value={d.id} selected={d.id === initialView.districtA.id}>
-                    {formatDistrictWithLandmark(d)}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="周辺・郊外（18地区）">
-                {suburbanDistricts.map((d) => (
-                  <option value={d.id} selected={d.id === initialView.districtA.id}>
-                    {formatDistrictWithLandmark(d)}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="山間・高原エリア（4地区）">
-                {mountainDistricts.map((d) => (
-                  <option value={d.id} selected={d.id === initialView.districtA.id}>
-                    {formatDistrictWithLandmark(d)}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </div>
-
-          <div class="min-w-0">
-            <label
-              for="select-district-b"
-              class="block text-xs font-bold text-emerald-900"
-            >
-              候補 B
-            </label>
-            <select
-              id="select-district-b"
-              class="mt-1 min-h-[44px] w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none"
-            >
-              <optgroup label="中心部（深志中・深志北・深志南 13地区）">
-                {centralDistricts.map((d) => (
-                  <option value={d.id} selected={d.id === initialView.districtB.id}>
-                    {formatDistrictWithLandmark(d)}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="周辺・郊外（18地区）">
-                {suburbanDistricts.map((d) => (
-                  <option value={d.id} selected={d.id === initialView.districtB.id}>
-                    {formatDistrictWithLandmark(d)}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="山間・高原エリア（4地区）">
-                {mountainDistricts.map((d) => (
-                  <option value={d.id} selected={d.id === initialView.districtB.id}>
-                    {formatDistrictWithLandmark(d)}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Comparison Root (SSR Initial State + Dynamic Client Updates) -->
-    <div id="comparison-root" class="scroll-mt-20 space-y-6" aria-live="polite">
-      {initialView.isSameDistrict && (
-        <aside class="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-950">
-          <p class="font-bold text-amber-900">
-            現在、候補Aと候補Bの両方に「{initialView.districtA.displayName}」が選ばれています。別の地区を選ぶと違いを比較できます。
-          </p>
-        </aside>
-      )}
-
-      <!-- District Header Pair (side-by-side even on mobile) -->
-      <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
-        {initialPairs.map(({ roleLabel, accentClass, district }) => {
-          const landmark = getDistrictLandmark(district.id);
-          return (
-            <div class:list={["min-w-0 rounded-2xl border bg-white p-3.5 sm:p-5", accentClass]}>
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <span class="font-mono text-[11px] font-semibold tracking-wider text-alps-700 sm:text-xs">
-                  {roleLabel}
-                </span>
-                <span
-                  class:list={[
-                    "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 sm:px-2.5 sm:text-xs",
-                    areaBadgeClass(district.areaType),
-                  ]}
-                >
-                  {district.areaTypeLabel}
-                </span>
-              </div>
-              <h3 class="mt-1.5 break-words text-base font-bold tracking-tight text-slate-900 sm:mt-2 sm:text-xl">
-                {district.displayName}
-              </h3>
-              {landmark && (
-                <p class="mt-0.5 break-words text-xs font-medium text-alps-800 sm:text-sm">
-                  {landmark}
-                </p>
-              )}
-              <p class="mt-1 text-[11px] text-slate-500 sm:text-xs">
-                {district.blockName} / 町会数 {district.population.chokaiCount}
-              </p>
-            </div>
-          );
-        })}
-      </div>
-
-      <!-- Top Summary + このあと確かめること -->
-      <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 pb-3">
-          <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-            まず見比べるポイント（駅・施設の名前で比較）
-          </h3>
-          <p class="text-[11px] text-slate-500 sm:text-xs">
-            ※件数より先に主な名前を表示しています
-          </p>
-        </div>
-
-        <div class="mt-3.5 divide-y divide-slate-100 sm:mt-4">
-          {initialView.summaryRows.map((row) => (
-            <div class="py-3.5 first:pt-0 last:pb-0 sm:py-4">
-              <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h4 class="text-sm font-bold text-slate-900">{row.label}</h4>
-                <p class="rounded-md bg-amber-50/90 px-2 py-0.5 text-[11px] font-medium text-amber-900">
-                  ※{row.limitationNote}
-                </p>
-              </div>
-              <div class="mt-2.5 grid grid-cols-2 gap-2 sm:gap-3">
-                {[
-                  {
-                    slotKey: "A" as const,
-                    name: initialView.districtA.displayName,
-                    cell: row.cellA,
-                    boxClass: "border-alps-200/80 bg-alps-50/40",
-                    labelClass: "text-alps-800",
-                  },
-                  {
-                    slotKey: "B" as const,
-                    name: initialView.districtB.displayName,
-                    cell: row.cellB,
-                    boxClass: "border-emerald-200/80 bg-emerald-50/40",
-                    labelClass: "text-emerald-800",
-                  },
-                ].map(({ slotKey, name, cell, boxClass, labelClass }) => {
-                  const badge = availabilityBadgeText(cell.availability);
-                  return (
-                    <div class:list={["min-w-0 rounded-xl border p-2.5 sm:p-3.5", boxClass]}>
-                      <div class="flex flex-wrap items-center justify-between gap-1">
-                        <span class:list={["text-[11px] font-semibold", labelClass]}>
-                          {slotKey}: {name}
-                        </span>
-                        {badge && (
-                          <span class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200 sm:text-[11px]">
-                            {badge}
-                          </span>
-                        )}
-                      </div>
-                      <p class="mt-1 break-words text-sm font-bold leading-snug text-slate-900 sm:text-base">
-                        {cell.primary}
-                      </p>
-                      <p class="mt-1 break-words text-[11px] leading-relaxed text-slate-600 sm:text-xs">
-                        {cell.secondary}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div class="mt-5 rounded-2xl border-2 border-alps-200 bg-alps-50/70 p-4 sm:p-5">
-          <h4 class="text-base font-bold tracking-tight text-alps-950">
-            このあと確かめること（現地・公式情報で確認）
-          </h4>
-          <p class="mt-1 text-xs text-slate-600">
-            地区データの比較で見当をつけたら、候補物件ごとに次の3点を確認します。
-          </p>
-          <ol class="mt-3 space-y-2.5">
-            {initialView.nextSteps.map((step, idx) => (
-              <li class="flex items-start gap-3 rounded-xl border border-alps-100 bg-white/95 p-3">
-                <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-alps-800 text-xs font-bold text-white">
-                  {idx + 1}
-                </span>
-                <div class="min-w-0 flex-1">
-                  <p class="text-sm font-bold text-slate-900">{step.title}</p>
-                  <p class="mt-0.5 text-xs leading-relaxed text-slate-600">
-                    {step.detail}
-                  </p>
-                  {step.href && step.linkLabel && (
-                    <a
-                      href={step.href}
-                      class="mt-1.5 inline-flex items-center text-xs font-semibold text-alps-800 hover:underline"
-                    >
-                      {step.linkLabel}
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <!-- 1. 移動（駅・バス停） -->
-      <section
-        id="section-transit"
-        class="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"
-      >
-        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 pb-3">
-          <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-            1. 移動（駅・バス停）
-          </h3>
-          <p class="text-[11px] text-slate-500 sm:text-xs">
-            鉄道: {dataset.periods.railwayYear} / バス: GTFS-JP{" "}
-            {dataset.periods.gtfsValidFrom}〜{dataset.periods.gtfsValidUntil}
-          </p>
-        </div>
-        <div class="mt-4 divide-y divide-slate-100">
-          {initialView.transitRows.map((row) => (
-            <div class="py-3.5 first:pt-0 last:pb-0 sm:py-4">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <h4 class="text-sm font-bold text-slate-900">{row.label}</h4>
-                    {row.limitationNote && (
-                      <span class="rounded-md bg-amber-50/90 px-2 py-0.5 text-[11px] font-medium text-amber-900">
-                        ※{row.limitationNote}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-alps-100 px-1.5 font-mono text-[11px] font-bold text-alps-800">
+                        {String(cat.order).padStart(2, "0")}
                       </span>
-                    )}
+                      <span class="text-sm font-bold leading-snug text-slate-900">
+                        {cat.title}
+                      </span>
+                    </div>
+                    <p class="mt-1 pl-7 text-[11px] text-slate-600">
+                      おすすめ：
+                      {cat.recommendations
+                        .map((rec) => rec.district.displayName)
+                        .join("・")}
+                    </p>
                   </div>
-                  <p class="mt-0.5 text-[11px] text-slate-500">{row.definitionNote}</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                    {row.periodLabel}
+                  <span
+                    aria-hidden="true"
+                    class="mt-0.5 shrink-0 text-xs font-semibold text-alps-700"
+                  >
+                    ↓
                   </span>
-                  {row.neutralDiff && (
-                    <span class="rounded-full bg-alps-50 px-2.5 py-0.5 text-[11px] font-medium text-alps-800 ring-1 ring-alps-200">
-                      {row.neutralDiff}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div class="mt-2.5 grid grid-cols-2 gap-2 sm:mt-3 sm:gap-3">
-                {metricCellPairs(row).map(({ slotKey, name, cell, boxClass, labelClass }) => {
-                  const badge = availabilityBadgeText(cell.availability);
-                  return (
-                    <div class:list={["min-w-0 rounded-xl border bg-slate-50/90 p-2.5 sm:p-3.5", boxClass]}>
-                      <div class="flex flex-wrap items-center justify-between gap-1">
-                        <span class:list={["text-[11px] font-semibold", labelClass]}>
-                          {slotKey}: {name}
-                        </span>
-                        {badge && (
-                          <span
-                            class:list={[
-                              "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px]",
-                              cell.availability === "missing"
-                                ? "bg-amber-50 text-amber-800 ring-amber-200"
-                                : "bg-slate-100 text-slate-600 ring-slate-200",
-                            ]}
-                          >
-                            {badge}
-                          </span>
-                        )}
-                      </div>
-                      <p class="mt-1 break-words text-sm font-bold leading-snug text-slate-900 sm:text-base">
-                        {cell.primary}
-                      </p>
-                      {cell.secondary && (
-                        <p class="mt-1 break-words text-[11px] leading-relaxed text-slate-600 sm:text-xs">
-                          {cell.secondary}
-                        </p>
-                      )}
-                      {cell.note && (
-                        <p class="mt-1.5 rounded-lg bg-amber-50/80 px-2 py-1 text-[11px] leading-relaxed text-amber-800">
-                          {cell.note}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <div class="grid gap-4 sm:grid-cols-2">
-        {initialPairs.map(({ roleLabel, district }) => (
-          <div class="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <h4 class="text-sm font-bold text-slate-900 sm:text-base">
-              {roleLabel}: {district.displayName}の駅・バス停内訳
-            </h4>
-            <div class="space-y-1.5">
-              <h5 class="text-xs font-bold text-alps-900">
-                鉄道駅（{district.transit.stations.length}駅 / {dataset.periods.railwayYear}）
-              </h5>
-              {district.transit.stations.length === 0 ? (
-                <p class="text-xs text-slate-600">
-                  {district.transit.railCoverageNote ?? "地区内に鉄道駅はありません。"}
-                </p>
-              ) : (
-                <ul class="space-y-1.5 text-xs">
-                  {district.transit.stations.map((st) => (
-                    <li class="rounded-lg bg-slate-50 px-3 py-2">
-                      <p class="font-semibold text-slate-900">
-                        {st.name}駅（{st.lines.join("・")} / {st.operators.join("・")}）
-                      </p>
-                      {st.boundaryNote && (
-                        <p class="mt-0.5 text-[11px] text-amber-800">
-                          {st.boundaryNote}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <div class="space-y-2">
-              <h5 class="text-xs font-bold text-alps-900">
-                ぐるっとまつもとバス（{district.transit.busStopCount}停留所・
-                {district.transit.busRouteCount}系統 / {dataset.periods.gtfsValidFrom}〜）
-              </h5>
-              {district.transit.busStopCount === 0 ? (
-                <p class="text-xs text-slate-600">
-                  {district.transit.busCoverageNote ?? "GTFS-JP対象路線の停留所はありません。"}
-                </p>
-              ) : (
-                <>
-                  <div class="flex flex-wrap gap-1.5">
-                    {district.transit.busRoutes.map((r) => (
-                      <span class="rounded-full bg-alps-50 px-2.5 py-0.5 text-[11px] font-medium text-alps-800 ring-1 ring-alps-200">
-                        {r}
-                      </span>
-                    ))}
-                  </div>
-                  <p class="text-xs leading-relaxed text-slate-700">
-                    主な停留所:{" "}
-                    {district.transit.busStops
-                      .slice(0, 8)
-                      .map((s) => `${s.name}(${s.routeCount}系統)`)
-                      .join("、")}
-                  </p>
-                  {district.transit.busStops.length > 8 && (
-                    <details class="rounded-lg border border-slate-200 p-2.5">
-                      <summary class="cursor-pointer text-xs font-semibold text-alps-800">
-                        全 {district.transit.busStops.length} 停留所を表示
-                      </summary>
-                      <p class="mt-2 text-xs leading-relaxed text-slate-600">
-                        {district.transit.busStops
-                          .map((s) => `${s.name}（${s.routes.join("・")}）`)
-                          .join(" ／ ")}
-                      </p>
-                    </details>
-                  )}
-                </>
-              )}
-              <a
-                href="/last-bus/"
-                class="inline-flex items-center text-xs font-semibold text-alps-700 hover:underline"
-              >
-                停留所ごとの最終バス時刻を確認（/last-bus/） →
-              </a>
+                </a>
+              ))}
             </div>
           </div>
         ))}
       </div>
+    </nav>
 
-      <!-- 2. 公共施設（学校・図書館・公民館など） -->
-      <section
-        id="section-facilities"
-        class="scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"
-      >
-        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 pb-3">
-          <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-            2. 公共施設（学校・図書館・公民館など）
-          </h3>
-          <p class="text-[11px] text-slate-500 sm:text-xs">
-            公共施設データ: {dataset.periods.facilitiesPublishedAt}公開（一部 LinkData 補完）
-          </p>
-        </div>
-        <div class="mt-4 divide-y divide-slate-100">
-          {initialView.facilityRows.map((row) => (
-            <div class="py-3.5 first:pt-0 last:pb-0 sm:py-4">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <h4 class="text-sm font-bold text-slate-900">{row.label}</h4>
-                    {row.limitationNote && (
-                      <span class="rounded-md bg-amber-50/90 px-2 py-0.5 text-[11px] font-medium text-amber-900">
-                        ※{row.limitationNote}
-                      </span>
-                    )}
-                  </div>
-                  <p class="mt-0.5 text-[11px] text-slate-500">{row.definitionNote}</p>
-                  {row.id === "schools" && (
-                    <a
-                      href={dataset.officialLinks.schoolDistrictData}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="mt-1 inline-flex items-center text-[11px] font-semibold text-alps-800 underline underline-offset-2 hover:text-alps-950"
-                    >
-                      学校別通学区域町会一覧（市オープンデータ） ↗
-                    </a>
-                  )}
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                    {row.periodLabel}
-                  </span>
-                  {row.neutralDiff && (
-                    <span class="rounded-full bg-alps-50 px-2.5 py-0.5 text-[11px] font-medium text-alps-800 ring-1 ring-alps-200">
-                      {row.neutralDiff}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div class="mt-2.5 grid grid-cols-2 gap-2 sm:mt-3 sm:gap-3">
-                {metricCellPairs(row).map(({ slotKey, name, cell, boxClass, labelClass }) => {
-                  const badge = availabilityBadgeText(cell.availability);
-                  return (
-                    <div class:list={["min-w-0 rounded-xl border bg-slate-50/90 p-2.5 sm:p-3.5", boxClass]}>
-                      <div class="flex flex-wrap items-center justify-between gap-1">
-                        <span class:list={["text-[11px] font-semibold", labelClass]}>
-                          {slotKey}: {name}
-                        </span>
-                        {badge && (
-                          <span
-                            class:list={[
-                              "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px]",
-                              cell.availability === "missing"
-                                ? "bg-amber-50 text-amber-800 ring-amber-200"
-                                : "bg-slate-100 text-slate-600 ring-slate-200",
-                            ]}
-                          >
-                            {badge}
-                          </span>
-                        )}
-                      </div>
-                      <p class="mt-1 break-words text-sm font-bold leading-snug text-slate-900 sm:text-base">
-                        {cell.primary}
-                      </p>
-                      {cell.secondary && (
-                        <p class="mt-1 break-words text-[11px] leading-relaxed text-slate-600 sm:text-xs">
-                          {cell.secondary}
-                        </p>
-                      )}
-                      {cell.note && (
-                        <p class="mt-1.5 rounded-lg bg-amber-50/80 px-2 py-1 text-[11px] leading-relaxed text-amber-800">
-                          {cell.note}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <details class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-        <summary class="cursor-pointer text-sm font-bold text-alps-900">
-          施設ごとの住所・開館時間一覧を見る（{initialView.districtA.displayName}・{initialView.districtB.displayName}）
-        </summary>
-        <div class="mt-4 grid gap-4 sm:grid-cols-2">
-          {initialPairs.map(({ roleLabel, district }) => (
-            <div class="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-slate-50/40 p-4">
-              <h4 class="text-sm font-bold text-slate-900 sm:text-base">
-                {roleLabel}: {district.displayName}の公共施設
-              </h4>
-              {[
-                {
-                  heading: `市立小中学校（小学校 ${district.facilities.counts.elementarySchools}・中学校 ${district.facilities.counts.juniorHighSchools}）`,
-                  items: district.facilities.items.schools,
-                  empty: "地区内に所在校なし（通学区域は町会別に指定されます）。",
-                },
-                {
-                  heading: `市立図書館（${district.facilities.counts.libraries}館）`,
-                  items: district.facilities.items.libraries,
-                  empty: "地区内に市立図書館はありません（市内他館も利用できます）。",
-                },
-                {
-                  heading: `公民館（${district.facilities.counts.kominkan}館）`,
-                  items: district.facilities.items.kominkan,
-                  empty: "掲載データなし",
-                },
-                {
-                  heading: `福祉ひろば（${district.facilities.counts.welfarePlazas}箇所）`,
-                  items: district.facilities.items.welfarePlazas,
-                  empty: "該当なし",
-                },
-                {
-                  heading: `市役所・支所・出張所（${district.facilities.counts.branchOffices}箇所）`,
-                  items: district.facilities.items.branchOffices,
-                  empty: "地区内に支所等はありません（本庁・他支所等を利用）。",
-                },
-              ].map((group) => (
-                <div class="space-y-1.5">
-                  <h5 class="text-xs font-bold text-alps-900">{group.heading}</h5>
-                  {group.items.length === 0 ? (
-                    <p class="text-xs text-slate-500">{group.empty}</p>
-                  ) : (
-                    <ul class="space-y-1 text-xs text-slate-700">
-                      {group.items.map((item) => (
-                        <li class="rounded-lg bg-slate-50 px-2.5 py-1.5">
-                          <p class="font-medium text-slate-900">
-                            {item.name}（{item.address}）
-                          </p>
-                          {item.hoursSummary && (
-                            <p class="text-[11px] text-slate-500">{item.hoursSummary}</p>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
-              {district.facilities.items.parksSample.length > 0 && (
-                <p class="text-xs text-slate-600">
-                  公園・緑地（計 {district.facilities.counts.parks}箇所）例:{" "}
-                  {district.facilities.items.parksSample.join("、")}
-                </p>
+    <!-- 7 Guide Sections -->
+    <div class="space-y-8">
+      {view.categories.map((cat) => (
+        <section
+          id={cat.id}
+          aria-labelledby={`heading-${cat.id}`}
+          class="scroll-mt-20 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
+        >
+          <div class="border-b border-slate-100 pb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center rounded-full bg-alps-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-alps-800 ring-1 ring-alps-200">
+                {String(cat.order).padStart(2, "0")} / {cat.groupLabel}
+              </span>
+              {cat.relatedService && (
+                <a
+                  href={cat.relatedService.href}
+                  class="text-xs font-semibold text-alps-800 hover:underline"
+                >
+                  {cat.relatedService.label}
+                </a>
               )}
             </div>
-          ))}
-        </div>
-      </details>
+            <h2
+              id={`heading-${cat.id}`}
+              class="mt-2.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
+            >
+              {cat.title}
+            </h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+              {cat.lead}
+            </p>
+          </div>
 
-      <!-- 3. 防災情報・各地区の公式情報 -->
-      <section id="section-disaster" class="scroll-mt-20 space-y-4">
-        <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-          3. 防災情報・各地区の公式情報
-        </h3>
-        <div class="flex flex-col gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-950 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            ※同じ地区内でも番地ごとに浸水・土砂リスクが異なります。地区ごとのPDFとあわせて、番地単位で確認できる松本デジタルまっぷをご利用ください。
-          </p>
-          <a
-            href={dataset.officialLinks.digitalMap}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-alps-900 ring-1 ring-amber-300 transition hover:bg-alps-50"
-          >
-            松本デジタルまっぷ (GIS) で住所を確認 ↗
-          </a>
-        </div>
-        <div class="grid gap-4 sm:grid-cols-2">
-          {initialPairs.map(({ roleLabel, district }) => (
-            <div class="min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-              <h4 class="text-sm font-bold text-slate-900 sm:text-base">
-                {roleLabel}: {district.displayName}の防災情報・公式情報
-              </h4>
-              <div class="space-y-2 text-xs">
-                <div class="space-y-1.5 rounded-xl border border-amber-200/80 bg-amber-50/40 p-3">
-                  <p class="text-[11px] font-bold text-slate-800">
-                    {district.displayName} ハザードマップ（防災マップPDF）
-                  </p>
-                  <div class="flex flex-wrap gap-1.5">
-                    {district.officialLinks.hazardMapPdfs.map((pdf) => (
-                      <a
-                        href={pdf.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex min-h-[34px] items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-alps-800 transition hover:border-alps-400 hover:bg-alps-50"
-                      >
-                        {pdf.label} ↗
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                <a
-                  href={district.officialLinks.disasterKarteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="flex min-h-[44px] items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-medium text-slate-800 transition hover:border-alps-400 hover:bg-alps-50"
-                >
-                  {district.displayName} 地区別防災カルテ（PDF） ↗
-                </a>
-                {district.officialLinks.disasterKarteExtraUrl && (
-                  <a
-                    href={district.officialLinks.disasterKarteExtraUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="flex min-h-[44px] items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-medium text-slate-800 transition hover:border-alps-400 hover:bg-alps-50"
-                  >
-                    {district.displayName} 地区別防災カルテ（その2・PDF） ↗
-                  </a>
-                )}
-                <a
-                  href={district.officialLinks.chikuInfoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="flex min-h-[44px] items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-semibold text-alps-900 transition hover:border-alps-400 hover:bg-alps-50"
-                >
-                  松本市「地域の掲示板」{district.displayName}ページ ↗
-                </a>
-                <a
-                  href={district.officialLinks.migrationAreaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="flex min-h-[44px] items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-semibold text-alps-900 transition hover:border-alps-400 hover:bg-alps-50"
-                >
-                  移住定住ポータル：{district.migrationPortalArea.label} ↗
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <!-- Auxiliary Population Section (Collapsed by Default) -->
-      <details
-        data-population-details
-        class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
-      >
-        <summary class="cursor-pointer space-y-1">
-          <span class="block text-sm font-bold text-slate-900 sm:text-base">
-            参考：2地区の人口・世帯数・年齢構成・参考面積を見る
-          </span>
-          <span class="block text-xs text-slate-600">
-            {initialView.districtA.displayName} {formatIntJa(initialView.districtA.population.total)}人（{formatIntJa(initialView.districtA.population.households)}世帯） ／ {initialView.districtB.displayName} {formatIntJa(initialView.districtB.population.total)}人（{formatIntJa(initialView.districtB.population.households)}世帯）・{dataset.periods.populationAsOf}現在
-          </span>
-        </summary>
-        <div class="mt-4 space-y-4 border-t border-slate-100 pt-4">
-          <div class="divide-y divide-slate-100">
-            {initialView.populationRows.map((row) => (
-              <div class="py-3.5 first:pt-0 last:pb-0 sm:py-4">
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                      <h4 class="text-sm font-bold text-slate-900">{row.label}</h4>
-                      {row.limitationNote && (
-                        <span class="rounded-md bg-amber-50/90 px-2 py-0.5 text-[11px] font-medium text-amber-900">
-                          ※{row.limitationNote}
-                        </span>
-                      )}
-                    </div>
-                    <p class="mt-0.5 text-[11px] text-slate-500">{row.definitionNote}</p>
-                  </div>
+          <div class="space-y-3">
+            {cat.recommendations.map((rec) => {
+              const { district, detail } = rec;
+              return (
+                <article class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-                      {row.periodLabel}
+                    <span class="inline-flex items-center rounded-full bg-alps-800 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      {rec.shortTag}
                     </span>
-                    {row.neutralDiff && (
-                      <span class="rounded-full bg-alps-50 px-2.5 py-0.5 text-[11px] font-medium text-alps-800 ring-1 ring-alps-200">
-                        {row.neutralDiff}
+                    <span
+                      class:list={[
+                        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ring-1",
+                        areaBadgeClass(district.areaType),
+                      ]}
+                    >
+                      {district.areaTypeLabel}
+                    </span>
+                    <span class="text-[11px] text-slate-500">
+                      {district.blockName}
+                    </span>
+                  </div>
+
+                  <h3 class="mt-2 text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                    {district.displayName}
+                    {rec.landmark && (
+                      <span class="ml-1 text-sm font-medium text-alps-800">
+                        （{rec.landmark}）
                       </span>
                     )}
+                  </h3>
+
+                  <p class="mt-1.5 text-sm leading-relaxed text-slate-700">
+                    {rec.reason}
+                  </p>
+
+                  <div class="mt-2.5 flex flex-wrap gap-1.5">
+                    {rec.cues.map((cue) => (
+                      <span class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700">
+                        {cue}
+                      </span>
+                    ))}
                   </div>
-                </div>
-                <div class="mt-2.5 grid grid-cols-2 gap-2 sm:mt-3 sm:gap-3">
-                  {metricCellPairs(row).map(({ slotKey, name, cell, boxClass, labelClass }) => {
-                    const badge = availabilityBadgeText(cell.availability);
-                    return (
-                      <div class:list={["min-w-0 rounded-xl border bg-slate-50/90 p-2.5 sm:p-3.5", boxClass]}>
-                        <div class="flex flex-wrap items-center justify-between gap-1">
-                          <span class:list={["text-[11px] font-semibold", labelClass]}>
-                            {slotKey}: {name}
+
+                  <details class="group mt-3.5 rounded-xl border border-slate-200 bg-white">
+                    <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-bold text-alps-900 transition hover:bg-alps-50/60 [&::-webkit-details-marker]:hidden">
+                      <span>
+                        詳しく知りたい人はこちら（{district.displayName}のオープンデータを見る）
+                      </span>
+                      <svg
+                        class="h-4 w-4 shrink-0 text-alps-700 transition-transform group-open:rotate-180"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                          clip-rule="evenodd"
+                        />
+                      </svg>
+                    </summary>
+
+                    <div class="space-y-4 border-t border-slate-200 p-4 text-xs leading-relaxed text-slate-700">
+                      <!-- 1. 駅・バス -->
+                      <div class="space-y-2">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                          <h4 class="text-xs font-bold text-alps-950">
+                            1. 駅・バス
+                          </h4>
+                          <span class="text-[11px] text-slate-500">
+                            鉄道 {view.periods.railwayYear} / バス GTFS-JP{" "}
+                            {view.periods.gtfsValidFrom}〜
                           </span>
-                          {badge && (
-                            <span
-                              class:list={[
-                                "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 sm:text-[11px]",
-                                cell.availability === "missing"
-                                  ? "bg-amber-50 text-amber-800 ring-amber-200"
-                                  : "bg-slate-100 text-slate-600 ring-slate-200",
-                              ]}
-                            >
-                              {badge}
-                            </span>
-                          )}
                         </div>
-                        <p class="mt-1 break-words text-sm font-bold leading-snug text-slate-900 sm:text-base">
-                          {cell.primary}
-                        </p>
-                        {cell.secondary && (
-                          <p class="mt-1 break-words text-[11px] leading-relaxed text-slate-600 sm:text-xs">
-                            {cell.secondary}
-                          </p>
-                        )}
-                        {cell.note && (
-                          <p class="mt-1.5 rounded-lg bg-amber-50/80 px-2 py-1 text-[11px] leading-relaxed text-amber-800">
-                            {cell.note}
-                          </p>
-                        )}
+
+                        <div class="rounded-lg bg-slate-50 p-3 space-y-2">
+                          <div>
+                            <p class="font-semibold text-slate-900">
+                              鉄道駅（{detail.stations.length}駅）
+                            </p>
+                            {detail.stations.length === 0 ? (
+                              <p class="mt-0.5 text-slate-600">
+                                {detail.railCoverageNote ??
+                                  "地区内に鉄道駅はありません（隣接地区の駅やバス等を確認してください）。"}
+                              </p>
+                            ) : (
+                              <ul class="mt-1 space-y-1">
+                                {detail.stations.map((st) => (
+                                  <li>
+                                    <span class="font-medium text-slate-900">
+                                      {st.name}駅
+                                    </span>
+                                    （{st.lines.join("・")} /{" "}
+                                    {st.operators.join("・")}）
+                                    {st.boundaryNote && (
+                                      <span class="block text-[11px] text-amber-800">
+                                        ※{st.boundaryNote}
+                                      </span>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+
+                          <div class="border-t border-slate-200/80 pt-2">
+                            <p class="font-semibold text-slate-900">
+                              ぐるっとまつもとバス（{detail.busStopCount}停留所・
+                              {detail.busRouteCount}系統）
+                            </p>
+                            {detail.busStopCount === 0 ? (
+                              <p class="mt-0.5 text-slate-600">
+                                {detail.busCoverageNote ??
+                                  "GTFS-JP対象路線の停留所はありません（民間路線や鉄道を確認してください）。"}
+                              </p>
+                            ) : (
+                              <div class="mt-1 space-y-1.5">
+                                <div class="flex flex-wrap gap-1">
+                                  {detail.busRoutes.map((route) => (
+                                    <span class="rounded-full bg-alps-50 px-2 py-0.5 text-[11px] font-medium text-alps-800 ring-1 ring-alps-200">
+                                      {route}
+                                    </span>
+                                  ))}
+                                </div>
+                                <p class="text-slate-600">
+                                  主な停留所：
+                                  {detail.topBusStops
+                                    .map(
+                                      (s) => `${s.name}（${s.routeCount}系統）`,
+                                    )
+                                    .join("、")}
+                                  {detail.busStopCount >
+                                    detail.topBusStops.length &&
+                                    ` ほか（全${detail.busStopCount}停留所）`}
+                                </p>
+                              </div>
+                            )}
+                            <a
+                              href="/last-bus/"
+                              class="mt-1.5 inline-flex items-center font-semibold text-alps-800 hover:underline"
+                            >
+                              停留所ごとの最終バス時刻を確認（/last-bus/） →
+                            </a>
+                          </div>
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+
+                      <!-- 2. 主な公共施設 -->
+                      <div class="space-y-2">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                          <h4 class="text-xs font-bold text-alps-950">
+                            2. 主な施設名
+                          </h4>
+                          <span class="text-[11px] text-slate-500">
+                            公共施設データ {view.periods.facilitiesPublishedAt}公開
+                          </span>
+                        </div>
+
+                        <dl class="grid gap-2 sm:grid-cols-2">
+                          <div class="rounded-lg bg-slate-50 p-2.5">
+                            <dt class="font-semibold text-slate-900">
+                              市立小中学校（小学校{" "}
+                              {detail.elementarySchoolCount} / 中学校{" "}
+                              {detail.juniorHighSchoolCount}）
+                            </dt>
+                            <dd class="mt-0.5 text-slate-600">
+                              {summarizeFacilityNames(
+                                detail.schools,
+                                "地区内に所在校なし（通学区域は町会ごとに指定）",
+                              )}
+                              <span class="mt-1 block">
+                                <a
+                                  href={view.officialLinks.schoolDistrictData}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="font-medium text-alps-800 underline underline-offset-2"
+                                >
+                                  学校別通学区域町会一覧（オープンデータ） ↗
+                                </a>
+                              </span>
+                            </dd>
+                          </div>
+
+                          <div class="rounded-lg bg-slate-50 p-2.5">
+                            <dt class="font-semibold text-slate-900">
+                              市立図書館（{detail.libraries.length}館）
+                            </dt>
+                            <dd class="mt-0.5 text-slate-600">
+                              {summarizeFacilityNames(
+                                detail.libraries,
+                                "地区内に図書館なし（市内他館も利用可）",
+                              )}
+                            </dd>
+                          </div>
+
+                          <div class="rounded-lg bg-slate-50 p-2.5">
+                            <dt class="font-semibold text-slate-900">
+                              公民館・支所・福祉ひろば
+                            </dt>
+                            <dd class="mt-0.5 space-y-0.5 text-slate-600">
+                              <p>
+                                公民館：
+                                {summarizeFacilityNames(
+                                  detail.kominkan,
+                                  "掲載なし",
+                                )}
+                              </p>
+                              <p>
+                                福祉ひろば：
+                                {summarizeFacilityNames(
+                                  detail.welfarePlazas,
+                                  "該当なし",
+                                )}
+                              </p>
+                              {detail.branchOffices.length > 0 && (
+                                <p>
+                                  市役所・支所等：
+                                  {summarizeFacilityNames(
+                                    detail.branchOffices,
+                                    "",
+                                  )}
+                                </p>
+                              )}
+                            </dd>
+                          </div>
+
+                          <div class="rounded-lg bg-slate-50 p-2.5">
+                            <dt class="font-semibold text-slate-900">
+                              公園・児童館・文化スポーツ施設
+                            </dt>
+                            <dd class="mt-0.5 space-y-0.5 text-slate-600">
+                              <p>
+                                児童館・児童センター：
+                                {summarizeFacilityNames(
+                                  detail.childCenters,
+                                  "地区内に該当なし",
+                                )}
+                              </p>
+                              <p>
+                                文化・スポーツ：
+                                {summarizeFacilityNames(
+                                  detail.culturalSports,
+                                  "掲載なし",
+                                  5,
+                                )}
+                              </p>
+                              <p>
+                                公園・緑地（計 {detail.parksCount}箇所）：
+                                {detail.parksSample.length > 0
+                                  ? detail.parksSample.slice(0, 4).join("、")
+                                  : "掲載なし"}
+                              </p>
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+
+                      <!-- 3. 人口・年代構成 -->
+                      <div class="space-y-2">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                          <h4 class="text-xs font-bold text-alps-950">
+                            3. 人口・年代構成・面積
+                          </h4>
+                          <span class="text-[11px] text-slate-500">
+                            {detail.population.asOfDate}現在（住民基本台帳）
+                          </span>
+                        </div>
+
+                        <div class="rounded-lg bg-slate-50 p-3 space-y-2.5">
+                          <div class="grid gap-2 sm:grid-cols-3">
+                            <div>
+                              <p class="text-[11px] text-slate-500">総人口</p>
+                              <p class="font-bold text-slate-900">
+                                {formatIntJa(detail.population.total)}人
+                              </p>
+                              <p class="text-[11px] text-slate-600">
+                                男 {formatIntJa(detail.population.male)} / 女{" "}
+                                {formatIntJa(detail.population.female)}
+                              </p>
+                            </div>
+                            <div>
+                              <p class="text-[11px] text-slate-500">
+                                世帯数・平均世帯人員
+                              </p>
+                              <p class="font-bold text-slate-900">
+                                {formatIntJa(detail.population.households)}世帯
+                              </p>
+                              <p class="text-[11px] text-slate-600">
+                                平均{" "}
+                                {detail.population.avgHouseholdSize.toFixed(2)}
+                                人/世帯（{detail.population.chokaiCount}町会）
+                              </p>
+                            </div>
+                            <div>
+                              <p class="text-[11px] text-slate-500">
+                                参考面積・人口密度
+                              </p>
+                              {detail.areaReference.status === "available" &&
+                              detail.areaReference.areaKm2 !== null &&
+                              detail.areaReference.densityPerKm2 !== null ? (
+                                <>
+                                  <p class="font-bold text-slate-900">
+                                    {detail.areaReference.areaKm2.toFixed(2)} km²
+                                  </p>
+                                  <p class="text-[11px] text-slate-600">
+                                    密度{" "}
+                                    {detail.areaReference.densityPerKm2.toLocaleString(
+                                      "ja-JP",
+                                      { maximumFractionDigits: 1 },
+                                    )}{" "}
+                                    人/km²（{detail.areaReference.asOfYear}年参考）
+                                  </p>
+                                </>
+                              ) : (
+                                <>
+                                  <p class="font-bold text-slate-900">
+                                    個別面積 未公表
+                                  </p>
+                                  <p class="text-[11px] text-slate-600">
+                                    {detail.areaReference.note}
+                                  </p>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          <div class="border-t border-slate-200/80 pt-2">
+                            <div class="flex h-3 w-full overflow-hidden rounded-full bg-slate-200">
+                              <div
+                                class="bg-sky-500"
+                                style={`width: ${detail.population.ageGroups.youthPct}%`}
+                              />
+                              <div
+                                class="bg-alps-500"
+                                style={`width: ${detail.population.ageGroups.workingPct}%`}
+                              />
+                              <div
+                                class="bg-amber-500"
+                                style={`width: ${detail.population.ageGroups.elderlyPct}%`}
+                              />
+                            </div>
+                            <div class="mt-2 grid grid-cols-3 gap-2 text-[11px] text-slate-700">
+                              <div>
+                                年少(0-14):{" "}
+                                {detail.population.ageGroups.youthPct.toFixed(1)}%
+                                （{formatIntJa(detail.population.ageGroups.youth0to14)}
+                                人）
+                              </div>
+                              <div>
+                                生産(15-64):{" "}
+                                {detail.population.ageGroups.workingPct.toFixed(1)}
+                                %（
+                                {formatIntJa(
+                                  detail.population.ageGroups.working15to64,
+                                )}
+                                人）
+                              </div>
+                              <div>
+                                老年(65+):{" "}
+                                {detail.population.ageGroups.elderlyPct.toFixed(1)}
+                                %（
+                                {formatIntJa(
+                                  detail.population.ageGroups.elderly65Plus,
+                                )}
+                                人）
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 4. ハザードマップ・市公式リンク -->
+                      <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-alps-950">
+                          4. ハザードマップ・市公式情報
+                        </h4>
+                        <div class="flex flex-wrap gap-1.5">
+                          {detail.officialLinks.hazardMapPdfs.map((pdf) => (
+                            <a
+                              href={pdf.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="inline-flex min-h-[36px] items-center rounded-lg border border-amber-300 bg-amber-50/70 px-2.5 py-1 text-[11px] font-medium text-amber-950 transition hover:bg-amber-100"
+                            >
+                              {pdf.label} ↗
+                            </a>
+                          ))}
+                          <a
+                            href={detail.officialLinks.disasterKarteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-[36px] items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-800 transition hover:border-alps-400 hover:bg-alps-50"
+                          >
+                            地区別防災カルテ（PDF） ↗
+                          </a>
+                          {detail.officialLinks.disasterKarteExtraUrl && (
+                            <a
+                              href={detail.officialLinks.disasterKarteExtraUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="inline-flex min-h-[36px] items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-800 transition hover:border-alps-400 hover:bg-alps-50"
+                            >
+                              地区別防災カルテ（その2・PDF） ↗
+                            </a>
+                          )}
+                          <a
+                            href={detail.officialLinks.chikuInfoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-[36px] items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-alps-900 transition hover:border-alps-400 hover:bg-alps-50"
+                          >
+                            地域の掲示板（{district.displayName}） ↗
+                          </a>
+                          <a
+                            href={detail.officialLinks.migrationAreaUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-[36px] items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-alps-900 transition hover:border-alps-400 hover:bg-alps-50"
+                          >
+                            {detail.migrationPortalArea.label} ↗
+                          </a>
+                          <a
+                            href={view.officialLinks.digitalMap}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-[36px] items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-alps-900 transition hover:border-alps-400 hover:bg-alps-50"
+                          >
+                            松本デジタルまっぷ (GIS) ↗
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+                </article>
+              );
+            })}
           </div>
 
-          <div class="grid gap-4 sm:grid-cols-2">
-            {initialPairs.map(({ roleLabel, district }) => (
-              <div class="min-w-0 rounded-xl border border-slate-200 p-4">
-                <p class="text-xs font-bold text-slate-900">
-                  {roleLabel}: {district.displayName}（{district.population.asOfDate}現在）
-                </p>
-                <div class="mt-2.5 flex h-4 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    class="bg-sky-500"
-                    style={`width: ${district.population.ageGroups.youthPct}%`}
-                  />
-                  <div
-                    class="bg-alps-500"
-                    style={`width: ${district.population.ageGroups.workingPct}%`}
-                  />
-                  <div
-                    class="bg-amber-500"
-                    style={`width: ${district.population.ageGroups.elderlyPct}%`}
-                  />
-                </div>
-                <div class="mt-2.5 grid grid-cols-3 gap-2 text-[11px] text-slate-700">
-                  <div class="min-w-0">
-                    年少(0-14): {district.population.ageGroups.youthPct.toFixed(1)}% (
-                    {formatIntJa(district.population.ageGroups.youth0to14)}人)
-                  </div>
-                  <div class="min-w-0">
-                    生産(15-64): {district.population.ageGroups.workingPct.toFixed(1)}% (
-                    {formatIntJa(district.population.ageGroups.working15to64)}人)
-                  </div>
-                  <div class="min-w-0">
-                    老年(65+): {district.population.ageGroups.elderlyPct.toFixed(1)}% (
-                    {formatIntJa(district.population.ageGroups.elderly65Plus)}人)
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </details>
+          <p class="rounded-xl border border-alps-100 bg-alps-50/60 px-3.5 py-2.5 text-xs leading-relaxed text-alps-950">
+            <span class="font-bold">現地で確認したいこと：</span>
+            {cat.checkTip}
+          </p>
+        </section>
+      ))}
     </div>
 
     <!-- Migration Consultation & Related Official Portals -->
@@ -1159,21 +629,21 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div class="max-w-2xl">
           <p class="font-mono text-xs font-semibold tracking-wider text-alps-700 uppercase">
-            Migration &amp; Hazard Guidance
+            Migration &amp; Official Info
           </p>
           <h2
             id="migration-support-heading"
             class="mt-1 text-lg font-bold text-slate-900"
           >
-            松本市の移住相談・ハザード情報・関連サービス
+            松本市の移住相談・ハザード確認
           </h2>
           <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
-            住む場所の具体的な相談や現地見学・オンライン移住相談は松本市移住交流推進室「まつもと暮らし」へ、詳細な浸水・土砂災害区域や通学区域は市公式マップ・データをご確認ください。
+            同じ地区内でも町会・番地ごとに通学指定校や浸水・土砂リスク、最寄りバス停は異なります。候補が見つかったら、市公式マップや移住相談窓口でご確認ください。
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5">
           <a
-            href={dataset.officialLinks.migrationConsult}
+            href={view.officialLinks.migrationConsult}
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex min-h-[44px] items-center rounded-xl bg-alps-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-alps-800"
@@ -1181,7 +651,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
             松本市の移住相談・オンライン相談 ↗
           </a>
           <a
-            href={dataset.officialLinks.migrationPortal}
+            href={view.officialLinks.migrationPortal}
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex min-h-[44px] items-center rounded-xl border border-alps-300 bg-white px-4 py-2 text-xs font-semibold text-alps-900 transition hover:bg-alps-100"
@@ -1193,18 +663,18 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
       <div class="mt-5 grid gap-3 border-t border-alps-200/70 pt-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
         <a
-          href={dataset.officialLinks.hazardMapTop}
+          href={view.officialLinks.hazardMapTop}
           target="_blank"
           rel="noopener noreferrer"
           class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
         >
           <p class="font-bold text-slate-900">松本市ハザードマップ一覧 ↗</p>
           <p class="mt-1 text-[11px] text-slate-600">
-            52図郭の洪水・土砂災害・活断層マップ
+            洪水・土砂災害・活断層マップ
           </p>
         </a>
         <a
-          href={dataset.officialLinks.digitalMap}
+          href={view.officialLinks.digitalMap}
           target="_blank"
           rel="noopener noreferrer"
           class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
@@ -1215,366 +685,65 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           </p>
         </a>
         <a
-          href="/population/"
-          class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
-        >
-          <p class="font-bold text-alps-900">松本市 人口ピラミッド →</p>
-          <p class="mt-1 text-[11px] text-slate-600">
-            市全体の10年間の人口推移・年代構成を確認
-          </p>
-        </a>
-        <a
-          href="/free-wifi/"
-          class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
-        >
-          <p class="font-bold text-alps-900">松本 公衆Wi-Fi・作業場所 →</p>
-          <p class="mt-1 text-[11px] text-slate-600">
-            図書館や公民館の開館時間・Wi-Fi設備を確認
-          </p>
-        </a>
-      </div>
-    </section>
-
-    <!-- City-wide Totals (Moved from Hero to Page Bottom) -->
-    <section
-      aria-labelledby="city-totals-heading"
-      class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
-    >
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2
-          id="city-totals-heading"
-          class="text-base font-bold text-slate-900"
-        >
-          松本市全体の基礎データ（参考：全{dataset.cityTotals.districtCount}地区の合計）
-        </h2>
-        <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-          <span>人口時点: {dataset.periods.populationAsOf}</span>
-          <span>/ 更新日: {dataset.generatedAt}</span>
-        </div>
-      </div>
-
-      <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <p class="text-[11px] text-slate-500">対象地区・町会</p>
-          <p class="mt-0.5 text-xl font-bold text-slate-900">
-            {dataset.cityTotals.districtCount} 地区
-          </p>
-          <p class="mt-0.5 text-[11px] text-slate-600">
-            全 {formatIntJa(dataset.cityTotals.chokaiTotal)} 町会を収録
-          </p>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <p class="text-[11px] text-slate-500">
-            市総人口（{dataset.periods.populationAsOf}）
-          </p>
-          <p class="mt-0.5 text-xl font-bold text-slate-900">
-            {formatIntJa(dataset.cityTotals.populationTotal)} 人
-          </p>
-          <p class="mt-0.5 text-[11px] text-slate-600">
-            {formatIntJa(dataset.cityTotals.householdsTotal)} 世帯（住民基本台帳）
-          </p>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <p class="text-[11px] text-slate-500">鉄道駅 / GTFSバス停</p>
-          <p class="mt-0.5 text-xl font-bold text-slate-900">
-            {dataset.cityTotals.stationCount} 駅 /{" "}
-            {formatIntJa(dataset.cityTotals.mappedBusStopCount)} 停
-          </p>
-          <p class="mt-0.5 text-[11px] text-slate-600">
-            JR・上高地線 / ぐるっとまつもとバス
-          </p>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-          <p class="text-[11px] text-slate-500">市立図書館 / 公民館</p>
-          <p class="mt-0.5 text-xl font-bold text-slate-900">
-            {dataset.cityTotals.librariesTotal} 館 /{" "}
-            {dataset.cityTotals.kominkanTotal} 館
-          </p>
-          <p class="mt-0.5 text-[11px] text-slate-600">
-            公式「地域区分」基準で集計
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Coverage & Methodology Notes -->
-    <section
-      aria-labelledby="notes-heading"
-      class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-xs leading-relaxed text-slate-700"
-    >
-      <h2 id="notes-heading" class="text-sm font-bold text-slate-900">
-        比較の前提・データ時点・収録範囲についての注記
-      </h2>
-      <ul class="mt-2.5 list-disc space-y-1.5 pl-5">
-        {dataset.coverageNotes.map((note) => <li>{note}</li>)}
-      </ul>
-      <div class="mt-3 flex flex-wrap gap-3 text-[11px]">
-        <a
           href={CHOKAI_DISTRICT_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          class="font-medium text-alps-800 underline underline-offset-2 hover:text-alps-950"
+          class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
         >
-          松本市の町会名・地区名一覧（市公式） ↗
+          <p class="font-bold text-slate-900">町会名・地区名一覧（市公式） ↗</p>
+          <p class="mt-1 text-[11px] text-slate-600">
+            物件住所がどの地区に属するか確認
+          </p>
         </a>
         <a
-          href={dataset.officialLinks.migrationFaq}
+          href={view.officialLinks.migrationFaq}
           target="_blank"
           rel="noopener noreferrer"
-          class="font-medium text-alps-800 underline underline-offset-2 hover:text-alps-950"
+          class="rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-alps-400"
         >
-          移住や生活環境などよくある質問（市公式） ↗
-        </a>
-        <a
-          href={dataset.officialLinks.schoolDistrictData}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-medium text-alps-800 underline underline-offset-2 hover:text-alps-950"
-        >
-          学校別通学区域町会一覧（オープンデータ） ↗
-        </a>
-        <a
-          href={dataset.officialLinks.disasterKarteTop}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="font-medium text-alps-800 underline underline-offset-2 hover:text-alps-950"
-        >
-          地区別防災カルテ一覧（市公式） ↗
+          <p class="font-bold text-slate-900">移住や生活環境Q&amp;A（市公式） ↗</p>
+          <p class="mt-1 text-[11px] text-slate-600">
+            冬の暮らしや交通などよくある質問
+          </p>
         </a>
       </div>
     </section>
+
+    <!-- Coverage & Methodology Notes (Collapsed) -->
+    <details class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-xs leading-relaxed text-slate-700">
+      <summary class="cursor-pointer font-bold text-slate-900">
+        データの前提・時点・収録範囲についての注記を見る
+      </summary>
+      <div class="mt-3 space-y-3 border-t border-slate-200/80 pt-3">
+        <p class="text-[11px] text-slate-600">
+          人口時点：{view.periods.populationAsOf} ／ 面積参考：
+          {view.periods.areaAsOfYear}年 ／ 公共施設：
+          {view.periods.facilitiesPublishedAt}公開 ／ 鉄道：
+          {view.periods.railwayYear} ／ バス：GTFS-JP{" "}
+          {view.periods.gtfsValidFrom}〜{view.periods.gtfsValidUntil}
+        </p>
+        <ul class="list-disc space-y-1.5 pl-5">
+          {view.coverageNotes.map((note) => <li>{note}</li>)}
+        </ul>
+        <div class="flex flex-wrap gap-3 text-[11px]">
+          <a
+            href={view.officialLinks.schoolDistrictData}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-alps-800 underline underline-offset-2 hover:text-alps-950"
+          >
+            学校別通学区域町会一覧（オープンデータ） ↗
+          </a>
+          <a
+            href={view.officialLinks.disasterKarteTop}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-alps-800 underline underline-offset-2 hover:text-alps-950"
+          >
+            地区別防災カルテ一覧（市公式） ↗
+          </a>
+        </div>
+      </div>
+    </details>
   </div>
-
-  <script
-    id="area-compare-data"
-    type="application/json"
-    is:inline
-    set:html={embeddedJson}
-  />
-
-  <script>
-    import { renderComparisonRoot } from "@/lib/area-compare-dom";
-    import {
-      type AreaTypeFilter,
-      buildAreaCompareQuery,
-      buildSideBySideComparison,
-      DEFAULT_DISTRICT_A_ID,
-      DEFAULT_DISTRICT_B_ID,
-      filterDistricts,
-      parseAreaCompareQuery,
-    } from "@/lib/area-compare-engine";
-    import type { AreaCompareDataset } from "@/lib/area-compare-schema";
-
-    const dataEl = document.getElementById("area-compare-data");
-    const rootEl = document.getElementById("comparison-root");
-    const selectA = document.getElementById(
-      "select-district-a",
-    ) as HTMLSelectElement | null;
-    const selectB = document.getElementById(
-      "select-district-b",
-    ) as HTMLSelectElement | null;
-    const swapBtn = document.getElementById("swap-districts-btn");
-    const searchInput = document.getElementById(
-      "district-search-input",
-    ) as HTMLInputElement | null;
-    const matchStatusEl = document.getElementById("district-match-status");
-    const emptyStateEl = document.getElementById("district-empty-state");
-    const pickerListEl = document.getElementById("district-picker-list");
-
-    if (dataEl?.textContent && rootEl && selectA && selectB) {
-      const dataset = JSON.parse(dataEl.textContent) as AreaCompareDataset;
-      let activeFilter: AreaTypeFilter = "all";
-
-      function syncPickerBadges(aId: string, bId: string): void {
-        for (const card of document.querySelectorAll<HTMLElement>(
-          "[data-district-card]",
-        )) {
-          const id = card.dataset.districtCard ?? "";
-          const badge = card.querySelector<HTMLElement>("[data-card-badge]");
-          const isA = id === aId;
-          const isB = id === bId;
-
-          card.classList.remove(
-            "border-slate-200",
-            "bg-white",
-            "border-alps-400",
-            "bg-alps-50/40",
-            "border-emerald-400",
-            "bg-emerald-50/40",
-            "border-amber-400",
-            "bg-amber-50/40",
-          );
-          if (isA && isB) {
-            card.classList.add("border-amber-400", "bg-amber-50/40");
-          } else if (isA) {
-            card.classList.add("border-alps-400", "bg-alps-50/40");
-          } else if (isB) {
-            card.classList.add("border-emerald-400", "bg-emerald-50/40");
-          } else {
-            card.classList.add("border-slate-200", "bg-white");
-          }
-
-          if (!badge) continue;
-          badge.classList.remove(
-            "hidden",
-            "bg-alps-100",
-            "text-alps-900",
-            "ring-alps-300",
-            "bg-emerald-100",
-            "text-emerald-900",
-            "ring-emerald-300",
-            "bg-amber-100",
-            "text-amber-900",
-            "ring-amber-300",
-          );
-          if (isA && isB) {
-            badge.textContent = "候補A・B";
-            badge.classList.add("bg-amber-100", "text-amber-900", "ring-amber-300");
-          } else if (isA) {
-            badge.textContent = "候補A";
-            badge.classList.add("bg-alps-100", "text-alps-900", "ring-alps-300");
-          } else if (isB) {
-            badge.textContent = "候補B";
-            badge.classList.add(
-              "bg-emerald-100",
-              "text-emerald-900",
-              "ring-emerald-300",
-            );
-          } else {
-            badge.textContent = "";
-            badge.classList.add("hidden");
-          }
-        }
-      }
-
-      function applySelection(
-        rawA: string,
-        rawB: string,
-        syncUrl: boolean,
-      ): void {
-        if (!rootEl || !selectA || !selectB) return;
-        const view = buildSideBySideComparison(dataset, rawA, rawB);
-        selectA.value = view.districtA.id;
-        selectB.value = view.districtB.id;
-        syncPickerBadges(view.districtA.id, view.districtB.id);
-        renderComparisonRoot(rootEl, view, dataset);
-        if (syncUrl) {
-          const query = buildAreaCompareQuery(
-            view.districtA.id,
-            view.districtB.id,
-          );
-          history.replaceState(null, "", `${window.location.pathname}${query}`);
-        }
-      }
-
-      const initialQuery = parseAreaCompareQuery(window.location.search);
-      if (
-        (initialQuery.districtAId || initialQuery.districtBId) &&
-        (initialQuery.districtAId !== DEFAULT_DISTRICT_A_ID ||
-          initialQuery.districtBId !== DEFAULT_DISTRICT_B_ID)
-      ) {
-        applySelection(
-          initialQuery.districtAId ?? DEFAULT_DISTRICT_A_ID,
-          initialQuery.districtBId ?? DEFAULT_DISTRICT_B_ID,
-          false,
-        );
-      }
-
-      selectA.addEventListener("change", () => {
-        applySelection(selectA.value, selectB.value, true);
-      });
-
-      selectB.addEventListener("change", () => {
-        applySelection(selectA.value, selectB.value, true);
-      });
-
-      swapBtn?.addEventListener("click", () => {
-        applySelection(selectB.value, selectA.value, true);
-      });
-
-      for (const btn of document.querySelectorAll<HTMLButtonElement>(
-        ".preset-btn",
-      )) {
-        btn.addEventListener("click", () => {
-          const a = btn.dataset.presetA;
-          const b = btn.dataset.presetB;
-          if (a && b) {
-            applySelection(a, b, true);
-            rootEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        });
-      }
-
-      function refreshDistrictPicker(): void {
-        const rawQuery = searchInput?.value ?? "";
-        const trimmed = rawQuery.trim();
-        const matched = new Set(
-          filterDistricts(dataset.districts, activeFilter, rawQuery).map(
-            (d) => d.id,
-          ),
-        );
-        for (const card of document.querySelectorAll<HTMLElement>(
-          "[data-district-card]",
-        )) {
-          const id = card.dataset.districtCard ?? "";
-          card.classList.toggle("hidden", !matched.has(id));
-        }
-
-        if (matchStatusEl) {
-          if (trimmed) {
-            matchStatusEl.textContent = `「${trimmed}」に一致：${matched.size}地区`;
-          } else if (activeFilter === "all") {
-            matchStatusEl.textContent = `全${dataset.districts.length}地区を表示中`;
-          } else {
-            matchStatusEl.textContent = `絞り込み結果：${matched.size}地区`;
-          }
-        }
-        emptyStateEl?.classList.toggle("hidden", matched.size > 0);
-        pickerListEl?.classList.toggle("hidden", matched.size === 0);
-      }
-
-      for (const btn of document.querySelectorAll<HTMLButtonElement>(
-        ".area-filter-btn",
-      )) {
-        btn.addEventListener("click", () => {
-          const next = (btn.dataset.areaFilter ?? "all") as AreaTypeFilter;
-          activeFilter = next;
-          for (const other of document.querySelectorAll<HTMLButtonElement>(
-            ".area-filter-btn",
-          )) {
-            const isSelected = other === btn;
-            other.setAttribute("aria-pressed", isSelected ? "true" : "false");
-            other.classList.toggle("bg-alps-800", isSelected);
-            other.classList.toggle("text-white", isSelected);
-            other.classList.toggle("bg-slate-100", !isSelected);
-            other.classList.toggle("text-slate-700", !isSelected);
-          }
-          refreshDistrictPicker();
-        });
-      }
-
-      searchInput?.addEventListener("input", refreshDistrictPicker);
-
-      for (const btn of document.querySelectorAll<HTMLButtonElement>(
-        "[data-set-a]",
-      )) {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.setA;
-          if (id) applySelection(id, selectB.value, true);
-        });
-      }
-
-      for (const btn of document.querySelectorAll<HTMLButtonElement>(
-        "[data-set-b]",
-      )) {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.setB;
-          if (id) applySelection(selectA.value, id, true);
-        });
-      }
-    }
-  </script>
 </BaseLayout>
