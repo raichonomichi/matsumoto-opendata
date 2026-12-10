@@ -315,39 +315,72 @@ const TARGET_DAILY_TRIPS: Record<FrequencyPref, number> = {
   low: 3,
 };
 
+const STATION_HUB_STOPS: ReadonlySet<string> = new Set([
+  "松本バスターミナル",
+  "松本駅お城口",
+  "松本駅アルプス口",
+  "バスターミナル北",
+]);
+
+function usesStationReturnOnly(
+  stop: CarFreeStopStats,
+  answers: CarFreeAnswers,
+): boolean {
+  return (
+    answers.transitMode !== "local" &&
+    stop.hasStationDirect &&
+    !STATION_HUB_STOPS.has(stop.name)
+  );
+}
+
+function pickLastBusMinute(
+  returnArrivalMin: number | null,
+  departureMin: number | null,
+  stationReturnOnly: boolean,
+): number | null {
+  if (stationReturnOnly) {
+    return returnArrivalMin;
+  }
+  const best = Math.max(returnArrivalMin ?? -1, departureMin ?? -1);
+  return best >= 0 ? best : null;
+}
+
 function getEffectiveLastMinuteForStop(
   stop: CarFreeStopStats,
   answers: CarFreeAnswers,
 ): number | null {
+  const stationReturnOnly = usesStationReturnOnly(stop, answers);
   const weekendOnly =
     answers.weekdayUsage === "low" && answers.weekendUsage !== "none";
   if (weekendOnly) {
     if (answers.weekendUsage === "both") {
-      const satMax = Math.max(
-        stop.saturdayLastReturnArrivalMin ?? -1,
-        stop.saturdayLastDepartureMin ?? -1,
+      const satMax = pickLastBusMinute(
+        stop.saturdayLastReturnArrivalMin,
+        stop.saturdayLastDepartureMin,
+        stationReturnOnly,
       );
-      const sunMax = Math.max(
-        stop.sundayLastReturnArrivalMin ?? -1,
-        stop.sundayLastDepartureMin ?? -1,
+      const sunMax = pickLastBusMinute(
+        stop.sundayLastReturnArrivalMin,
+        stop.sundayLastDepartureMin,
+        stationReturnOnly,
       );
-      if (satMax < 0 || sunMax < 0) {
+      if (satMax === null || sunMax === null) {
         return null;
       }
       return Math.min(satMax, sunMax);
     }
-    const satMax = Math.max(
-      stop.saturdayLastReturnArrivalMin ?? -1,
-      stop.saturdayLastDepartureMin ?? -1,
+    return pickLastBusMinute(
+      stop.saturdayLastReturnArrivalMin,
+      stop.saturdayLastDepartureMin,
+      stationReturnOnly,
     );
-    return satMax >= 0 ? satMax : null;
   }
 
-  const wdMax = Math.max(
-    stop.weekdayLastReturnArrivalMin ?? -1,
-    stop.weekdayLastDepartureMin ?? -1,
+  return pickLastBusMinute(
+    stop.weekdayLastReturnArrivalMin,
+    stop.weekdayLastDepartureMin,
+    stationReturnOnly,
   );
-  return wdMax >= 0 ? wdMax : null;
 }
 
 function scoreLastBusMinute(
@@ -498,23 +531,50 @@ function formatReturnCriteriaLabel(
   stop: CarFreeStopStats,
   answers: CarFreeAnswers,
 ): string {
+  const stationReturnOnly = usesStationReturnOnly(stop, answers);
   if (answers.weekdayUsage === "low" && answers.weekendUsage !== "none") {
-    const satMax = Math.max(
-      stop.saturdayLastReturnArrivalMin ?? -1,
-      stop.saturdayLastDepartureMin ?? -1,
+    const satMax = pickLastBusMinute(
+      stop.saturdayLastReturnArrivalMin,
+      stop.saturdayLastDepartureMin,
+      stationReturnOnly,
     );
-    const sunMax = Math.max(
-      stop.sundayLastReturnArrivalMin ?? -1,
-      stop.sundayLastDepartureMin ?? -1,
+    const sunMax = pickLastBusMinute(
+      stop.sundayLastReturnArrivalMin,
+      stop.sundayLastDepartureMin,
+      stationReturnOnly,
     );
+    const prefix = stationReturnOnly ? "駅帰り" : "最終";
     if (answers.weekendUsage === "both") {
       const satText =
-        satMax >= 0 ? `土 ${formatMinutesToHHMM(satMax)}` : "土曜運休";
+        satMax !== null
+          ? `土(${prefix}) ${formatMinutesToHHMM(satMax)}`
+          : stationReturnOnly
+            ? "土曜駅帰りなし"
+            : "土曜運休";
       const sunText =
-        sunMax >= 0 ? `日 ${formatMinutesToHHMM(sunMax)}` : "日曜運休";
+        sunMax !== null
+          ? `日(${prefix}) ${formatMinutesToHHMM(sunMax)}`
+          : stationReturnOnly
+            ? "日曜駅帰りなし"
+            : "日曜運休";
       return `${satText} / ${sunText}`;
     }
-    return satMax >= 0 ? `土曜最終 ${formatMinutesToHHMM(satMax)}` : "土曜運休";
+    return satMax !== null
+      ? `土曜${prefix} ${formatMinutesToHHMM(satMax)}`
+      : stationReturnOnly
+        ? "土曜駅帰りなし"
+        : "土曜運休";
+  }
+  if (stationReturnOnly) {
+    if (
+      stop.weekdayLastReturnArrivalMin !== null &&
+      stop.weekdayLastReturnStationDepMin !== null
+    ) {
+      return `松本駅発 ${formatMinutesToHHMM(stop.weekdayLastReturnStationDepMin)} → 着 ${formatMinutesToHHMM(stop.weekdayLastReturnArrivalMin)}`;
+    }
+    return stop.weekdayLastDepartureMin !== null
+      ? `松本駅発の帰り便なし（停留所発 ${formatMinutesToHHMM(stop.weekdayLastDepartureMin)}）`
+      : "平日便なし";
   }
   return formatLastBusLabel(stop);
 }

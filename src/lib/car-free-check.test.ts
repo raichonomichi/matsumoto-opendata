@@ -82,7 +82,89 @@ describe("car-free-check-engine", () => {
       (c) => c.id === "return",
     );
     expect(shonanReturnCriterion?.status).toBe("ng");
-    expect(shonanReturnCriterion?.detail).toContain("日曜運休");
+    expect(shonanReturnCriterion?.detail).toContain("日曜駅帰りなし");
+
+    const weekendLocalWithReturn = evaluateCarFreeDiagnosis(dataset, {
+      ...weekendPreset.answers,
+      transitMode: "local",
+      returnTime: "early1830",
+    });
+    const shonanLocalReturn = weekendLocalWithReturn.allResults
+      .find((r) => r.district.id === "shonan")
+      ?.criteria.find((c) => c.id === "return");
+    expect(shonanLocalReturn?.status).toBe("ng");
+    expect(shonanLocalReturn?.detail).toContain("日曜運休");
+  });
+
+  it("prefers station-return arrivals over unrelated departures when transitMode is bus_to_station", async () => {
+    const dataset = await loadDataset();
+    const yasuhara = dataset.districts.find((d) => d.id === "yasuhara");
+    expect(yasuhara).toBeDefined();
+    const shindaiHospitalSouth = yasuhara?.stops.find(
+      (s) => s.name === "信大病院南口",
+    );
+    expect(shindaiHospitalSouth).toBeDefined();
+    if (!yasuhara || !shindaiHospitalSouth) return;
+
+    const singleStopDataset: CarFreeDataset = {
+      ...dataset,
+      stats: {
+        ...dataset.stats,
+        mappedStopCount: 1,
+        noSundayStopCount: 0,
+        noWeekendStopCount: 0,
+        weekdayLimitedStopCount: 0,
+      },
+      districts: dataset.districts.map((d) =>
+        d.id === "yasuhara"
+          ? {
+              ...d,
+              stopCount: 1,
+              everyWeekdayStopCount: 1,
+              weekdayLimitedStopCount: 0,
+              saturdayStopCount: 1,
+              sundayStopCount: 1,
+              stops: [shindaiHospitalSouth],
+            }
+          : {
+              ...d,
+              stopCount: 0,
+              everyWeekdayStopCount: 0,
+              weekdayLimitedStopCount: 0,
+              saturdayStopCount: 0,
+              sundayStopCount: 0,
+              stops: [],
+            },
+      ),
+    };
+
+    const stationReturnOut = evaluateCarFreeDiagnosis(singleStopDataset, {
+      weekdayUsage: "commute",
+      returnTime: "late21",
+      weekendUsage: "both",
+      transitMode: "bus_to_station",
+      frequencyPref: "high",
+    });
+    const localOut = evaluateCarFreeDiagnosis(singleStopDataset, {
+      weekdayUsage: "commute",
+      returnTime: "late21",
+      weekendUsage: "both",
+      transitMode: "local",
+      frequencyPref: "high",
+    });
+
+    const yasuharaStation = stationReturnOut.allResults.find(
+      (r) => r.district.id === "yasuhara",
+    );
+    const yasuharaLocal = localOut.allResults.find(
+      (r) => r.district.id === "yasuhara",
+    );
+    const returnCrit = yasuharaStation?.criteria.find((c) => c.id === "return");
+    expect(returnCrit?.status).toBe("partial");
+    expect(returnCrit?.detail).toContain("19:09");
+    expect(yasuharaStation?.matchPercent).toBeLessThan(
+      yasuharaLocal?.matchPercent ?? 0,
+    );
   });
 
   it("applies rail assistance with explicit timetable warning when transitMode is with_rail", async () => {
