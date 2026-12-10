@@ -14,6 +14,7 @@ import {
 import {
   AREA_GUIDE_CATEGORY_SPECS,
   buildAreaGuideView,
+  DISTRICT_GUIDE_EMOJIS,
   formatIntJa,
 } from "./area-guide";
 
@@ -92,6 +93,40 @@ describe("area-guide", () => {
       ),
     );
     expect(uniqueDistrictIds.size).toBe(18);
+  });
+
+  it("assigns distinct category and district emojis with consistent icons for shared districts", async () => {
+    const dataset = await loadDataset();
+    const view = buildAreaGuideView(dataset);
+
+    const categoryEmojis = view.categories.map((c) => c.emoji);
+    expect(categoryEmojis).toEqual(["🚃", "🏫", "🏡", "🍵", "🏔️", "♨️", "💻"]);
+    expect(new Set(categoryEmojis).size).toBe(7);
+
+    const uniqueDistrictIds = new Set(
+      view.categories.flatMap((c) =>
+        c.recommendations.map((rec) => rec.district.id),
+      ),
+    );
+    expect(new Set(Object.keys(DISTRICT_GUIDE_EMOJIS))).toEqual(
+      uniqueDistrictIds,
+    );
+
+    const seenByDistrict = new Map<string, string>();
+    for (const cat of view.categories) {
+      const emojisInCategory = cat.recommendations.map((rec) => rec.emoji);
+      expect(new Set(emojisInCategory).size).toBe(3);
+
+      for (const rec of cat.recommendations) {
+        expect(rec.emoji.trim().length).toBeGreaterThan(0);
+        const prev = seenByDistrict.get(rec.district.id);
+        if (prev !== undefined) {
+          expect(rec.emoji).toBe(prev);
+        } else {
+          seenByDistrict.set(rec.district.id, rec.emoji);
+        }
+      }
+    }
   });
 
   it("resolves accurate open-data details for representative districts", async () => {
@@ -210,6 +245,17 @@ describe("area-guide", () => {
         },
       ]),
     ).toThrow(/Duplicate districtId "daiichi"/);
+
+    expect(() =>
+      buildAreaGuideView(dataset, [
+        {
+          ...firstSpec,
+          recommendations: [
+            { districtId: "tobu", shortTag: "テスト", reason: "テスト理由" },
+          ],
+        },
+      ]),
+    ).toThrow(/Unknown emoji for districtId "tobu"/);
 
     expect(formatIntJa(12345)).toBe("12,345");
   });
