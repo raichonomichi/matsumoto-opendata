@@ -26,6 +26,7 @@ export interface AreaGuideRecommendationSpec {
 export interface AreaGuideCategorySpec {
   readonly id: string;
   readonly order: number;
+  readonly emoji: string;
   readonly group: AreaGuideGroupId;
   readonly groupLabel: string;
   readonly title: string;
@@ -62,6 +63,7 @@ export interface ResolvedDistrictDetail {
 
 export interface ResolvedRecommendation {
   readonly district: DistrictRecord;
+  readonly emoji: string;
   readonly landmark: string;
   readonly shortTag: string;
   readonly reason: string;
@@ -72,6 +74,7 @@ export interface ResolvedRecommendation {
 export interface ResolvedAreaGuideCategory {
   readonly id: string;
   readonly order: number;
+  readonly emoji: string;
   readonly group: AreaGuideGroupId;
   readonly groupLabel: string;
   readonly title: string;
@@ -97,10 +100,32 @@ export function formatIntJa(value: number): string {
   return value.toLocaleString("ja-JP");
 }
 
+export const DISTRICT_GUIDE_EMOJIS: Readonly<Record<string, string>> = {
+  daiichi: "🚉",
+  joto: "🎓",
+  shonan: "🛍️",
+  kamada: "🌳",
+  shonai: "🚌",
+  johoku: "📚",
+  shimauchi: "🌱",
+  hata: "🚆",
+  azusagawa: "🏞️",
+  daini: "🎭",
+  chuo: "🏯",
+  hongo: "♨️",
+  shiga: "🌾",
+  azumi: "⛰️",
+  nagawa: "🌲",
+  satoyamabe: "🏛️",
+  daisan: "🎨",
+  yoshikawa: "🚈",
+};
+
 export const AREA_GUIDE_CATEGORY_SPECS: readonly AreaGuideCategorySpec[] = [
   {
     id: "car-free-single",
     order: 1,
+    emoji: "🚃",
     group: "lifestage",
     groupLabel: "年代・ライフステージで探す",
     title: "車なしで便利に暮らしたい人（単身・学生・転勤）",
@@ -135,6 +160,7 @@ export const AREA_GUIDE_CATEGORY_SPECS: readonly AreaGuideCategorySpec[] = [
   {
     id: "urban-family",
     order: 2,
+    emoji: "🏫",
     group: "lifestage",
     groupLabel: "年代・ライフステージで探す",
     title: "街なかで便利に子育てしたいファミリー",
@@ -169,6 +195,7 @@ export const AREA_GUIDE_CATEGORY_SPECS: readonly AreaGuideCategorySpec[] = [
   {
     id: "suburban-family",
     order: 3,
+    emoji: "🏡",
     group: "lifestage",
     groupLabel: "年代・ライフステージで探す",
     title: "郊外でのびのび子育てしたいファミリー",
@@ -203,6 +230,7 @@ export const AREA_GUIDE_CATEGORY_SPECS: readonly AreaGuideCategorySpec[] = [
   {
     id: "senior-second-life",
     order: 4,
+    emoji: "🍵",
     group: "lifestage",
     groupLabel: "年代・ライフステージで探す",
     title: "セカンドライフ・将来も安心して暮らしたいシニア世代",
@@ -237,6 +265,7 @@ export const AREA_GUIDE_CATEGORY_SPECS: readonly AreaGuideCategorySpec[] = [
   {
     id: "nature-mountain",
     order: 5,
+    emoji: "🏔️",
     group: "purpose",
     groupLabel: "暮らし方の目的で探す",
     title: "自然・里山・山のそばで暮らしたい人",
@@ -271,6 +300,7 @@ export const AREA_GUIDE_CATEGORY_SPECS: readonly AreaGuideCategorySpec[] = [
   {
     id: "onsen-culture",
     order: 6,
+    emoji: "♨️",
     group: "purpose",
     groupLabel: "暮らし方の目的で探す",
     title: "温泉や文化を身近に楽しみたい人",
@@ -305,6 +335,7 @@ export const AREA_GUIDE_CATEGORY_SPECS: readonly AreaGuideCategorySpec[] = [
   {
     id: "dual-base-remote",
     order: 7,
+    emoji: "💻",
     group: "purpose",
     groupLabel: "暮らし方の目的で探す",
     title: "二拠点・リモートワークで暮らしたい人",
@@ -473,8 +504,16 @@ export function buildAreaGuideView(
           );
         }
 
+        const emoji = DISTRICT_GUIDE_EMOJIS[district.id];
+        if (!emoji) {
+          throw new Error(
+            `Unknown emoji for districtId "${district.id}" referenced in guide category "${spec.id}"`,
+          );
+        }
+
         return {
           district,
+          emoji,
           landmark: getDistrictLandmark(district.id),
           shortTag: rec.shortTag,
           reason: rec.reason,
@@ -487,6 +526,7 @@ export function buildAreaGuideView(
     return {
       id: spec.id,
       order: spec.order,
+      emoji: spec.emoji,
       group: spec.group,
       groupLabel: spec.groupLabel,
       title: spec.title,
