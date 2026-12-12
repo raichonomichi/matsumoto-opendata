@@ -26,7 +26,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
 <BaseLayout
   title="松本は車無しでも生活できる？"
-  description="「松本は車無しでも生活できる？」という疑問に、5問の診断であなたに合った暮らし方の地域がわかります。"
+  description={`「松本は車無しでも生活できる？」という疑問に、松本市内のバス時刻表と${dataset.stats.railStationCount}駅の鉄道情報をもとに、5問の診断であなたに合った暮らし方の地域がわかります。`}
   datasetIds={datasetIds}
 >
   <div class="flex flex-col gap-6">
@@ -41,12 +41,17 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       >
         松本は車無しでも生活できる？
       </h1>
-      <p
-        id="car-free-intro-subtitle"
-        class="mt-3 text-sm leading-relaxed text-alps-100 sm:text-base"
+      <div
+        id="car-free-intro-copy"
+        class="mt-3 max-w-2xl space-y-2 text-sm leading-relaxed text-alps-100 sm:text-base"
       >
-        5問の診断であなたに合った暮らし方の地域がわかります。
-      </p>
+        <p>
+          松本市内には{dataset.stats.railStationCount}の鉄道駅があり電車での移動も選べますが、住宅地への移動や帰宅は路線バスの時刻に左右されます。
+        </p>
+        <p>
+          バスの時刻表をもとに、5問の診断であなたに合った暮らし方の地域がわかります。
+        </p>
+      </div>
       <div
         id="car-free-intro-actions"
         class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
@@ -351,7 +356,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
     const dataEl = document.getElementById("car-free-check-data");
     const heroEl = document.getElementById("car-free-hero");
     const heroTitleEl = document.getElementById("car-free-hero-title");
-    const introSubtitleEl = document.getElementById("car-free-intro-subtitle");
+    const introCopyEl = document.getElementById("car-free-intro-copy");
     const introActionsEl = document.getElementById("car-free-intro-actions");
     const startDiagnosisBtn = document.getElementById("start-diagnosis-btn");
     const viewSampleBtn = document.getElementById("view-sample-btn");
@@ -523,7 +528,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           heroTitleEl.classList.toggle("text-lg", !isIntro);
           heroTitleEl.classList.toggle("sm:text-xl", !isIntro);
         }
-        introSubtitleEl?.classList.toggle("hidden", !isIntro);
+        introCopyEl?.classList.toggle("hidden", !isIntro);
         if (introActionsEl) {
           introActionsEl.classList.toggle("hidden", !isIntro);
           introActionsEl.classList.toggle("flex", isIntro);
