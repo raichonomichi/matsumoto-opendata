@@ -305,12 +305,17 @@ function renderTopDistrictCard(
   return card;
 }
 
+export interface RenderDiagnosisResultOptions {
+  readonly isSample?: boolean;
+}
+
 /**
  * 診断結果を結果ルート要素へ安全に描画する（textContentベース）。
  */
 export function renderDiagnosisResult(
   root: HTMLElement,
   output: CarFreeDiagnosisOutput,
+  options?: RenderDiagnosisResultOptions,
 ): void {
   const wasAllOpen =
     root.querySelector<HTMLDetailsElement>("[data-all-districts-details]")
@@ -327,7 +332,7 @@ export function renderDiagnosisResult(
     el(
       "p",
       "text-xs font-bold uppercase tracking-wider text-alps-800",
-      "診断結果",
+      options?.isSample ? "診断結果（サンプル）" : "診断結果",
     ),
     el(
       "h3",
