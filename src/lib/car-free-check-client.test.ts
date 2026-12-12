@@ -174,16 +174,20 @@ describe("car-free-check client flow", () => {
       {
         id: "weekdayUsage",
         shortLabel: "平日",
-        label: "朝 通勤・通学（6〜9時）",
+        label: "朝の通勤・通学（6〜9時）",
       },
-      { id: "returnTime", shortLabel: "終バス", label: "20時まで" },
-      { id: "weekendUsage", shortLabel: "土日", label: "土日どちらも" },
-      { id: "transitMode", shortLabel: "手段", label: "バスで松本駅へ" },
-      { id: "frequencyPref", shortLabel: "本数", label: "普通（8便〜/日）" },
+      { id: "returnTime", shortLabel: "帰宅", label: "20時ごろまで" },
+      { id: "weekendUsage", shortLabel: "土日", label: "土日どちらも使う" },
+      {
+        id: "transitMode",
+        shortLabel: "駅・鉄道",
+        label: "バスで松本駅へ出たい",
+      },
+      { id: "frequencyPref", shortLabel: "本数", label: "普通（1日8便以上）" },
     ]);
 
     expect(formatAnswersSummary(DEFAULT_CAR_FREE_ANSWERS)).toBe(
-      "朝 通勤・通学（6〜9時） / 20時まで / 土日どちらも / バスで松本駅へ / 普通（8便〜/日）",
+      "朝の通勤・通学（6〜9時） / 20時ごろまで / 土日どちらも使う / バスで松本駅へ出たい / 普通（1日8便以上）",
     );
   });
 });

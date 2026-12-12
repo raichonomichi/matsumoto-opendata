@@ -88,43 +88,43 @@ export const CAR_FREE_QUESTIONS: readonly CarFreeQuestion[] = [
     id: "weekdayUsage",
     step: 1,
     shortLabel: "平日",
-    title: "Q1. 平日の利用は？",
+    title: "Q1. 平日にバスを使う時間帯は？",
     options: [
       {
         value: "commute",
-        label: "朝 通勤・通学（6〜9時）",
+        label: "朝の通勤・通学（6〜9時）",
       },
       {
         value: "daytime",
-        label: "日中 外出（9〜17時）",
+        label: "日中の買い物・通院（9〜17時）",
       },
       {
         value: "low",
-        label: "あまり乗らない",
+        label: "平日はあまり乗らない",
       },
     ],
   },
   {
     id: "returnTime",
     step: 2,
-    shortLabel: "終バス",
-    title: "Q2. 帰宅はいつまで？",
+    shortLabel: "帰宅",
+    title: "Q2. バスで帰宅するのは何時ごろまで？",
     options: [
       {
         value: "late21",
-        label: "21時以降",
+        label: "21時以降も帰りたい",
       },
       {
         value: "evening20",
-        label: "20時まで",
+        label: "20時ごろまで",
       },
       {
         value: "early1830",
-        label: "18:30まで",
+        label: "18:30ごろまで",
       },
       {
         value: "any",
-        label: "気にしない",
+        label: "帰宅時刻は気にしない",
       },
     ],
   },
@@ -132,39 +132,39 @@ export const CAR_FREE_QUESTIONS: readonly CarFreeQuestion[] = [
     id: "weekendUsage",
     step: 3,
     shortLabel: "土日",
-    title: "Q3. 土日の利用は？",
+    title: "Q3. 土日もバスで出かけますか？",
     options: [
       {
         value: "both",
-        label: "土日どちらも",
+        label: "土日どちらも使う",
       },
       {
         value: "sat",
-        label: "土曜のみ",
+        label: "土曜だけ使う",
       },
       {
         value: "none",
-        label: "平日のみ",
+        label: "平日のみ（土日は使わない）",
       },
     ],
   },
   {
     id: "transitMode",
     step: 4,
-    shortLabel: "手段",
-    title: "Q4. 駅・鉄道は？",
+    shortLabel: "駅・鉄道",
+    title: "Q4. 松本駅や鉄道との使い方は？",
     options: [
       {
         value: "bus_to_station",
-        label: "バスで松本駅へ",
+        label: "バスで松本駅へ出たい",
       },
       {
         value: "with_rail",
-        label: "鉄道も併用",
+        label: "市内の鉄道駅も併用したい",
       },
       {
         value: "local",
-        label: "地区内のみ",
+        label: "地区内の移動が中心",
       },
     ],
   },
@@ -172,19 +172,19 @@ export const CAR_FREE_QUESTIONS: readonly CarFreeQuestion[] = [
     id: "frequencyPref",
     step: 5,
     shortLabel: "本数",
-    title: "Q5. 本数の目安は？",
+    title: "Q5. 1日のバス本数はどのくらい必要？",
     options: [
       {
         value: "high",
-        label: "多め（30便〜/日）",
+        label: "多め（1日30便以上）",
       },
       {
         value: "medium",
-        label: "普通（8便〜/日）",
+        label: "普通（1日8便以上）",
       },
       {
         value: "low",
-        label: "少なめ（3便〜/日）",
+        label: "少なめでも可（1日3便以上）",
       },
     ],
   },
