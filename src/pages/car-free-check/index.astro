@@ -2,15 +2,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { rankStyles } from "@/lib/car-free-check-dom";
 import {
-  CAR_FREE_PRESETS,
   CAR_FREE_QUESTIONS,
-  type CriterionStatus,
   DEFAULT_CAR_FREE_ANSWERS,
-  evaluateCarFreeDiagnosis,
-  formatLastBusLabel,
-  formatMinutesToHHMM,
 } from "@/lib/car-free-check-engine";
 import { carFreeDatasetSchema } from "@/lib/car-free-check-schema";
 
@@ -19,10 +13,6 @@ const rawJson = readFileSync(
   "utf-8",
 );
 const dataset = carFreeDatasetSchema.parse(JSON.parse(rawJson));
-const initialOutput = evaluateCarFreeDiagnosis(
-  dataset,
-  DEFAULT_CAR_FREE_ANSWERS,
-);
 
 const datasetIds = [
   "matsumoto-gtfs-jp",
@@ -31,76 +21,70 @@ const datasetIds = [
   "estat-matsumoto-small-areas",
 ];
 
-function criterionBadge(status: CriterionStatus): {
-  symbol: string;
-  className: string;
-} {
-  if (status === "ok") {
-    return {
-      symbol: "○",
-      className: "bg-emerald-100 text-emerald-900 ring-emerald-200",
-    };
-  }
-  if (status === "partial") {
-    return {
-      symbol: "△",
-      className: "bg-amber-100 text-amber-900 ring-amber-200",
-    };
-  }
-  if (status === "rail") {
-    return {
-      symbol: "駅",
-      className: "bg-sky-100 text-sky-900 ring-sky-200",
-    };
-  }
-  return {
-    symbol: "×",
-    className: "bg-rose-100 text-rose-900 ring-rose-200",
-  };
-}
-
 const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 ---
 
 <BaseLayout
-  title="松本 車なし暮らし診断"
-  description="松本市のバス時刻表（GTFS-JP）と鉄道駅データから、5問で車なし生活に合う地区を診断します。"
+  title="松本は車無しでも生活できる？"
+  description="「松本は車無しでも生活できる？」という疑問に、5問の診断であなたに合った暮らし方の地域がわかります。"
   datasetIds={datasetIds}
 >
-  <div class="space-y-6">
-    <!-- Hero -->
-    <section class="rounded-3xl border border-alps-200 bg-gradient-to-br from-alps-950 via-alps-900 to-alps-800 px-6 py-6 text-white sm:px-8 sm:py-7">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-white/20">
-          GTFS-JP {dataset.stats.routeCount}路線・{dataset.stats.mappedStopCount}停留所
-        </span>
-        <span class="rounded-full bg-white/10 px-3 py-1 text-xs text-alps-100 ring-1 ring-white/15">
-          {dataset.stats.districtCount}地区・鉄道{dataset.stats.railStationCount}駅
-        </span>
-        <span class="rounded-full bg-white/10 px-3 py-1 text-xs text-alps-100 ring-1 ring-white/15">
-          {dataset.periods.gtfsValidFrom} 〜 {dataset.periods.gtfsValidUntil}
-        </span>
-      </div>
-
-      <h1 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-        松本 車なし暮らし診断
+  <div class="flex flex-col gap-6">
+    <!-- Hero / Minimal Intro -->
+    <section
+      id="car-free-hero"
+      class="scroll-mt-20 rounded-3xl border border-alps-200 bg-gradient-to-br from-alps-950 via-alps-900 to-alps-800 px-6 py-10 text-white sm:px-10 sm:py-14"
+    >
+      <h1
+        id="car-free-hero-title"
+        class="text-2xl font-bold tracking-tight sm:text-3xl"
+      >
+        松本は車無しでも生活できる？
       </h1>
-      <p class="mt-1.5 text-sm text-alps-100">
-        バスの本数・終バス・日曜運行から、車なしでも暮らせる地区を5問で判定します。
+      <p
+        id="car-free-intro-subtitle"
+        class="mt-3 text-sm leading-relaxed text-alps-100 sm:text-base"
+      >
+        5問の診断であなたに合った暮らし方の地域がわかります。
       </p>
+      <div
+        id="car-free-intro-actions"
+        class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
+      >
+        <button
+          id="start-diagnosis-btn"
+          type="button"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-white px-6 py-3 text-sm font-bold text-alps-950 shadow-sm transition hover:bg-alps-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          診断をする
+        </button>
+        <button
+          id="view-sample-btn"
+          type="button"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          結果のサンプルを見る
+        </button>
+      </div>
+      <noscript>
+        <p class="mt-4 text-xs text-amber-200">
+          診断機能を利用するにはブラウザの JavaScript を有効にしてください。
+        </p>
+      </noscript>
     </section>
 
-    <!-- 5-Step Diagnosis Wizard -->
+    <!-- 5-Step Q&A Diagnosis -->
     <section
-      aria-labelledby="wizard-heading"
-      class="space-y-4 rounded-2xl border border-slate-200 bg-alps-50/70 p-4 sm:p-5"
+      id="car-free-quiz"
+      aria-labelledby="quiz-heading"
+      class="hidden space-y-4 rounded-2xl border border-slate-200 bg-alps-50/70 p-4 sm:p-6"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2
-          id="wizard-heading"
-          class="text-base font-bold tracking-tight text-slate-900 sm:text-lg"
+          id="quiz-heading"
+          class="text-sm font-bold tracking-tight text-slate-900 sm:text-base"
         >
-          5問診断
+          5問の診断
         </h2>
         <span
           id="wizard-step-counter"
@@ -110,106 +94,58 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
         </span>
       </div>
 
-      <!-- Step Progress Bar & Step Tabs -->
-      <div class="space-y-2">
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-slate-200">
-          <div
-            id="wizard-progress-bar"
-            class="h-full rounded-full bg-alps-700 transition-all duration-200"
-            style="width: 20%"
-          />
-        </div>
-        <div class="grid grid-cols-5 gap-1.5">
-          {CAR_FREE_QUESTIONS.map((q, idx) => (
-            <button
-              type="button"
-              data-jump-step={idx}
-              aria-current={idx === 0 ? "step" : undefined}
-              class:list={[
-                "wizard-tab-btn min-h-[34px] rounded-lg px-1.5 py-1 text-[11px] font-semibold transition",
-                idx === 0
-                  ? "bg-alps-800 text-white"
-                  : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-alps-50",
-              ]}
-            >
-              Q{q.step}
-              <span class="hidden sm:inline"> {q.shortLabel}</span>
-            </button>
-          ))}
-        </div>
+      <div class="h-1.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-slate-200">
+        <div
+          id="wizard-progress-bar"
+          class="h-full rounded-full bg-alps-700 transition-all duration-200"
+          style="width: 20%"
+        />
       </div>
 
-      <!-- Step Panels -->
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         {CAR_FREE_QUESTIONS.map((q, idx) => (
           <div
             data-step-panel={idx}
             class:list={["space-y-3", idx === 0 ? "" : "hidden"]}
           >
-            <h3 class="text-base font-bold tracking-tight text-slate-900">
+            <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
               {q.title}
             </h3>
 
-            <div class="space-y-2" role="radiogroup" aria-label={q.title}>
-              {q.options.map((opt) => {
-                const isSelected =
-                  DEFAULT_CAR_FREE_ANSWERS[q.id] === opt.value;
-                return (
-                  <button
-                    type="button"
-                    data-question-id={q.id}
-                    data-option-value={opt.value}
-                    aria-checked={isSelected ? "true" : "false"}
-                    role="radio"
-                    class:list={[
-                      "wizard-option-btn flex min-h-[44px] w-full items-center rounded-xl border px-3.5 py-2.5 text-left transition",
-                      isSelected
-                        ? "border-alps-600 bg-alps-50/70 ring-2 ring-alps-200"
-                        : "border-slate-200 bg-white hover:border-alps-400 hover:bg-slate-50",
-                    ]}
-                  >
-                    <span class="text-sm font-semibold text-slate-900">
-                      {opt.label}
-                    </span>
-                  </button>
-                );
-              })}
+            <div class="space-y-2.5" role="radiogroup" aria-label={q.title}>
+              {q.options.map((opt) => (
+                <button
+                  type="button"
+                  data-question-id={q.id}
+                  data-option-value={opt.value}
+                  aria-checked="false"
+                  role="radio"
+                  class="wizard-option-btn flex min-h-[48px] w-full items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-alps-400 hover:bg-slate-50"
+                >
+                  <span class="text-sm font-semibold text-slate-900">
+                    {opt.label}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
         ))}
 
-        <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <div class="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
           <button
             id="wizard-prev-btn"
             type="button"
-            disabled
-            class="inline-flex min-h-[38px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            class="inline-flex min-h-[40px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
           >
-            ← 前へ
+            ← 最初に戻る
           </button>
           <button
             id="wizard-next-btn"
             type="button"
-            class="inline-flex min-h-[38px] items-center rounded-xl bg-alps-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-alps-900"
+            class="hidden min-h-[40px] items-center rounded-xl bg-alps-800 px-4 py-2 text-xs font-semibold text-white transition hover:bg-alps-900"
           >
             次へ →
           </button>
-        </div>
-      </div>
-
-      <!-- Quick Presets -->
-      <div class="space-y-1.5">
-        <p class="text-xs font-bold text-slate-700">よく使う条件</p>
-        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {CAR_FREE_PRESETS.map((preset) => (
-            <button
-              type="button"
-              data-preset-id={preset.id}
-              class="preset-btn flex min-h-[40px] items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-center text-xs font-bold text-alps-950 transition hover:border-alps-500 hover:bg-alps-50/40"
-            >
-              {preset.label}
-            </button>
-          ))}
         </div>
       </div>
     </section>
@@ -217,243 +153,121 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
     <!-- Diagnosis Result Section -->
     <section
       id="diagnosis-result-section"
-      aria-labelledby="result-section-heading"
-      class="scroll-mt-20 space-y-4"
+      aria-label="診断結果"
+      class="hidden scroll-mt-20 space-y-4"
     >
-      <div class="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-        <h2
-          id="result-section-heading"
-          class="text-sm font-bold tracking-tight text-slate-900"
-        >
-          選択中の条件
-        </h2>
-
-        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          {CAR_FREE_QUESTIONS.map((q) => (
-            <label class="block text-[11px] font-semibold text-slate-700">
-              <span>{q.shortLabel}</span>
-              <select
-                data-quick-select={q.id}
-                class="mt-1 min-h-[38px] w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-alps-500 focus:bg-white focus:outline-none"
-              >
-                {q.options.map((opt) => (
-                  <option
-                    value={opt.value}
-                    selected={DEFAULT_CAR_FREE_ANSWERS[q.id] === opt.value}
-                  >
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
+      <!-- Sample Mode Banner -->
+      <div
+        id="sample-result-banner"
+        class="hidden space-y-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900 ring-1 ring-amber-200">
+            結果のサンプル
+          </span>
+        </div>
+        <p id="sample-condition-summary" class="text-xs leading-relaxed text-slate-700" />
+        <div class="flex flex-wrap gap-2.5">
+          <button
+            id="sample-start-diagnosis-btn"
+            type="button"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-alps-800 px-4 py-2 text-xs font-bold text-white transition hover:bg-alps-900 sm:text-sm"
+          >
+            自分の条件で診断する
+          </button>
+          <button
+            type="button"
+            data-return-intro
+            class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+          >
+            最初に戻る
+          </button>
         </div>
       </div>
 
-      <!-- SSR Initial Result + Client Updates -->
-      <div id="diagnosis-result-root" class="space-y-5" aria-live="polite">
-        <div class="rounded-2xl border-2 border-alps-300 bg-alps-50/80 px-4 py-3.5 sm:px-5 sm:py-4">
-          <p class="text-xs font-bold uppercase tracking-wider text-alps-800">
-            診断結果
-          </p>
-          <h3 class="mt-0.5 text-lg font-bold tracking-tight text-alps-950 sm:text-xl">
-            {initialOutput.headline}
-          </h3>
+      <!-- Personal Mode Header -->
+      <div
+        id="personal-result-header"
+        class="hidden space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold tracking-tight text-slate-900">
+            選んだ条件
+          </h2>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="retry-diagnosis-btn"
+              type="button"
+              class="inline-flex min-h-[38px] items-center justify-center rounded-xl bg-alps-800 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-alps-900"
+            >
+              もう一度診断する
+            </button>
+            <button
+              type="button"
+              data-return-intro
+              class="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              最初に戻る
+            </button>
+          </div>
         </div>
 
-        <div class="space-y-3">
-          <h3 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-            上位5地区
-          </h3>
-          {initialOutput.topMatches.map((item, idx) => {
-            const styles = rankStyles(item.rank);
-            const { district } = item;
-            return (
-              <article class:list={["rounded-2xl border p-4 sm:p-5", styles.borderClass]}>
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="inline-flex items-center rounded-full bg-alps-900 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
-                        #{idx + 1}
-                      </span>
-                      <span
-                        class:list={[
-                          "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1",
-                          styles.badgeClass,
-                        ]}
-                      >
-                        {item.rankLabel}
-                      </span>
-                      <span class="inline-flex items-center rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200">
-                        {district.areaTypeLabel}
-                      </span>
-                      {item.railAssisted && (
-                        <span class="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900 ring-1 ring-sky-200">
-                          鉄道併用
-                        </span>
-                      )}
-                    </div>
-                    <h3 class="mt-1.5 text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                      {district.displayName}（{district.landmark}）
-                    </h3>
-                  </div>
-                  <div class="shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-right">
-                    <p class="text-[10px] font-medium text-slate-500">
-                      マッチ率
-                    </p>
-                    <p class="text-xl font-extrabold tabular-nums text-slate-900 sm:text-2xl">
-                      {item.matchPercent}%
-                    </p>
-                  </div>
-                </div>
+        <ul id="personal-condition-summary" class="flex flex-wrap gap-1.5" />
 
-                <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
-                  <div
-                    class:list={["h-full rounded-full", styles.barClass]}
-                    style={`width: ${item.matchPercent}%`}
-                  />
-                </div>
-
-                <ul class="mt-3 flex flex-wrap gap-1.5">
-                  {item.criteria.map((c) => {
-                    const info = criterionBadge(c.status);
-                    return (
-                      <li class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px]">
-                        <span
-                          class:list={[
-                            "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ring-1",
-                            info.className,
-                          ]}
-                        >
-                          {info.symbol}
-                        </span>
-                        <span class="font-bold text-slate-900">{c.label}:</span>
-                        <span class="text-slate-600">{c.detail}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                {district.stopCount > 0 && (
-                  <details class="mt-3 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs">
-                    <summary class="cursor-pointer font-semibold text-slate-700 hover:text-alps-900">
-                      停留所詳細（適合 {item.matchedStopCount}/{district.stopCount}箇所・カバー{item.coveragePercent}%）
-                    </summary>
-                    <div class="mt-2 space-y-1.5">
-                      {item.topStops.map(({ stop, stopMatchPercent }) => {
-                        const returnLabel =
-                          stop.weekdayLastReturnArrivalMin !== null &&
-                          stop.weekdayLastReturnStationDepMin !== null
-                            ? `駅発${formatMinutesToHHMM(stop.weekdayLastReturnStationDepMin)}→着${formatMinutesToHHMM(stop.weekdayLastReturnArrivalMin)}`
-                            : `最終発${formatMinutesToHHMM(stop.weekdayLastDepartureMin)}`;
-                        return (
-                          <div class="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                              <p class="font-semibold text-slate-900">
-                                {stop.name}（{stop.routeCount}系統・適合{stopMatchPercent}%）
-                              </p>
-                              <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-slate-700 ring-1 ring-slate-200">
-                                {stop.hasStationDirect ? "駅直通" : "地域路線"}
-                              </span>
-                            </div>
-                            <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600">
-                              <span>
-                                平日{stop.weekdayOneWayTrips}便(朝{stop.weekdayMorningOneWayTrips}/昼{stop.weekdayDaytimeOneWayTrips})
-                              </span>
-                              <span>終バス:{returnLabel}</span>
-                              <span>
-                                土{stop.saturdayOneWayTrips}/日{stop.sundayOneWayTrips}便
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </details>
-                )}
-
-                {item.warnings.length > 0 && (
-                  <div class="mt-2.5 flex flex-wrap gap-1.5">
-                    {item.warnings.map((w) => (
-                      <span class="inline-flex items-center rounded-md border border-amber-200 bg-amber-50/90 px-2 py-0.5 text-[11px] font-medium text-amber-900">
-                        ⚠ {w}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <div class="mt-3 flex flex-wrap gap-2 border-t border-slate-200/80 pt-2.5 text-[11px]">
-                  <a
-                    href="/last-bus/"
-                    class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-alps-800 hover:border-alps-400"
-                  >
-                    最終バス時刻 →
-                  </a>
-                  <a
-                    href={district.officialLinks.chikuInfoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:border-alps-400"
-                  >
-                    地域の掲示板 ↗
-                  </a>
-                  <a
-                    href={district.officialLinks.hazardMapPageUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:border-alps-400"
-                  >
-                    ハザードマップ ↗
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        <details
-          data-all-districts-details
-          class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
-        >
-          <summary class="cursor-pointer text-sm font-bold text-alps-900">
-            全{initialOutput.allResults.length}地区の一覧を見る
+        <details class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
+          <summary class="cursor-pointer text-xs font-semibold text-alps-900 hover:text-alps-700">
+            条件を一部変更して再判定する
           </summary>
-          <div class="mt-3 divide-y divide-slate-100 border-t border-slate-100 pt-2">
-            {initialOutput.allResults.map((item, idx) => {
-              const styles = rankStyles(item.rank);
-              const bestStop = item.topStops[0]?.stop;
-              return (
-                <div class="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
-                  <div class="min-w-0 flex-1">
-                    <p class="font-bold text-slate-900">
-                      {idx + 1}. {item.district.displayName}（{item.district.landmark}）
-                    </p>
-                    <p class="text-[11px] text-slate-600">
-                      {bestStop
-                        ? `${bestStop.name}（平日${bestStop.weekdayOneWayTrips}便/日${bestStop.sundayOneWayTrips}便・${formatLastBusLabel(bestStop)}）`
-                        : item.district.stations.length > 0
-                          ? `駅: ${item.district.stations.map((s) => `${s.name}駅`).join("・")}`
-                          : "バス停・鉄道駅なし"}
-                    </p>
-                  </div>
-                  <div class="flex shrink-0 items-center gap-2">
-                    <span
-                      class:list={[
-                        "rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1",
-                        styles.badgeClass,
-                      ]}
+          <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {CAR_FREE_QUESTIONS.map((q) => (
+              <label class="block text-[11px] font-semibold text-slate-700">
+                <span>{q.shortLabel}</span>
+                <select
+                  data-quick-select={q.id}
+                  class="mt-1 min-h-[38px] w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-alps-500 focus:outline-none"
+                >
+                  {q.options.map((opt) => (
+                    <option
+                      value={opt.value}
+                      selected={DEFAULT_CAR_FREE_ANSWERS[q.id] === opt.value}
                     >
-                      {item.rankLabel}
-                    </span>
-                    <span class="w-11 text-right font-mono text-sm font-bold text-slate-900">
-                      {item.matchPercent}%
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
           </div>
         </details>
+      </div>
+
+      <!-- Client-rendered Diagnosis Output -->
+      <div id="diagnosis-result-root" class="space-y-5" aria-live="polite" />
+
+      <!-- Sample Mode Bottom CTA -->
+      <div
+        id="sample-result-bottom-cta"
+        class="hidden flex-col gap-3 rounded-2xl border border-alps-200 bg-alps-50/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+      >
+        <p class="text-sm font-bold text-alps-950">
+          あなたの暮らし方に合う地域を診断しますか？
+        </p>
+        <div class="flex flex-wrap gap-2.5">
+          <button
+            id="sample-bottom-start-btn"
+            type="button"
+            class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-alps-800 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-alps-900 sm:text-sm"
+          >
+            自分の条件で診断する
+          </button>
+          <button
+            type="button"
+            data-return-intro
+            class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+          >
+            最初に戻る
+          </button>
+        </div>
       </div>
     </section>
 
@@ -512,21 +326,37 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
   />
 
   <script>
+    import {
+      answerQuestion,
+      type CarFreeFlowState,
+      createInitialFlowState,
+      formatAnswerItems,
+      formatAnswersSummary,
+      goToNextStep,
+      goToPreviousStep,
+      openSampleResult,
+      returnToIntro,
+      startQuiz,
+      updateCompletedAnswer,
+    } from "@/lib/car-free-check-client";
     import { renderDiagnosisResult } from "@/lib/car-free-check-dom";
     import {
       buildCarFreeQuery,
-      CAR_FREE_PRESETS,
       CAR_FREE_QUESTIONS,
       type CarFreeAnswers,
-      DEFAULT_CAR_FREE_ANSWERS,
       evaluateCarFreeDiagnosis,
-      parseCarFreeQuery,
     } from "@/lib/car-free-check-engine";
     import type { CarFreeDataset } from "@/lib/car-free-check-schema";
 
     const dataEl = document.getElementById("car-free-check-data");
-    const rootEl = document.getElementById("diagnosis-result-root");
-    const resultSectionEl = document.getElementById("diagnosis-result-section");
+    const heroEl = document.getElementById("car-free-hero");
+    const heroTitleEl = document.getElementById("car-free-hero-title");
+    const introSubtitleEl = document.getElementById("car-free-intro-subtitle");
+    const introActionsEl = document.getElementById("car-free-intro-actions");
+    const startDiagnosisBtn = document.getElementById("start-diagnosis-btn");
+    const viewSampleBtn = document.getElementById("view-sample-btn");
+
+    const quizSectionEl = document.getElementById("car-free-quiz");
     const stepCounterEl = document.getElementById("wizard-step-counter");
     const progressBarEl = document.getElementById("wizard-progress-bar");
     const prevBtn = document.getElementById(
@@ -536,55 +366,76 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       "wizard-next-btn",
     ) as HTMLButtonElement | null;
 
-    if (dataEl?.textContent && rootEl) {
+    const resultSectionEl = document.getElementById("diagnosis-result-section");
+    const sampleBannerEl = document.getElementById("sample-result-banner");
+    const sampleSummaryEl = document.getElementById("sample-condition-summary");
+    const sampleStartBtn = document.getElementById("sample-start-diagnosis-btn");
+    const sampleBottomCtaEl = document.getElementById("sample-result-bottom-cta");
+    const sampleBottomStartBtn = document.getElementById(
+      "sample-bottom-start-btn",
+    );
+    const personalHeaderEl = document.getElementById("personal-result-header");
+    const personalSummaryListEl = document.getElementById(
+      "personal-condition-summary",
+    );
+    const retryDiagnosisBtn = document.getElementById("retry-diagnosis-btn");
+    const resultRootEl = document.getElementById("diagnosis-result-root");
+
+    if (dataEl?.textContent && resultRootEl) {
       const dataset = JSON.parse(dataEl.textContent) as CarFreeDataset;
       const totalSteps = CAR_FREE_QUESTIONS.length;
-      let currentStep = 0;
-      let answers: CarFreeAnswers = { ...DEFAULT_CAR_FREE_ANSWERS };
+      let flowState: CarFreeFlowState = createInitialFlowState(
+        window.location.search,
+      );
 
-      function syncWizardStepUI(): void {
+      function syncUrl(mode: "set" | "clear"): void {
+        if (mode === "set") {
+          const query = buildCarFreeQuery(flowState.completedAnswers);
+          const nextUrl = `${window.location.pathname}${query}`;
+          if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+            history.replaceState(null, "", nextUrl);
+          }
+          return;
+        }
+        if (window.location.search) {
+          history.replaceState(null, "", window.location.pathname);
+        }
+      }
+
+      function renderPersonalSummary(): void {
+        if (!personalSummaryListEl) return;
+        const fragment = document.createDocumentFragment();
+        for (const item of formatAnswerItems(flowState.completedAnswers)) {
+          const li = document.createElement("li");
+          li.className =
+            "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px]";
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "font-bold text-slate-700";
+          labelSpan.textContent = `${item.shortLabel}:`;
+          const valSpan = document.createElement("span");
+          valSpan.className = "text-slate-900";
+          valSpan.textContent = item.label;
+          li.append(labelSpan, valSpan);
+          fragment.append(li);
+        }
+        personalSummaryListEl.replaceChildren(fragment);
+      }
+
+      function renderQuizUI(): void {
         for (const panel of document.querySelectorAll<HTMLElement>(
           "[data-step-panel]",
         )) {
           const idx = Number.parseInt(panel.dataset.stepPanel ?? "-1", 10);
-          panel.classList.toggle("hidden", idx !== currentStep);
+          panel.classList.toggle("hidden", idx !== flowState.currentStep);
         }
 
-        for (const tab of document.querySelectorAll<HTMLButtonElement>(
-          "[data-jump-step]",
-        )) {
-          const idx = Number.parseInt(tab.dataset.jumpStep ?? "-1", 10);
-          const isCurrent = idx === currentStep;
-          tab.setAttribute("aria-current", isCurrent ? "step" : "false");
-          tab.classList.toggle("bg-alps-800", isCurrent);
-          tab.classList.toggle("text-white", isCurrent);
-          tab.classList.toggle("bg-white", !isCurrent);
-          tab.classList.toggle("text-slate-700", !isCurrent);
-        }
-
-        if (stepCounterEl) {
-          stepCounterEl.textContent = `${currentStep + 1} / ${totalSteps}`;
-        }
-        if (progressBarEl) {
-          progressBarEl.style.width = `${((currentStep + 1) / totalSteps) * 100}%`;
-        }
-        if (prevBtn) {
-          prevBtn.disabled = currentStep === 0;
-        }
-        if (nextBtn) {
-          nextBtn.textContent =
-            currentStep === totalSteps - 1 ? "結果へ ↓" : "次へ →";
-        }
-      }
-
-      function syncSelectionsUI(): void {
         for (const btn of document.querySelectorAll<HTMLButtonElement>(
           ".wizard-option-btn",
         )) {
           const qId = btn.dataset.questionId as keyof CarFreeAnswers | undefined;
           const val = btn.dataset.optionValue;
           if (!qId || !val) continue;
-          const selected = answers[qId] === val;
+          const selected = flowState.draftAnswers[qId] === val;
           btn.setAttribute("aria-checked", selected ? "true" : "false");
           btn.classList.toggle("border-alps-600", selected);
           btn.classList.toggle("bg-alps-50/70", selected);
@@ -594,83 +445,212 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           btn.classList.toggle("bg-white", !selected);
         }
 
-        for (const sel of document.querySelectorAll<HTMLSelectElement>(
-          "[data-quick-select]",
-        )) {
-          const qId = sel.dataset.quickSelect as keyof CarFreeAnswers | undefined;
-          if (qId) {
-            sel.value = answers[qId];
+        if (stepCounterEl) {
+          stepCounterEl.textContent = `${flowState.currentStep + 1} / ${totalSteps}`;
+        }
+        if (progressBarEl) {
+          progressBarEl.style.width = `${((flowState.currentStep + 1) / totalSteps) * 100}%`;
+        }
+        if (prevBtn) {
+          prevBtn.textContent =
+            flowState.currentStep === 0 ? "← 最初に戻る" : "← 前の質問へ";
+        }
+        if (nextBtn) {
+          const currentQuestion = CAR_FREE_QUESTIONS[flowState.currentStep];
+          const hasDraftForCurrent = Boolean(
+            currentQuestion &&
+              flowState.draftAnswers[currentQuestion.id] !== undefined,
+          );
+          nextBtn.classList.toggle("hidden", !hasDraftForCurrent);
+          nextBtn.classList.toggle("inline-flex", hasDraftForCurrent);
+          nextBtn.textContent =
+            flowState.currentStep === totalSteps - 1
+              ? "結果を見る →"
+              : "次へ →";
+        }
+      }
+
+      function renderResultUI(): void {
+        if (!resultRootEl) return;
+        const isSample = flowState.resultKind === "sample";
+
+        sampleBannerEl?.classList.toggle("hidden", !isSample);
+        if (sampleBottomCtaEl) {
+          sampleBottomCtaEl.classList.toggle("hidden", !isSample);
+          sampleBottomCtaEl.classList.toggle("flex", isSample);
+        }
+        personalHeaderEl?.classList.toggle("hidden", isSample);
+
+        if (isSample && sampleSummaryEl) {
+          sampleSummaryEl.textContent = `例：${formatAnswersSummary(flowState.completedAnswers)}`;
+        }
+
+        if (!isSample) {
+          renderPersonalSummary();
+          for (const sel of document.querySelectorAll<HTMLSelectElement>(
+            "[data-quick-select]",
+          )) {
+            const qId = sel.dataset.quickSelect as
+              | keyof CarFreeAnswers
+              | undefined;
+            if (qId) {
+              sel.value = flowState.completedAnswers[qId];
+            }
           }
         }
+
+        const output = evaluateCarFreeDiagnosis(
+          dataset,
+          flowState.completedAnswers,
+        );
+        renderDiagnosisResult(resultRootEl, output, { isSample });
       }
 
-      function applyAnswers(nextAnswers: CarFreeAnswers, syncUrl: boolean): void {
-        answers = { ...nextAnswers };
-        syncSelectionsUI();
-        const output = evaluateCarFreeDiagnosis(dataset, answers);
-        if (rootEl) {
-          renderDiagnosisResult(rootEl, output);
+      function renderState(shouldScroll = false): void {
+        const isIntro = flowState.mode === "intro";
+        const isQuiz = flowState.mode === "quiz";
+        const isResult = flowState.mode === "result";
+
+        if (heroEl) {
+          heroEl.classList.toggle("py-10", isIntro);
+          heroEl.classList.toggle("sm:py-14", isIntro);
+          heroEl.classList.toggle("py-4", !isIntro);
+          heroEl.classList.toggle("sm:py-5", !isIntro);
         }
-        if (syncUrl) {
-          const query = buildCarFreeQuery(answers);
-          history.replaceState(null, "", `${window.location.pathname}${query}`);
+        if (heroTitleEl) {
+          heroTitleEl.classList.toggle("text-2xl", isIntro);
+          heroTitleEl.classList.toggle("sm:text-3xl", isIntro);
+          heroTitleEl.classList.toggle("text-lg", !isIntro);
+          heroTitleEl.classList.toggle("sm:text-xl", !isIntro);
+        }
+        introSubtitleEl?.classList.toggle("hidden", !isIntro);
+        if (introActionsEl) {
+          introActionsEl.classList.toggle("hidden", !isIntro);
+          introActionsEl.classList.toggle("flex", isIntro);
+        }
+
+        quizSectionEl?.classList.toggle("hidden", !isQuiz);
+        resultSectionEl?.classList.toggle("hidden", !isResult);
+
+        if (isQuiz) {
+          renderQuizUI();
+        } else if (isResult) {
+          renderResultUI();
+        }
+
+        if (shouldScroll) {
+          heroEl?.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }
 
-      const initialQuery = parseCarFreeQuery(window.location.search);
-      if (initialQuery.hasExplicitQuery) {
-        applyAnswers(initialQuery.answers, false);
-      } else {
-        syncSelectionsUI();
+      function withValidatedAnswer<T>(
+        qId: string | undefined,
+        val: string | undefined,
+        fn: <K extends keyof CarFreeAnswers>(
+          key: K,
+          value: CarFreeAnswers[K],
+        ) => T,
+      ): T | null {
+        const question = CAR_FREE_QUESTIONS.find((q) => q.id === qId);
+        if (
+          !question ||
+          !val ||
+          !question.options.some((opt) => opt.value === val)
+        ) {
+          return null;
+        }
+        switch (question.id) {
+          case "weekdayUsage":
+            return fn(
+              "weekdayUsage",
+              val as CarFreeAnswers["weekdayUsage"],
+            );
+          case "returnTime":
+            return fn("returnTime", val as CarFreeAnswers["returnTime"]);
+          case "weekendUsage":
+            return fn(
+              "weekendUsage",
+              val as CarFreeAnswers["weekendUsage"],
+            );
+          case "transitMode":
+            return fn("transitMode", val as CarFreeAnswers["transitMode"]);
+          case "frequencyPref":
+            return fn(
+              "frequencyPref",
+              val as CarFreeAnswers["frequencyPref"],
+            );
+        }
       }
-      syncWizardStepUI();
 
-      for (const tab of document.querySelectorAll<HTMLButtonElement>(
-        "[data-jump-step]",
+      function handleStartQuiz(): void {
+        const prevMode = flowState.mode;
+        flowState = startQuiz(flowState);
+        renderState(prevMode !== flowState.mode);
+      }
+
+      function handleOpenSample(): void {
+        const prevMode = flowState.mode;
+        flowState = openSampleResult(flowState);
+        syncUrl("clear");
+        renderState(prevMode !== flowState.mode);
+      }
+
+      function handleReturnToIntro(): void {
+        const prevMode = flowState.mode;
+        flowState = returnToIntro(flowState);
+        syncUrl("clear");
+        renderState(prevMode !== flowState.mode);
+      }
+
+      renderState(false);
+
+      startDiagnosisBtn?.addEventListener("click", handleStartQuiz);
+      sampleStartBtn?.addEventListener("click", handleStartQuiz);
+      sampleBottomStartBtn?.addEventListener("click", handleStartQuiz);
+      retryDiagnosisBtn?.addEventListener("click", handleStartQuiz);
+      viewSampleBtn?.addEventListener("click", handleOpenSample);
+
+      for (const btn of document.querySelectorAll<HTMLButtonElement>(
+        "[data-return-intro]",
       )) {
-        tab.addEventListener("click", () => {
-          const idx = Number.parseInt(tab.dataset.jumpStep ?? "0", 10);
-          if (idx >= 0 && idx < totalSteps) {
-            currentStep = idx;
-            syncWizardStepUI();
-          }
-        });
+        btn.addEventListener("click", handleReturnToIntro);
       }
 
       prevBtn?.addEventListener("click", () => {
-        if (currentStep > 0) {
-          currentStep -= 1;
-          syncWizardStepUI();
+        const prevMode = flowState.mode;
+        flowState = goToPreviousStep(flowState);
+        if (flowState.mode === "intro") {
+          syncUrl("clear");
         }
+        renderState(prevMode !== flowState.mode);
       });
 
       nextBtn?.addEventListener("click", () => {
-        if (currentStep < totalSteps - 1) {
-          currentStep += 1;
-          syncWizardStepUI();
-        } else {
-          resultSectionEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const prevMode = flowState.mode;
+        const stepResult = goToNextStep(flowState);
+        flowState = stepResult.state;
+        if (stepResult.completed) {
+          syncUrl("set");
         }
+        renderState(prevMode !== flowState.mode);
       });
 
       for (const btn of document.querySelectorAll<HTMLButtonElement>(
         ".wizard-option-btn",
       )) {
         btn.addEventListener("click", () => {
-          const qId = btn.dataset.questionId as keyof CarFreeAnswers | undefined;
-          const val = btn.dataset.optionValue;
-          if (!qId || !val) return;
-          applyAnswers({ ...answers, [qId]: val } as CarFreeAnswers, true);
-
-          if (currentStep < totalSteps - 1) {
-            currentStep += 1;
-            syncWizardStepUI();
-          } else {
-            resultSectionEl?.scrollIntoView({
-              behavior: "smooth",
-              block: "start",
-            });
+          const prevMode = flowState.mode;
+          const stepResult = withValidatedAnswer(
+            btn.dataset.questionId,
+            btn.dataset.optionValue,
+            (key, value) => answerQuestion(flowState, key, value),
+          );
+          if (!stepResult) return;
+          flowState = stepResult.state;
+          if (stepResult.completed) {
+            syncUrl("set");
           }
+          renderState(prevMode !== flowState.mode);
         });
       }
 
@@ -678,22 +658,15 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
         "[data-quick-select]",
       )) {
         sel.addEventListener("change", () => {
-          const qId = sel.dataset.quickSelect as keyof CarFreeAnswers | undefined;
-          if (!qId) return;
-          applyAnswers({ ...answers, [qId]: sel.value } as CarFreeAnswers, true);
-        });
-      }
-
-      for (const btn of document.querySelectorAll<HTMLButtonElement>(
-        ".preset-btn",
-      )) {
-        btn.addEventListener("click", () => {
-          const preset = CAR_FREE_PRESETS.find(
-            (p) => p.id === btn.dataset.presetId,
+          const nextState = withValidatedAnswer(
+            sel.dataset.quickSelect,
+            sel.value,
+            (key, value) => updateCompletedAnswer(flowState, key, value),
           );
-          if (!preset) return;
-          applyAnswers(preset.answers, true);
-          resultSectionEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (!nextState) return;
+          flowState = nextState;
+          syncUrl("set");
+          renderState(false);
         });
       }
     }
