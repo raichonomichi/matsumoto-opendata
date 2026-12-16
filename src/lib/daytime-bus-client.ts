@@ -130,6 +130,18 @@ export const STATUS_PRESENTATION: Record<
   },
 };
 
+export const MAX_ORIGIN_STOP_NAME_LENGTH = 100;
+
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export interface SafePlanOutcome {
   ok: boolean;
   errorMessage: string | null;
@@ -143,6 +155,17 @@ export function evaluatePlanSafely(
   dataset: DaytimeBusDataset,
   query: DaytimePlanQuery,
 ): SafePlanOutcome {
+  const trimmedOrigin = query.originStopName.trim();
+  if (
+    trimmedOrigin.length > MAX_ORIGIN_STOP_NAME_LENGTH ||
+    hasControlChars(trimmedOrigin)
+  ) {
+    return {
+      ok: false,
+      errorMessage: `出発停留所は${MAX_ORIGIN_STOP_NAME_LENGTH}文字以内の有効な停留所名で入力してください。`,
+      result: null,
+    };
+  }
   if (!dataset.facilities.some((f) => f.id === query.facilityId)) {
     return {
       ok: false,
@@ -270,9 +293,12 @@ export function resolveInitialQueryFromParams(
       : base.returnAfterTime;
 
   const originParam = params.get("origin");
+  const trimmedOrigin = originParam !== null ? originParam.trim() : "";
   const originStopName =
-    originParam !== null && originParam.trim().length > 0
-      ? originParam.trim()
+    trimmedOrigin.length > 0 &&
+    trimmedOrigin.length <= MAX_ORIGIN_STOP_NAME_LENGTH &&
+    !hasControlChars(trimmedOrigin)
+      ? trimmedOrigin
       : base.originStopName;
 
   return {

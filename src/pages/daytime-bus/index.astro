@@ -9,6 +9,7 @@ import {
   formatMinutesToHHMM,
   formatStopWithPlatform,
   formatYmdWithWeekday,
+  MAX_ORIGIN_STOP_NAME_LENGTH,
   STATUS_PRESENTATION,
 } from "@/lib/daytime-bus-client";
 import { planDaytimeRoundTrip } from "@/lib/daytime-bus-engine";
@@ -204,6 +205,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
               type="text"
               list="origin-stop-list"
               value={ssrQuery.originStopName}
+              maxlength={MAX_ORIGIN_STOP_NAME_LENGTH}
               placeholder="停留所名を入力または候補から選択（例: 松本駅お城口）"
               autocomplete="off"
               class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-alps-600 focus:ring-2 focus:ring-alps-200 focus:outline-none"

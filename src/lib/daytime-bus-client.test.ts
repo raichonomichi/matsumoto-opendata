@@ -6,6 +6,7 @@ import {
   DAYTIME_DEMO_PRESETS,
   evaluatePlanSafely,
   formatStopWithPlatform,
+  MAX_ORIGIN_STOP_NAME_LENGTH,
   resolveInitialQueryFromParams,
   STATUS_PRESENTATION,
   sanitizeExternalHref,
@@ -127,5 +128,104 @@ describe("daytime-bus client helpers", () => {
       arriveByTime: "10:30",
       returnAfterTime: "13:30",
     });
+  });
+
+  it("guards against prototype-key lookups, oversized origin strings, and control characters", async () => {
+    const raw = await readFile(
+      path.resolve("src/data/daytime-bus.json"),
+      "utf-8",
+    );
+    const dataset = daytimeBusDatasetSchema.parse(JSON.parse(raw));
+
+    for (const key of [
+      "constructor",
+      "hasOwnProperty",
+      "__proto__",
+      "toString",
+    ]) {
+      const outcome = evaluatePlanSafely(dataset, {
+        originStopName: key,
+        facilityId: "shinshu-univ-hospital",
+        dateYmd: "2026-12-02",
+        arriveByTime: "09:30",
+        returnAfterTime: "11:30",
+      });
+      expect(outcome.ok).toBe(true);
+      expect(outcome.result?.status).toBe("uncovered_route");
+      expect(outcome.result?.uncoveredRoutesForOrigin).toEqual([]);
+    }
+
+    const emptyOutcome = evaluatePlanSafely(dataset, {
+      originStopName: "",
+      facilityId: "shinshu-univ-hospital",
+      dateYmd: "2026-12-02",
+      arriveByTime: "09:30",
+      returnAfterTime: "11:30",
+    });
+    expect(emptyOutcome.ok).toBe(true);
+    expect(emptyOutcome.result?.status).toBe("uncovered_route");
+
+    const maxLenOutcome = evaluatePlanSafely(dataset, {
+      originStopName: "あ".repeat(MAX_ORIGIN_STOP_NAME_LENGTH),
+      facilityId: "shinshu-univ-hospital",
+      dateYmd: "2026-12-02",
+      arriveByTime: "09:30",
+      returnAfterTime: "11:30",
+    });
+    expect(maxLenOutcome.ok).toBe(true);
+    expect(maxLenOutcome.result?.status).toBe("uncovered_route");
+
+    for (const invalidOrigin of [
+      "あ".repeat(MAX_ORIGIN_STOP_NAME_LENGTH + 1),
+      "松本駅\u0000お城口",
+      "松本駅\nお城口",
+    ]) {
+      const outcome = evaluatePlanSafely(dataset, {
+        originStopName: invalidOrigin,
+        facilityId: "shinshu-univ-hospital",
+        dateYmd: "2026-12-02",
+        arriveByTime: "09:30",
+        returnAfterTime: "11:30",
+      });
+      expect(outcome.ok).toBe(false);
+      expect(outcome.result).toBeNull();
+      expect(outcome.errorMessage?.length).toBeGreaterThan(0);
+    }
+
+    const fallbackOrigin = DAYTIME_DEMO_PRESETS[0].query.originStopName;
+    expect(
+      resolveInitialQueryFromParams(
+        new URLSearchParams(
+          `origin=${"あ".repeat(MAX_ORIGIN_STOP_NAME_LENGTH + 1)}`,
+        ),
+        dataset,
+        "2026-12-02",
+      ).originStopName,
+    ).toBe(fallbackOrigin);
+    expect(
+      resolveInitialQueryFromParams(
+        new URLSearchParams("origin=松本駅%00お城口"),
+        dataset,
+        "2026-12-02",
+      ).originStopName,
+    ).toBe(fallbackOrigin);
+    expect(
+      resolveInitialQueryFromParams(
+        new URLSearchParams("origin=浅間温泉"),
+        dataset,
+        "2026-12-02",
+      ).originStopName,
+    ).toBe("浅間温泉");
+
+    const protoQuery = resolveInitialQueryFromParams(
+      new URLSearchParams("origin=constructor"),
+      dataset,
+      "2026-12-02",
+    );
+    expect(protoQuery.originStopName).toBe("constructor");
+    const protoOutcome = evaluatePlanSafely(dataset, protoQuery);
+    expect(protoOutcome.ok).toBe(true);
+    expect(protoOutcome.result?.status).toBe("uncovered_route");
+    expect(protoOutcome.result?.uncoveredRoutesForOrigin).toEqual([]);
   });
 });

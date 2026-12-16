@@ -432,7 +432,10 @@ export function planDaytimeRoundTrip(
 
   // 1. Uncovered stop / non-GTFS origin check
   if (originStopIndex < 0) {
-    const uncoveredRoutes = dataset.uncoveredStops[originStopName] ?? [];
+    const rawUncovered = Object.hasOwn(dataset.uncoveredStops, originStopName)
+      ? dataset.uncoveredStops[originStopName]
+      : undefined;
+    const uncoveredRoutes = Array.isArray(rawUncovered) ? rawUncovered : [];
     const hasUncoveredRoutes = uncoveredRoutes.length > 0;
     return {
       status: "uncovered_route",
