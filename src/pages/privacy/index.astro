@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { FEEDBACK_FORM_URL } from "@/lib/feedback";
 ---
 
 <BaseLayout
@@ -69,6 +70,25 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
       </h2>
       <p class="text-sm leading-relaxed text-slate-700">
         一部のサービスでは、よく使う路線や停留所のピン留め状態など、利便性向上のための設定情報をブラウザの localStorage に保存します。保存された情報は利用者の端末内のみで参照され、当サイトのサーバーや外部サービスへ送信されることはありません。ブラウザの設定からいつでも削除できます。
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold tracking-tight text-slate-900">
+        匿名のご意見フォームについて
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-700">
+        本サイトでは、サイト改善の参考にするための意見募集窓口として、Google フォームを利用した<a
+          href={FEEDBACK_FORM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-alps-800 underline underline-offset-2 hover:text-alps-950"
+        >匿名のご意見フォーム</a>を設けています。フォームには氏名やメールアドレス等の個人情報を入力せずに匿名で送信でき、お寄せいただいた内容は今後の機能・掲載内容の改善検討にのみ利用します。Google フォームにおける情報の取り扱いについては、<a
+          href="https://policies.google.com/privacy?hl=ja"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-alps-800 underline underline-offset-2 hover:text-alps-950"
+        >Google のプライバシーポリシー</a>をご確認ください。
       </p>
     </section>
 

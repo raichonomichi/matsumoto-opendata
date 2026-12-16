@@ -1,5 +1,7 @@
 ---
 import DatasetAttribution from "@/components/DatasetAttribution.astro";
+import FeedbackSection from "@/components/FeedbackSection.astro";
+import { FEEDBACK_FORM_URL, FEEDBACK_SECTION_COPY } from "@/lib/feedback";
 import "@/styles/global.css";
 
 interface Props {
@@ -7,6 +9,7 @@ interface Props {
   description?: string;
   datasetIds?: string[];
   ogType?: "website" | "article";
+  showFeedback?: boolean;
 }
 
 const {
@@ -14,6 +17,7 @@ const {
   description = "松本市オープンデータを活用した、すぐに使える1ページ完結型のミニサービス公開サイト。",
   datasetIds = [],
   ogType = "website",
+  showFeedback = true,
 } = Astro.props;
 
 const siteName = "松本市オープンデータ活用サイト";
@@ -171,6 +175,12 @@ const navItems = [
           <DatasetAttribution datasetIds={datasetIds} />
         </div>
       )}
+
+      {showFeedback && (
+        <div class="mt-12">
+          <FeedbackSection />
+        </div>
+      )}
     </main>
 
     <footer class="border-t border-slate-200 bg-slate-50">
@@ -236,6 +246,16 @@ const navItems = [
                   class="hover:text-alps-800 hover:underline"
                 >
                   アイデア・要望 (Issues)
+                </a>
+              </li>
+              <li>
+                <a
+                  href={FEEDBACK_FORM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-alps-800 hover:underline"
+                >
+                  {FEEDBACK_SECTION_COPY.footerLabel}
                 </a>
               </li>
             </ul>
