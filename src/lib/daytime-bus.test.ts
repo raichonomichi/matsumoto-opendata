@@ -428,6 +428,43 @@ describe("daytime-bus engine PDF verification & edge cases (real dataset)", () =
     expect(uncovered.usableOutboundTrips).toEqual([]);
     expect(uncovered.usableReturnTrips).toEqual([]);
   });
+
+  it("safely ignores Object.prototype property names in uncoveredStops lookup", async () => {
+    const dataset = await loadGeneratedDataset();
+    const protoKeys = [
+      "constructor",
+      "hasOwnProperty",
+      "isPrototypeOf",
+      "propertyIsEnumerable",
+      "toString",
+      "valueOf",
+      "toLocaleString",
+      "__proto__",
+    ];
+
+    for (const key of protoKeys) {
+      const res = planDaytimeRoundTrip(dataset, {
+        originStopName: key,
+        facilityId: "shinshu-univ-hospital",
+        dateYmd: "2026-12-02",
+        arriveByTime: "09:30",
+        returnAfterTime: "11:30",
+      });
+      expect(res.status).toBe("uncovered_route");
+      expect(Array.isArray(res.uncoveredRoutesForOrigin)).toBe(true);
+      expect(res.uncoveredRoutesForOrigin).toEqual([]);
+      expect(res.statusHeading).toContain("見つかりません");
+    }
+
+    const uncovered = planDaytimeRoundTrip(dataset, {
+      originStopName: "浅間温泉",
+      facilityId: "shinshu-univ-hospital",
+      dateYmd: "2026-12-02",
+      arriveByTime: "09:30",
+      returnAfterTime: "11:30",
+    });
+    expect(uncovered.uncoveredRoutesForOrigin).toEqual(["新浅間線", "浅間線"]);
+  });
 });
 
 describe("daytime-bus engine pickup/drop-off restriction unit test", () => {
