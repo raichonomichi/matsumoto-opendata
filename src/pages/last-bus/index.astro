@@ -784,9 +784,34 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
   <script>
     import {
+      applyLastBusStateToUrlParams,
+      buildStatusBucketMap,
+      DEFAULT_PRESET_ID,
+      escapeHtml,
+      filterAndSortCountdownItems,
+      formatDistanceLabel,
+      formatLiveClockLabel,
+      formatSimBannerLabel,
+      hasBoardBucketsChanged,
+      isLastBusSimPresetKey,
+      type LastBusSimPreset,
+      type LastBusSimPresetKey,
+      type LastBusSortOrder,
+      type LastBusStatusFilter,
+      type LastBusViewMode,
+      PIN_STORAGE_KEY,
+      parseLastBusUrlParams,
+      parsePinnedKeys,
+      resolveActiveScopeLabel,
+      resolvePresetDescription,
+      resolveSelectionTarget,
+      resolveSimulationPresetDateTime,
+      STATUS_BADGE_MAP,
+      searchStopSuggestions,
+    } from "@/lib/last-bus-client";
+    import {
       type CountdownBoardResult,
       type CountdownCardItem,
-      type CountdownStatus,
       evaluateCountdownBoard,
       findNearestStops,
       formatCountdown,
@@ -794,10 +819,8 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       formatRemainingJapanese,
       formatYmdWithWeekday,
       getJstDateTimeParts,
-      isServiceActiveOnDate,
       parseJstDateTimeInput,
       type SelectionTarget,
-      shiftYmd,
     } from "@/lib/last-bus-engine";
     import type { LastBusDataset } from "@/lib/last-bus-schema";
 
@@ -842,25 +865,18 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           schedules: [],
         };
 
-    const PIN_STORAGE_KEY = "modata:last-bus:pins:v1";
-    const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
-
-    type ViewMode = "stop" | "routes";
-    type StatusFilter = "all" | "active" | "within60" | "pinned";
-    type SortOrder = "urgent" | "latest" | "next" | "route";
-
-    let viewMode: ViewMode = "stop";
+    let viewMode: LastBusViewMode = "stop";
     let activePresetId: string | null =
-      dataset.presets[0]?.id ?? "matsumoto-station-area";
+      dataset.presets[0]?.id ?? DEFAULT_PRESET_ID;
     let activeStopIndex: number | null = null;
     let selectedRouteKey = "all";
-    let statusFilter: StatusFilter = "all";
+    let statusFilter: LastBusStatusFilter = "all";
     let feedFilter = "all";
     let keywordFilter = "";
-    let sortOrder: SortOrder = "urgent";
+    let sortOrder: LastBusSortOrder = "urgent";
     let pinFirst = true;
     let simDateTime: Date | null = null;
-    let activeSimPreset = "now";
+    let activeSimPreset: LastBusSimPreset = "now";
     let pinnedKeys = loadPinnedKeys();
 
     let lastBucketMap = new Map<string, string>();
@@ -941,11 +957,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
     function loadPinnedKeys(): Set<string> {
       try {
-        const raw = window.localStorage.getItem(PIN_STORAGE_KEY);
-        if (!raw) return new Set();
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return new Set();
-        return new Set(parsed.filter((v): v is string => typeof v === "string"));
+        return parsePinnedKeys(window.localStorage.getItem(PIN_STORAGE_KEY));
       } catch {
         return new Set();
       }
@@ -962,61 +974,32 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       }
     }
 
-    function escapeHtml(text: string): string {
-      return text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
     function getEffectiveNow(): Date {
       return simDateTime ?? new Date();
     }
 
     function getCurrentSelection(): SelectionTarget {
-      if (viewMode === "routes") {
-        return { kind: "all_routes" };
-      }
-      if (activeStopIndex !== null && dataset.stops[activeStopIndex]) {
-        return { kind: "stop", stopIndex: activeStopIndex };
-      }
-      return {
-        kind: "preset",
-        presetId: activePresetId ?? dataset.presets[0]?.id ?? "matsumoto-station-area",
-      };
+      return resolveSelectionTarget(dataset, {
+        viewMode,
+        activePresetId,
+        activeStopIndex,
+      });
     }
 
     function syncUrlParams(): void {
       try {
         const url = new URL(window.location.href);
-        url.searchParams.delete("stop");
-        url.searchParams.delete("mode");
-        url.searchParams.delete("route");
-        url.searchParams.delete("at");
-
-        if (viewMode === "routes") {
-          url.searchParams.set("mode", "routes");
-          if (selectedRouteKey !== "all") {
-            url.searchParams.set("route", selectedRouteKey);
-          }
-        } else if (activeStopIndex !== null && dataset.stops[activeStopIndex]) {
-          url.searchParams.set("stop", dataset.stops[activeStopIndex].name);
-        } else if (
-          activePresetId &&
-          activePresetId !== "matsumoto-station-area"
-        ) {
-          url.searchParams.set("stop", activePresetId);
-        }
-
-        if (simDateTime) {
-          const jst = getJstDateTimeParts(simDateTime);
-          const hh = String(jst.hour).padStart(2, "0");
-          const mm = String(jst.minute).padStart(2, "0");
-          url.searchParams.set("at", `${jst.ymd}T${hh}:${mm}`);
-        }
-
+        applyLastBusStateToUrlParams(
+          url.searchParams,
+          {
+            viewMode,
+            activePresetId,
+            activeStopIndex,
+            selectedRouteKey,
+            simDateTime,
+          },
+          dataset,
+        );
         window.history.replaceState(null, "", url.toString());
       } catch {
         // Ignore history errors
@@ -1025,95 +1008,35 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
     function restoreFromUrlParams(): void {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const modeParam = params.get("mode");
-        const stopParam = params.get("stop");
-        const routeParam = params.get("route");
-        const atParam = params.get("at");
-
-        if (modeParam === "routes") {
-          viewMode = "routes";
-          if (
-            routeParam &&
-            dataset.routes.some((r) => r.key === routeParam)
-          ) {
-            selectedRouteKey = routeParam;
-            if (routeJumpSelect) routeJumpSelect.value = routeParam;
-          }
-        } else if (stopParam) {
-          const preset = dataset.presets.find((p) => p.id === stopParam);
-          if (preset) {
-            activePresetId = preset.id;
-            activeStopIndex = null;
-          } else {
-            const idx = dataset.stops.findIndex((s) => s.name === stopParam);
-            if (idx >= 0) {
-              activeStopIndex = idx;
-              activePresetId = null;
-            }
-          }
-        }
-
-        if (atParam) {
-          const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(atParam);
-          if (m) {
-            const parsed = parseJstDateTimeInput(m[1], m[2]);
-            if (parsed) {
-              simDateTime = parsed;
-              activeSimPreset = "custom";
-            }
-          }
+        const restored = parseLastBusUrlParams(
+          new URLSearchParams(window.location.search),
+          dataset,
+        );
+        viewMode = restored.viewMode;
+        activePresetId = restored.activePresetId;
+        activeStopIndex = restored.activeStopIndex;
+        selectedRouteKey = restored.selectedRouteKey;
+        simDateTime = restored.simDateTime;
+        activeSimPreset = restored.activeSimPreset;
+        if (
+          viewMode === "routes" &&
+          selectedRouteKey !== "all" &&
+          routeJumpSelect
+        ) {
+          routeJumpSelect.value = selectedRouteKey;
         }
       } catch {
         // Ignore malformed query params
       }
     }
 
-    function findTargetDateForPreset(presetType: "weekday" | "holiday"): string {
-      const todayJst = getJstDateTimeParts(new Date());
-      const weekdaySvc = dataset.services.find(
-        (s) => s.key === "guruttomatsumotobus1:平日",
-      );
-      const holidaySvc = dataset.services.find(
-        (s) => s.key === "guruttomatsumotobus1:土休日",
-      );
-      for (let delta = 0; delta <= 14; delta++) {
-        const d = shiftYmd(todayJst.ymd, delta);
-        if (
-          presetType === "weekday" &&
-          weekdaySvc &&
-          isServiceActiveOnDate(weekdaySvc, d.ymd, d.weekday)
-        ) {
-          return d.ymd;
-        }
-        if (
-          presetType === "holiday" &&
-          holidaySvc &&
-          isServiceActiveOnDate(holidaySvc, d.ymd, d.weekday)
-        ) {
-          return d.ymd;
-        }
-      }
-      return todayJst.ymd;
-    }
-
-    function applySimulationPreset(presetKey: string): void {
-      const todayYmd = getJstDateTimeParts(new Date()).ymd;
+    function applySimulationPreset(presetKey: LastBusSimPresetKey): void {
       activeSimPreset = presetKey;
-
-      if (presetKey === "now") {
-        simDateTime = null;
-      } else if (presetKey === "tonight-20") {
-        simDateTime = parseJstDateTimeInput(todayYmd, "20:00");
-      } else if (presetKey === "tonight-21") {
-        simDateTime = parseJstDateTimeInput(todayYmd, "21:00");
-      } else if (presetKey === "weekday-1930") {
-        const ymd = findTargetDateForPreset("weekday");
-        simDateTime = parseJstDateTimeInput(ymd, "19:30");
-      } else if (presetKey === "holiday-1930") {
-        const ymd = findTargetDateForPreset("holiday");
-        simDateTime = parseJstDateTimeInput(ymd, "19:30");
-      }
+      simDateTime = resolveSimulationPresetDateTime(
+        presetKey,
+        dataset.services,
+        new Date(),
+      );
 
       updateSimulationUI();
       syncUrlParams();
@@ -1135,9 +1058,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
       if (simBannerEl) {
         if (isSim) {
-          const hh = String(effectiveJst.hour).padStart(2, "0");
-          const mm = String(effectiveJst.minute).padStart(2, "0");
-          simBannerEl.textContent = `日時シミュレーション中: ${effectiveJst.ymd} (${WEEKDAY_JA[effectiveJst.weekday]}) ${hh}:${mm} JST 基準の終バスを表示しています。`;
+          simBannerEl.textContent = formatSimBannerLabel(effectiveJst);
           simBannerEl.classList.remove("hidden");
         } else {
           simBannerEl.classList.add("hidden");
@@ -1178,33 +1099,19 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       }
 
       if (presetDescEl) {
-        if (activeStopIndex !== null && dataset.stops[activeStopIndex]) {
-          const stop = dataset.stops[activeStopIndex];
-          presetDescEl.textContent = `停留所「${stop.name}」（乗り入れ ${stop.routeCount} 路線）から出発するすべての便・終バスを表示しています。`;
-        } else {
-          const preset =
-            dataset.presets.find((p) => p.id === activePresetId) ??
-            dataset.presets[0];
-          presetDescEl.textContent = preset?.description ?? "";
-        }
+        presetDescEl.textContent = resolvePresetDescription(dataset, {
+          activeStopIndex,
+          activePresetId,
+        });
       }
 
       if (activeScopeLabelEl) {
-        if (!isStopMode) {
-          if (selectedRouteKey !== "all") {
-            const r = dataset.routes.find((rt) => rt.key === selectedRouteKey);
-            activeScopeLabelEl.textContent = `表示中: ${r?.name ?? "路線指定"}（全起点）`;
-          } else {
-            activeScopeLabelEl.textContent = `表示中: 全${dataset.stats.routeCount}路線（起点・方面別）`;
-          }
-        } else if (activeStopIndex !== null && dataset.stops[activeStopIndex]) {
-          activeScopeLabelEl.textContent = `表示中: ${dataset.stops[activeStopIndex].name}`;
-        } else {
-          const preset =
-            dataset.presets.find((p) => p.id === activePresetId) ??
-            dataset.presets[0];
-          activeScopeLabelEl.textContent = `表示中: ${preset?.label ?? ""}`;
-        }
+        activeScopeLabelEl.textContent = resolveActiveScopeLabel(dataset, {
+          viewMode,
+          activeStopIndex,
+          activePresetId,
+          selectedRouteKey,
+        });
       }
     }
 
@@ -1219,124 +1126,6 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       if (pinnedCountEl) {
         pinnedCountEl.textContent = String(pinnedKeys.size);
       }
-    }
-
-    const STATUS_BADGE_MAP: Record<
-      CountdownStatus,
-      { label: string; badgeClass: string; timerClass: string }
-    > = {
-      imminent: {
-        label: "まもなく終バス（30分以内）",
-        badgeClass: "bg-rose-50 text-rose-800 ring-rose-200",
-        timerClass: "text-rose-700",
-      },
-      soon: {
-        label: "あと1時間以内",
-        badgeClass: "bg-amber-50 text-amber-800 ring-amber-200",
-        timerClass: "text-amber-700",
-      },
-      running: {
-        label: "運行中",
-        badgeClass: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-        timerClass: "text-alps-950",
-      },
-      ended: {
-        label: "本日終了",
-        badgeClass: "bg-slate-100 text-slate-600 ring-slate-200",
-        timerClass: "text-slate-500",
-      },
-      suspended: {
-        label: "本日運休",
-        badgeClass: "bg-slate-100 text-slate-500 ring-slate-200",
-        timerClass: "text-slate-500",
-      },
-    };
-
-    function getStatusBucket(item: CountdownCardItem): string {
-      return `${item.status}:${item.nextDepartureMinutes ?? "none"}`;
-    }
-
-    function filterAndSortItems(items: CountdownCardItem[]): CountdownCardItem[] {
-      const kw = keywordFilter.trim().toLowerCase();
-
-      const filtered = items.filter((item) => {
-        if (viewMode === "routes" && selectedRouteKey !== "all") {
-          if (item.routeKey !== selectedRouteKey) return false;
-        }
-        if (feedFilter !== "all" && item.feedId !== feedFilter) {
-          return false;
-        }
-        if (statusFilter === "active") {
-          if (item.remainingSeconds === null) return false;
-        } else if (statusFilter === "within60") {
-          if (item.remainingSeconds === null || item.remainingSeconds > 3600) {
-            return false;
-          }
-        } else if (statusFilter === "pinned") {
-          if (!pinnedKeys.has(item.key)) return false;
-        }
-        if (kw) {
-          const hay = [
-            item.routeName,
-            item.stopName,
-            item.headsign,
-            item.platformCode ? `${item.platformCode}番` : "",
-            item.feedLabel,
-          ]
-            .join(" ")
-            .toLowerCase();
-          if (!hay.includes(kw)) return false;
-        }
-        return true;
-      });
-
-      const statusRank: Record<CountdownStatus, number> = {
-        imminent: 0,
-        soon: 1,
-        running: 2,
-        ended: 3,
-        suspended: 4,
-      };
-
-      return filtered.sort((a, b) => {
-        if (pinFirst) {
-          const pa = pinnedKeys.has(a.key) ? 0 : 1;
-          const pb = pinnedKeys.has(b.key) ? 0 : 1;
-          if (pa !== pb) return pa - pb;
-        }
-
-        if (sortOrder === "latest") {
-          const aActive = a.remainingSeconds !== null ? 0 : 1;
-          const bActive = b.remainingSeconds !== null ? 0 : 1;
-          if (aActive !== bActive) return aActive - bActive;
-          const la = a.lastDepartureMinutes ?? -1;
-          const lb = b.lastDepartureMinutes ?? -1;
-          if (lb !== la) return lb - la;
-        } else if (sortOrder === "next") {
-          const na = a.nextDepartureMinutes ?? 99999;
-          const nb = b.nextDepartureMinutes ?? 99999;
-          if (na !== nb) return na - nb;
-        } else if (sortOrder === "route") {
-          const rCmp = a.routeName.localeCompare(b.routeName, "ja");
-          if (rCmp !== 0) return rCmp;
-          return a.stopName.localeCompare(b.stopName, "ja");
-        } else {
-          const sr = statusRank[a.status] - statusRank[b.status];
-          if (sr !== 0) return sr;
-          if (a.remainingSeconds !== null && b.remainingSeconds !== null) {
-            if (a.remainingSeconds !== b.remainingSeconds) {
-              return a.remainingSeconds - b.remainingSeconds;
-            }
-          }
-          const la = a.lastDepartureMinutes ?? -1;
-          const lb = b.lastDepartureMinutes ?? -1;
-          if (lb !== la) return lb - la;
-        }
-
-        const rCmp = a.routeName.localeCompare(b.routeName, "ja");
-        if (rCmp !== 0) return rCmp;
-        return a.headsign.localeCompare(b.headsign, "ja");
-      });
     }
 
     function renderCardHtml(
@@ -1571,12 +1360,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
     function updateHeaderAndKpis(board: CountdownBoardResult): void {
       const { jst, dayPatternLabel, summary } = board;
       if (liveClockEl) {
-        const mm = String(jst.month).padStart(2, "0");
-        const dd = String(jst.day).padStart(2, "0");
-        const hh = String(jst.hour).padStart(2, "0");
-        const mi = String(jst.minute).padStart(2, "0");
-        const ss = String(jst.second).padStart(2, "0");
-        liveClockEl.textContent = `${jst.year}/${mm}/${dd} (${WEEKDAY_JA[jst.weekday]}) ${hh}:${mi}:${ss} JST`;
+        liveClockEl.textContent = formatLiveClockLabel(jst);
       }
       if (dayPatternBadgeEl) {
         dayPatternBadgeEl.textContent = dayPatternLabel;
@@ -1736,31 +1520,29 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       updateHeaderAndKpis(board);
 
       const nextYmd = board.jst.ymd;
-      const nextBucketMap = new Map<string, string>();
-      for (const item of board.items) {
-        nextBucketMap.set(item.key, getStatusBucket(item));
-      }
+      const nextBucketMap = buildStatusBucketMap(board.items);
 
-      if (!forceFull && nextYmd === lastYmd) {
-        let bucketChanged = nextBucketMap.size !== lastBucketMap.size;
-        if (!bucketChanged) {
-          for (const [k, v] of nextBucketMap) {
-            if (lastBucketMap.get(k) !== v) {
-              bucketChanged = true;
-              break;
-            }
-          }
-        }
-        if (!bucketChanged) {
-          updateTimersOnly(board);
-          return;
-        }
+      if (
+        !forceFull &&
+        !hasBoardBucketsChanged(lastYmd, lastBucketMap, nextYmd, nextBucketMap)
+      ) {
+        updateTimersOnly(board);
+        return;
       }
 
       lastYmd = nextYmd;
       lastBucketMap = nextBucketMap;
 
-      const visibleItems = filterAndSortItems(board.items);
+      const visibleItems = filterAndSortCountdownItems(board.items, {
+        viewMode,
+        selectedRouteKey,
+        feedFilter,
+        statusFilter,
+        keywordFilter,
+        sortOrder,
+        pinFirst,
+        pinnedKeys,
+      });
       if (visibleCountEl) {
         visibleCountEl.textContent = String(visibleItems.length);
       }
@@ -1806,17 +1588,15 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
         now,
       );
 
-      let statusChanged = board.jst.ymd !== lastYmd;
-      if (!statusChanged) {
-        for (const item of board.items) {
-          if (lastBucketMap.get(item.key) !== getStatusBucket(item)) {
-            statusChanged = true;
-            break;
-          }
-        }
-      }
-
-      if (statusChanged) {
+      const nextBucketMap = buildStatusBucketMap(board.items);
+      if (
+        hasBoardBucketsChanged(
+          lastYmd,
+          lastBucketMap,
+          board.jst.ymd,
+          nextBucketMap,
+        )
+      ) {
         renderBoard(true);
       } else {
         updateTimersOnly(board);
@@ -1839,29 +1619,17 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
     function updateStopSearchDropdown(): void {
       if (!stopSearchInput || !stopSearchResultsEl) return;
-      const q = stopSearchInput.value.trim().toLowerCase();
-      if (!q) {
+      if (!stopSearchInput.value.trim()) {
         stopSearchResultsEl.classList.add("hidden");
         stopSearchResultsEl.innerHTML = "";
         return;
       }
 
-      const matches: { idx: number; name: string; routeCount: number }[] = [];
-      for (let i = 0; i < dataset.stops.length; i++) {
-        const s = dataset.stops[i];
-        if (s.name.toLowerCase().includes(q)) {
-          matches.push({ idx: i, name: s.name, routeCount: s.routeCount });
-        }
-      }
-      matches.sort((a, b) => {
-        const aStarts = a.name.toLowerCase().startsWith(q) ? 0 : 1;
-        const bStarts = b.name.toLowerCase().startsWith(q) ? 0 : 1;
-        if (aStarts !== bStarts) return aStarts - bStarts;
-        if (b.routeCount !== a.routeCount) return b.routeCount - a.routeCount;
-        return a.name.localeCompare(b.name, "ja");
-      });
-
-      const top = matches.slice(0, 12);
+      const top = searchStopSuggestions(
+        dataset.stops,
+        stopSearchInput.value,
+        12,
+      );
       if (top.length === 0) {
         stopSearchResultsEl.innerHTML =
           '<p class="px-3 py-2 text-xs text-slate-500">該当する停留所が見つかりません</p>';
@@ -1924,10 +1692,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           if (nearestStopsList && nearestStopsBar) {
             nearestStopsList.innerHTML = nearest
               .map((cand) => {
-                const distLabel =
-                  cand.distanceKm < 1
-                    ? `約${Math.round(cand.distanceKm * 1000)}m`
-                    : `約${cand.distanceKm.toFixed(1)}km`;
+                const distLabel = formatDistanceLabel(cand.distanceKm);
                 return `
                   <button
                     type="button"
@@ -1956,7 +1721,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
               ? "位置情報の利用が許可されませんでした。"
               : "現在地を取得できませんでした。";
           showGeoStatus(
-            `${reason}主要プリセットまたは全674停留所検索からバス停をお選びください。`,
+            `${reason}主要プリセットまたは全${dataset.stats.stopCount}停留所検索からバス停をお選びください。`,
             "error",
           );
         },
@@ -1978,13 +1743,14 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       if (pinFirstToggle) pinFirstToggle.checked = true;
       updateStatusFilterControls();
       updateModeAndStopControls();
+      syncUrlParams();
       renderBoard(true);
     }
 
     // Event bindings
     for (const btn of modeTabButtons) {
       btn.addEventListener("click", () => {
-        const nextMode = btn.dataset.modeTab as ViewMode | undefined;
+        const nextMode = btn.dataset.modeTab as LastBusViewMode | undefined;
         if (!nextMode) return;
         viewMode = nextMode;
         updateModeAndStopControls();
@@ -2057,7 +1823,9 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
     for (const btn of simPresetButtons) {
       btn.addEventListener("click", () => {
         const key = btn.dataset.simPreset;
-        if (key) applySimulationPreset(key);
+        if (key && isLastBusSimPresetKey(key)) {
+          applySimulationPreset(key);
+        }
       });
     }
 
@@ -2079,7 +1847,9 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
     for (const btn of statusFilterButtons) {
       btn.addEventListener("click", () => {
-        const next = btn.dataset.statusFilter as StatusFilter | undefined;
+        const next = btn.dataset.statusFilter as
+          | LastBusStatusFilter
+          | undefined;
         if (!next) return;
         statusFilter = next;
         updateStatusFilterControls();
@@ -2103,7 +1873,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
     });
 
     sortSelect?.addEventListener("change", () => {
-      sortOrder = (sortSelect.value as SortOrder) ?? "urgent";
+      sortOrder = (sortSelect.value as LastBusSortOrder) ?? "urgent";
       renderBoard(true);
     });
 
