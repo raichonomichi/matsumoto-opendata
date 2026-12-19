@@ -23,8 +23,10 @@ export const carFreeStopStatsSchema = z
     weekdayLastReturnArrivalMin: minuteSchema,
     weekdayLastReturnStationDepMin: minuteSchema,
     weekdayLastDepartureMin: minuteSchema,
+    saturdayLastReturnStationDepMin: minuteSchema,
     saturdayLastReturnArrivalMin: minuteSchema,
     saturdayLastDepartureMin: minuteSchema,
+    sundayLastReturnStationDepMin: minuteSchema,
     sundayLastReturnArrivalMin: minuteSchema,
     sundayLastDepartureMin: minuteSchema,
   })
