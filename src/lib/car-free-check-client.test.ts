@@ -56,7 +56,7 @@ describe("car-free-check client flow", () => {
     expect(step1.state.currentStep).toBe(1);
     state = step1.state;
 
-    const step2 = answerQuestion(state, "returnTime", "early1830");
+    const step2 = answerQuestion(state, "transitMode", "with_rail");
     expect(step2.completed).toBe(false);
     expect(step2.state.currentStep).toBe(2);
     state = step2.state;
@@ -66,7 +66,7 @@ describe("car-free-check client flow", () => {
     expect(step3.state.currentStep).toBe(3);
     state = step3.state;
 
-    const step4 = answerQuestion(state, "transitMode", "with_rail");
+    const step4 = answerQuestion(state, "returnTime", "early1830");
     expect(step4.completed).toBe(false);
     expect(step4.state.currentStep).toBe(4);
     state = step4.state;
@@ -87,7 +87,7 @@ describe("car-free-check client flow", () => {
   it("supports going back to previous questions and returning to intro from Q1", () => {
     let state = startQuiz(createInitialFlowState(""));
     state = answerQuestion(state, "weekdayUsage", "commute").state;
-    state = answerQuestion(state, "returnTime", "late21").state;
+    state = answerQuestion(state, "transitMode", "local").state;
     expect(state.currentStep).toBe(2);
 
     // Cannot skip unanswered Q3
@@ -116,9 +116,9 @@ describe("car-free-check client flow", () => {
   it("completes via goToNextStep on final step when all 5 draft answers exist", () => {
     let state = startQuiz(createInitialFlowState(""));
     state = answerQuestion(state, "weekdayUsage", "commute").state;
-    state = answerQuestion(state, "returnTime", "evening20").state;
-    state = answerQuestion(state, "weekendUsage", "both").state;
     state = answerQuestion(state, "transitMode", "bus_to_station").state;
+    state = answerQuestion(state, "weekendUsage", "both").state;
+    state = answerQuestion(state, "returnTime", "evening20").state;
     state = answerQuestion(state, "frequencyPref", "high").state;
     expect(state.mode).toBe("result");
 
@@ -176,18 +176,25 @@ describe("car-free-check client flow", () => {
         shortLabel: "平日",
         label: "朝の通勤・通学（6〜9時）",
       },
-      { id: "returnTime", shortLabel: "帰宅", label: "20時ごろまで" },
-      { id: "weekendUsage", shortLabel: "土日", label: "土日どちらも使う" },
       {
         id: "transitMode",
         shortLabel: "駅・鉄道",
         label: "バスで松本駅へ出たい",
       },
-      { id: "frequencyPref", shortLabel: "本数", label: "普通（1日8便以上）" },
+      { id: "weekendUsage", shortLabel: "土日", label: "土日どちらも使う" },
+      {
+        id: "returnTime",
+        shortLabel: "バスの出発時刻",
+        label: "20時ごろに乗りたい",
+      },
+      {
+        id: "frequencyPref",
+        shortLabel: "本数",
+        label: "時刻表を見て出かけられる（1日8便以上）",
+      },
     ]);
-
     expect(formatAnswersSummary(DEFAULT_CAR_FREE_ANSWERS)).toBe(
-      "朝の通勤・通学（6〜9時） / 20時ごろまで / 土日どちらも使う / バスで松本駅へ出たい / 普通（1日8便以上）",
+      items.map((i) => i.label).join(" / "),
     );
   });
 });

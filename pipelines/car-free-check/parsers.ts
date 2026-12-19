@@ -533,7 +533,7 @@ export function buildCarFreeDataset(params: {
           if (st.arrivalMinutes >= activeStationDepMin) {
             for (const day of activeDays) {
               const prev = acc.dayLastReturnArrival[day.key];
-              if (!prev || st.arrivalMinutes > prev.arrivalMin) {
+              if (!prev || activeStationDepMin > prev.stationDepMin) {
                 acc.dayLastReturnArrival[day.key] = {
                   arrivalMin: st.arrivalMinutes,
                   stationDepMin: activeStationDepMin,
@@ -619,7 +619,8 @@ export function buildCarFreeDataset(params: {
         const ret = acc.dayLastReturnArrival[k];
         if (
           ret &&
-          (!weekdayLastReturn || ret.arrivalMin > weekdayLastReturn.arrivalMin)
+          (!weekdayLastReturn ||
+            ret.stationDepMin > weekdayLastReturn.stationDepMin)
         ) {
           weekdayLastReturn = ret;
         }
@@ -654,9 +655,13 @@ export function buildCarFreeDataset(params: {
         weekdayLastReturnStationDepMin:
           weekdayLastReturn?.stationDepMin ?? null,
         weekdayLastDepartureMin,
+        saturdayLastReturnStationDepMin:
+          acc.dayLastReturnArrival.sat?.stationDepMin ?? null,
         saturdayLastReturnArrivalMin:
           acc.dayLastReturnArrival.sat?.arrivalMin ?? null,
         saturdayLastDepartureMin: acc.dayLastDeparture.sat,
+        sundayLastReturnStationDepMin:
+          acc.dayLastReturnArrival.sun?.stationDepMin ?? null,
         sundayLastReturnArrivalMin:
           acc.dayLastReturnArrival.sun?.arrivalMin ?? null,
         sundayLastDepartureMin: acc.dayLastDeparture.sun,
@@ -734,7 +739,7 @@ export function buildCarFreeDataset(params: {
     coverageNotes: [
       `ぐるっとまつもとバス GTFS-JP 全${allRouteNames.size}路線の全便時刻表（代表通常週 ${week.startDate}〜${week.endDate}）をもとに、片道相当の運行本数と最終便時刻を停留所・地区単位で算出しています。`,
       "往復で同一停留所に複数方向が発着する路線は、路線×方面ごとの最大便数で片道相当本数へ補正しています。",
-      "「帰り最終便」は松本駅お城口・バスターミナル等の拠点発→各停留所着（終点降車を含む）の最終到着時刻です。地域連携バスなど松本駅を経由しない路線では停留所最終発車時刻をあわせて参照します。",
+      "松本駅周辺（お城口・アルプス口・バスターミナル・バスターミナル北）から各停留所に向かう最終便の出発時刻で判定します。地区内移動は各停留所の最終発車時刻を使います。平日は月〜金のうち最も遅い時刻です。曜日・行き先ごとの運行をご確認ください。",
       "JR・アルピコ交通上高地線の時刻表・運行本数、高速バス、松本空港シャトル、デマンド交通「のるーと松本」等は GTFS-JP 未収録です。鉄道併用時は各公式時刻表をご確認ください。",
     ],
     districts,

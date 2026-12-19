@@ -106,6 +106,7 @@ describe("car-free-check pipeline", () => {
     expect(shimoimai?.saturdayOneWayTrips).toBe(1);
     expect(shimoimai?.sundayOneWayTrips).toBe(1);
     expect(shimoimai?.sundayLastReturnArrivalMin).toBe(11 * 60 + 40);
+    expect(shimoimai?.sundayLastReturnStationDepMin).toBe(11 * 60);
 
     const joto = ds.districts.find((d) => d.id === "joto");
     const shindai = joto?.stops.find((s) => s.name === "信州大学前");

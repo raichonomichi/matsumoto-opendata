@@ -83,7 +83,7 @@ describe("car-free-check-engine", () => {
       (c) => c.id === "return",
     );
     expect(shonanReturnCriterion?.status).toBe("ng");
-    expect(shonanReturnCriterion?.detail).toContain("日曜駅帰りなし");
+    expect(shonanReturnCriterion?.detail).toContain("日曜は松本駅からの便なし");
 
     const weekendLocalWithReturn = evaluateCarFreeDiagnosis(dataset, {
       ...weekendPreset.answers,
@@ -97,7 +97,7 @@ describe("car-free-check-engine", () => {
     expect(shonanLocalReturn?.detail).toContain("日曜運休");
   });
 
-  it("prefers station-return arrivals over unrelated departures when transitMode is bus_to_station", async () => {
+  it("checks the station departure on every selected day instead of the arrival", async () => {
     const dataset = await loadDataset();
     const yasuhara = dataset.districts.find((d) => d.id === "yasuhara");
     expect(yasuhara).toBeDefined();
@@ -161,11 +161,31 @@ describe("car-free-check-engine", () => {
       (r) => r.district.id === "yasuhara",
     );
     const returnCrit = yasuharaStation?.criteria.find((c) => c.id === "return");
-    expect(returnCrit?.status).toBe("partial");
-    expect(returnCrit?.detail).toContain("19:09");
+    expect(returnCrit?.status).toBe("ng");
+    expect(returnCrit?.detail).toContain("平日 18:56");
+    expect(returnCrit?.detail).toContain("日曜 15:36");
     expect(yasuharaStation?.matchPercent).toBeLessThan(
       yasuharaLocal?.matchPercent ?? 0,
     );
+  });
+
+  it("checks Sunday independently and flags a 20:45 departure arriving after 21:00", async () => {
+    const answers = {
+      ...DEFAULT_CAR_FREE_ANSWERS,
+      weekdayUsage: "low",
+      weekendUsage: "sun",
+      returnTime: "late21",
+    } as const;
+    expect(parseCarFreeQuery(buildCarFreeQuery(answers)).answers).toEqual(
+      answers,
+    );
+    const result = evaluateCarFreeDiagnosis(await loadDataset(), answers);
+    const wada = result.allResults.find((r) => r.district.id === "wada");
+    const last = wada?.criteria.find((c) => c.id === "return");
+    expect(last?.detail).toBe("日曜 20:45");
+    expect(last?.status).toBe("partial");
+    expect(wada?.matchPercent).toBeLessThan(80);
+    expect(wada?.matchedStopCount).toBe(0);
   });
 
   it("applies rail assistance with explicit timetable warning when transitMode is with_rail", async () => {

@@ -13,6 +13,8 @@ export const carFreeStopStatsSchema = z
     routeCount: z.number().int().min(1),
     routeNames: z.array(z.string().min(1)).min(1),
     hasStationDirect: z.boolean(),
+    // 日中往復案内の収録範囲をページ生成時に照合する。
+    daytimeCovered: z.boolean().optional(),
     runsEveryWeekday: z.boolean(),
     isWeekdayLimited: z.boolean(),
     weekdayOneWayTrips: z.number().nonnegative(),
@@ -23,8 +25,10 @@ export const carFreeStopStatsSchema = z
     weekdayLastReturnArrivalMin: minuteSchema,
     weekdayLastReturnStationDepMin: minuteSchema,
     weekdayLastDepartureMin: minuteSchema,
+    saturdayLastReturnStationDepMin: minuteSchema,
     saturdayLastReturnArrivalMin: minuteSchema,
     saturdayLastDepartureMin: minuteSchema,
+    sundayLastReturnStationDepMin: minuteSchema,
     sundayLastReturnArrivalMin: minuteSchema,
     sundayLastDepartureMin: minuteSchema,
   })

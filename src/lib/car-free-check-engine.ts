@@ -4,9 +4,9 @@ import type {
   CarFreeStopStats,
 } from "./car-free-check-schema";
 
-export type WeekdayUsage = "commute" | "daytime" | "low";
+export type WeekdayUsage = "commute" | "daytime" | "all" | "low";
 export type ReturnTimePref = "late21" | "evening20" | "early1830" | "any";
-export type WeekendUsage = "both" | "sat" | "none";
+export type WeekendUsage = "both" | "sat" | "sun" | "none";
 export type TransitMode = "bus_to_station" | "with_rail" | "local";
 export type FrequencyPref = "high" | "medium" | "low";
 
@@ -88,7 +88,7 @@ export const CAR_FREE_QUESTIONS: readonly CarFreeQuestion[] = [
     id: "weekdayUsage",
     step: 1,
     shortLabel: "平日",
-    title: "Q1. 平日にバスを使う時間帯は？",
+    title: "Q1. 平日、主にどんな目的でバスを使いますか？",
     options: [
       {
         value: "commute",
@@ -99,40 +99,31 @@ export const CAR_FREE_QUESTIONS: readonly CarFreeQuestion[] = [
         label: "日中の買い物・通院（9〜17時）",
       },
       {
+        value: "all",
+        label: "朝も日中も利用する",
+      },
+      {
         value: "low",
         label: "平日はあまり乗らない",
       },
     ],
   },
   {
-    id: "returnTime",
+    id: "transitMode",
     step: 2,
-    shortLabel: "帰宅",
-    title: "Q2. バスで帰宅するのは何時ごろまで？",
+    shortLabel: "駅・鉄道",
+    title: "Q2. 普段の移動で、どこへの行きやすさを重視しますか？",
     options: [
-      {
-        value: "late21",
-        label: "21時以降も帰りたい",
-      },
-      {
-        value: "evening20",
-        label: "20時ごろまで",
-      },
-      {
-        value: "early1830",
-        label: "18:30ごろまで",
-      },
-      {
-        value: "any",
-        label: "帰宅時刻は気にしない",
-      },
+      { value: "bus_to_station", label: "バスで松本駅へ出たい" },
+      { value: "with_rail", label: "最寄り駅から電車も利用したい" },
+      { value: "local", label: "自宅周辺での買い物や通院が中心" },
     ],
   },
   {
     id: "weekendUsage",
     step: 3,
     shortLabel: "土日",
-    title: "Q3. 土日もバスで出かけますか？",
+    title: "Q3. 休日もバスで出かけたいですか？",
     options: [
       {
         value: "both",
@@ -143,48 +134,44 @@ export const CAR_FREE_QUESTIONS: readonly CarFreeQuestion[] = [
         label: "土曜だけ使う",
       },
       {
+        value: "sun",
+        label: "日曜だけ使う",
+      },
+      {
         value: "none",
         label: "平日のみ（土日は使わない）",
       },
     ],
   },
   {
-    id: "transitMode",
+    id: "returnTime",
     step: 4,
-    shortLabel: "駅・鉄道",
-    title: "Q4. 松本駅や鉄道との使い方は？",
+    shortLabel: "バスの出発時刻",
+    title: "Q4. 夜、何時ごろまで松本駅周辺にいたいですか？",
     options: [
-      {
-        value: "bus_to_station",
-        label: "バスで松本駅へ出たい",
-      },
-      {
-        value: "with_rail",
-        label: "市内の鉄道駅も併用したい",
-      },
-      {
-        value: "local",
-        label: "地区内の移動が中心",
-      },
+      { value: "late21", label: "21時以降も乗りたい" },
+      { value: "evening20", label: "20時ごろに乗りたい" },
+      { value: "early1830", label: "18時30分ごろに乗りたい" },
+      { value: "any", label: "夜の利用は重視しない" },
     ],
   },
   {
     id: "frequencyPref",
     step: 5,
     shortLabel: "本数",
-    title: "Q5. 1日のバス本数はどのくらい必要？",
+    title: "Q5. バスの時間にどのくらい予定を合わせられますか？",
     options: [
       {
         value: "high",
-        label: "多め（1日30便以上）",
+        label: "時間を気にせず出かけたい（1日30便以上）",
       },
       {
         value: "medium",
-        label: "普通（1日8便以上）",
+        label: "時刻表を見て出かけられる（1日8便以上）",
       },
       {
         value: "low",
-        label: "少なめでも可（1日3便以上）",
+        label: "便に合わせて予定を立てられる（1日3便以上）",
       },
     ],
   },
@@ -252,15 +239,15 @@ export function getRankFromPercent(percent: number): {
   label: string;
 } {
   if (percent >= 80) {
-    return { rank: "high", label: "高マッチ" };
+    return { rank: "high", label: "希望条件に近い" };
   }
   if (percent >= 60) {
-    return { rank: "good", label: "検討可" };
+    return { rank: "good", label: "おおむね条件に合う" };
   }
   if (percent >= 40) {
-    return { rank: "caution", label: "要確認" };
+    return { rank: "caution", label: "一部の条件に注意" };
   }
-  return { rank: "hard", label: "厳しい" };
+  return { rank: "hard", label: "バスでの移動に制約あり" };
 }
 
 const TARGET_MORNING_TRIPS: Record<FrequencyPref, number> = {
@@ -287,72 +274,33 @@ const TARGET_DAILY_TRIPS: Record<FrequencyPref, number> = {
   low: 3,
 };
 
-const STATION_HUB_STOPS: ReadonlySet<string> = new Set([
-  "松本バスターミナル",
-  "松本駅お城口",
-  "松本駅アルプス口",
-  "バスターミナル北",
-]);
-
-function usesStationReturnOnly(
-  stop: CarFreeStopStats,
-  answers: CarFreeAnswers,
-): boolean {
-  return (
-    answers.transitMode !== "local" &&
-    stop.hasStationDirect &&
-    !STATION_HUB_STOPS.has(stop.name)
-  );
-}
-
-function pickLastBusMinute(
-  returnArrivalMin: number | null,
-  departureMin: number | null,
-  stationReturnOnly: boolean,
-): number | null {
-  if (stationReturnOnly) {
-    return returnArrivalMin;
-  }
-  const best = Math.max(returnArrivalMin ?? -1, departureMin ?? -1);
-  return best >= 0 ? best : null;
+function departures(s: CarFreeStopStats, a: CarFreeAnswers) {
+  const local = a.transitMode === "local";
+  const days: [string, number | null][] = [];
+  if (a.weekdayUsage !== "low" || a.weekendUsage === "none")
+    days.push([
+      "平日",
+      local ? s.weekdayLastDepartureMin : s.weekdayLastReturnStationDepMin,
+    ]);
+  if (a.weekendUsage === "both" || a.weekendUsage === "sat")
+    days.push([
+      "土曜",
+      local ? s.saturdayLastDepartureMin : s.saturdayLastReturnStationDepMin,
+    ]);
+  if (a.weekendUsage === "both" || a.weekendUsage === "sun")
+    days.push([
+      "日曜",
+      local ? s.sundayLastDepartureMin : s.sundayLastReturnStationDepMin,
+    ]);
+  return days;
 }
 
 function getEffectiveLastMinuteForStop(
   stop: CarFreeStopStats,
   answers: CarFreeAnswers,
-): number | null {
-  const stationReturnOnly = usesStationReturnOnly(stop, answers);
-  const weekendOnly =
-    answers.weekdayUsage === "low" && answers.weekendUsage !== "none";
-  if (weekendOnly) {
-    if (answers.weekendUsage === "both") {
-      const satMax = pickLastBusMinute(
-        stop.saturdayLastReturnArrivalMin,
-        stop.saturdayLastDepartureMin,
-        stationReturnOnly,
-      );
-      const sunMax = pickLastBusMinute(
-        stop.sundayLastReturnArrivalMin,
-        stop.sundayLastDepartureMin,
-        stationReturnOnly,
-      );
-      if (satMax === null || sunMax === null) {
-        return null;
-      }
-      return Math.min(satMax, sunMax);
-    }
-    return pickLastBusMinute(
-      stop.saturdayLastReturnArrivalMin,
-      stop.saturdayLastDepartureMin,
-      stationReturnOnly,
-    );
-  }
-
-  return pickLastBusMinute(
-    stop.weekdayLastReturnArrivalMin,
-    stop.weekdayLastDepartureMin,
-    stationReturnOnly,
-  );
+) {
+  const times = departures(stop, answers).map(([, time]) => time ?? -1);
+  return times.includes(-1) ? null : Math.min(...times);
 }
 
 function scoreLastBusMinute(
@@ -379,7 +327,7 @@ function scoreLastBusMinute(
   return 0.2;
 }
 
-function evaluateStopScore(
+export function evaluateStopScore(
   stop: CarFreeStopStats,
   answers: CarFreeAnswers,
   districtHasRail: boolean,
@@ -388,13 +336,14 @@ function evaluateStopScore(
   let totalWeight = 0;
 
   // 1. 平日利用
-  if (answers.weekdayUsage === "commute") {
+  if (answers.weekdayUsage === "commute" || answers.weekdayUsage === "all") {
     const target = TARGET_MORNING_TRIPS[answers.frequencyPref];
     const ratio = Math.min(1, stop.weekdayMorningOneWayTrips / target);
     const score = stop.runsEveryWeekday ? ratio : Math.min(0.35, ratio * 0.4);
     weightedSum += score * 30;
     totalWeight += 30;
-  } else if (answers.weekdayUsage === "daytime") {
+  }
+  if (answers.weekdayUsage === "daytime" || answers.weekdayUsage === "all") {
     const target = TARGET_DAYTIME_TRIPS[answers.frequencyPref];
     const ratio = Math.min(1, stop.weekdayDaytimeOneWayTrips / target);
     const weekdayFactor = stop.runsEveryWeekday
@@ -407,38 +356,27 @@ function evaluateStopScore(
   }
 
   // 2. 夜の最終便
+  const lastScore = scoreLastBusMinute(
+    getEffectiveLastMinuteForStop(stop, answers),
+    answers.returnTime,
+  );
   if (answers.returnTime !== "any") {
     const weight = answers.returnTime === "early1830" ? 20 : 25;
-    const lastMin = getEffectiveLastMinuteForStop(stop, answers);
-    weightedSum += scoreLastBusMinute(lastMin, answers.returnTime) * weight;
+    weightedSum += lastScore * weight;
     totalWeight += weight;
   }
 
-  // 3. 土日祝
-  if (answers.weekendUsage === "both") {
-    const target = TARGET_WEEKEND_TRIPS[answers.frequencyPref];
-    let score = 0;
-    if (stop.saturdayOneWayTrips > 0 && stop.sundayOneWayTrips > 0) {
-      const minWeekend = Math.min(
-        stop.saturdayOneWayTrips,
-        stop.sundayOneWayTrips,
+  if (answers.weekendUsage !== "none") {
+    const weight = answers.weekendUsage === "both" ? 25 : 20;
+    weightedSum +=
+      weight *
+      Math.min(
+        1,
+        weekendTrips(stop, answers) /
+          TARGET_WEEKEND_TRIPS[answers.frequencyPref],
       );
-      score = Math.min(1, minWeekend / target);
-    } else if (stop.saturdayOneWayTrips > 0) {
-      score = 0.25;
-    }
-    weightedSum += score * 25;
-    totalWeight += 25;
-  } else if (answers.weekendUsage === "sat") {
-    const target = TARGET_WEEKEND_TRIPS[answers.frequencyPref];
-    const score =
-      stop.saturdayOneWayTrips > 0
-        ? Math.min(1, stop.saturdayOneWayTrips / target)
-        : 0;
-    weightedSum += score * 20;
-    totalWeight += 20;
+    totalWeight += weight;
   }
-
   // 4. 拠点・電車併用
   {
     let score = 1.0;
@@ -454,22 +392,21 @@ function evaluateStopScore(
   // 5. 1日あたり片道相当便数
   {
     const target = TARGET_DAILY_TRIPS[answers.frequencyPref];
-    let refTrips = stop.weekdayOneWayTrips;
-    if (answers.weekdayUsage === "low" && answers.weekendUsage === "both") {
-      refTrips = Math.min(stop.saturdayOneWayTrips, stop.sundayOneWayTrips);
-    } else if (
-      answers.weekdayUsage === "low" &&
-      answers.weekendUsage === "sat"
-    ) {
-      refTrips = stop.saturdayOneWayTrips;
-    }
+    const refTrips = dailyTrips(stop, answers);
     const score = Math.min(1, refTrips / target);
     weightedSum += score * 15;
     totalWeight += 15;
   }
 
   if (totalWeight <= 0) return 100;
-  return Math.round((weightedSum / totalWeight) * 100);
+  // 他の項目が満点でも、希望の便がない停留所を「条件に近い」に数えない。
+  const unavailable =
+    lastScore < 1 ||
+    (answers.weekendUsage !== "none" && weekendTrips(stop, answers) === 0);
+  return Math.min(
+    unavailable ? 69 : 100,
+    Math.round((weightedSum / totalWeight) * 100),
+  );
 }
 
 function computeRailBaseScore(
@@ -499,56 +436,29 @@ export function formatLastBusLabel(stop: CarFreeStopStats): string {
   return "平日便なし";
 }
 
-function formatReturnCriteriaLabel(
+function weekendTrips(s: CarFreeStopStats, a: CarFreeAnswers) {
+  if (a.weekendUsage === "sun") return s.sundayOneWayTrips;
+  if (a.weekendUsage === "sat") return s.saturdayOneWayTrips;
+  return Math.min(s.saturdayOneWayTrips, s.sundayOneWayTrips);
+}
+function dailyTrips(s: CarFreeStopStats, a: CarFreeAnswers) {
+  return a.weekdayUsage === "low" && a.weekendUsage !== "none"
+    ? weekendTrips(s, a)
+    : s.weekdayOneWayTrips;
+}
+export function formatTrips(n: number) {
+  return Number.isInteger(n) ? `${n}便` : `平均約${Math.round(n)}便`;
+}
+export function formatReturnCriteriaLabel(
   stop: CarFreeStopStats,
   answers: CarFreeAnswers,
-): string {
-  const stationReturnOnly = usesStationReturnOnly(stop, answers);
-  if (answers.weekdayUsage === "low" && answers.weekendUsage !== "none") {
-    const satMax = pickLastBusMinute(
-      stop.saturdayLastReturnArrivalMin,
-      stop.saturdayLastDepartureMin,
-      stationReturnOnly,
-    );
-    const sunMax = pickLastBusMinute(
-      stop.sundayLastReturnArrivalMin,
-      stop.sundayLastDepartureMin,
-      stationReturnOnly,
-    );
-    const prefix = stationReturnOnly ? "駅帰り" : "最終";
-    if (answers.weekendUsage === "both") {
-      const satText =
-        satMax !== null
-          ? `土(${prefix})${formatMinutesToHHMM(satMax)}`
-          : stationReturnOnly
-            ? "土曜駅帰りなし"
-            : "土曜運休";
-      const sunText =
-        sunMax !== null
-          ? `日(${prefix})${formatMinutesToHHMM(sunMax)}`
-          : stationReturnOnly
-            ? "日曜駅帰りなし"
-            : "日曜運休";
-      return `${satText} / ${sunText}`;
-    }
-    return satMax !== null
-      ? `土曜${prefix}${formatMinutesToHHMM(satMax)}`
-      : stationReturnOnly
-        ? "土曜駅帰りなし"
-        : "土曜運休";
-  }
-  if (stationReturnOnly) {
-    if (
-      stop.weekdayLastReturnArrivalMin !== null &&
-      stop.weekdayLastReturnStationDepMin !== null
-    ) {
-      return `松本駅発 ${formatMinutesToHHMM(stop.weekdayLastReturnStationDepMin)}→着 ${formatMinutesToHHMM(stop.weekdayLastReturnArrivalMin)}`;
-    }
-    return stop.weekdayLastDepartureMin !== null
-      ? `駅帰りなし（最終発 ${formatMinutesToHHMM(stop.weekdayLastDepartureMin)}）`
-      : "平日便なし";
-  }
-  return formatLastBusLabel(stop);
+) {
+  return departures(stop, answers)
+    .map(
+      ([day, time]) =>
+        `${day}${time === null ? (answers.transitMode === "local" ? "運休" : "は松本駅からの便なし") : ` ${formatMinutesToHHMM(time)}`}`,
+    )
+    .join("・");
 }
 
 function buildCriteriaChecks(
@@ -559,69 +469,44 @@ function buildCriteriaChecks(
 ): CriterionCheck[] {
   const checks: CriterionCheck[] = [];
 
-  if (answers.weekdayUsage === "commute") {
-    if (!bestStop) {
-      checks.push({
-        id: "weekday",
-        label: "平日朝",
-        status: railAssisted ? "rail" : "ng",
-        detail: railAssisted
-          ? `${district.stations.map((s) => `${s.name}駅`).join("・")}利用`
-          : "バス停なし",
-      });
-    } else {
-      const target = TARGET_MORNING_TRIPS[answers.frequencyPref];
-      const status: CriterionStatus = !bestStop.runsEveryWeekday
+  const periods = [
+    [
+      "朝",
+      answers.weekdayUsage === "commute" || answers.weekdayUsage === "all",
+      bestStop?.weekdayMorningOneWayTrips,
+      TARGET_MORNING_TRIPS,
+    ],
+    [
+      "日中",
+      answers.weekdayUsage === "daytime" || answers.weekdayUsage === "all",
+      bestStop?.weekdayDaytimeOneWayTrips,
+      TARGET_DAYTIME_TRIPS,
+    ],
+  ] as const;
+  for (const [label, active, count, target] of periods) {
+    if (!active) continue;
+    checks.push({
+      id: `weekday${label}`,
+      label: `平日の${label}`,
+      status: !count
         ? "ng"
-        : bestStop.weekdayMorningOneWayTrips >= target
+        : bestStop?.runsEveryWeekday && count >= target[answers.frequencyPref]
           ? "ok"
-          : bestStop.weekdayMorningOneWayTrips >= 1
-            ? "partial"
-            : "ng";
-      checks.push({
-        id: "weekday",
-        label: "平日朝",
-        status,
-        detail: bestStop.runsEveryWeekday
-          ? `${bestStop.name} 朝${bestStop.weekdayMorningOneWayTrips}便`
-          : `${bestStop.name} 朝${bestStop.weekdayMorningOneWayTrips}便(一部運休)`,
-      });
-    }
-  } else if (answers.weekdayUsage === "daytime") {
-    if (!bestStop) {
-      checks.push({
-        id: "weekday",
-        label: "平日昼",
-        status: railAssisted ? "rail" : "ng",
-        detail: railAssisted
-          ? `${district.stations.map((s) => `${s.name}駅`).join("・")}利用`
-          : "バス停なし",
-      });
-    } else {
-      const target = TARGET_DAYTIME_TRIPS[answers.frequencyPref];
-      const status: CriterionStatus = !bestStop.runsEveryWeekday
-        ? bestStop.isWeekdayLimited
-          ? "partial"
-          : "ng"
-        : bestStop.weekdayDaytimeOneWayTrips >= target
-          ? "ok"
-          : bestStop.weekdayDaytimeOneWayTrips >= 2
-            ? "partial"
-            : "ng";
-      checks.push({
-        id: "weekday",
-        label: "平日昼",
-        status,
-        detail: `${bestStop.name} 昼${bestStop.weekdayDaytimeOneWayTrips}便`,
-      });
-    }
+          : "partial",
+      detail: bestStop
+        ? formatTrips(count ?? 0) +
+          (bestStop.runsEveryWeekday ? "" : "（運休日あり）")
+        : "バス停なし",
+    });
   }
-
   if (answers.returnTime !== "any") {
     if (!bestStop) {
       checks.push({
         id: "return",
-        label: "最終便",
+        label:
+          answers.transitMode === "local"
+            ? "停留所の最終発"
+            : "松本駅周辺の最終発",
         status: railAssisted ? "rail" : "ng",
         detail: railAssisted ? "公式時刻表で確認" : "バス停なし",
       });
@@ -638,72 +523,60 @@ function buildCriteriaChecks(
               : "ng";
       checks.push({
         id: "return",
-        label: "最終便",
+        label:
+          answers.transitMode === "local"
+            ? "停留所の最終発"
+            : "松本駅周辺の最終発",
         status,
-        detail: `${bestStop.name} ${formatReturnCriteriaLabel(bestStop, answers)}`,
+        detail: formatReturnCriteriaLabel(bestStop, answers),
       });
     }
   }
 
   if (answers.weekendUsage !== "none") {
-    if (!bestStop) {
-      checks.push({
-        id: "weekend",
-        label: answers.weekendUsage === "both" ? "土日" : "土曜",
-        status: railAssisted ? "rail" : "ng",
-        detail: railAssisted ? "公式時刻表で確認" : "バス停なし",
-      });
-    } else if (answers.weekendUsage === "both") {
-      const target = TARGET_WEEKEND_TRIPS[answers.frequencyPref];
-      const minWk = Math.min(
-        bestStop.saturdayOneWayTrips,
-        bestStop.sundayOneWayTrips,
+    const count = bestStop ? weekendTrips(bestStop, answers) : 0;
+    const details = [];
+    if (answers.weekendUsage !== "sun")
+      details.push(
+        `土曜${bestStop?.saturdayOneWayTrips || "運休"}${bestStop?.saturdayOneWayTrips ? "便" : ""}`,
       );
-      const status: CriterionStatus =
-        bestStop.sundayOneWayTrips === 0
-          ? railAssisted
-            ? "rail"
-            : "ng"
-          : minWk >= target
-            ? "ok"
-            : "partial";
-      checks.push({
-        id: "weekend",
-        label: "土日",
-        status,
-        detail:
-          bestStop.sundayOneWayTrips === 0
-            ? `${bestStop.name} 土${bestStop.saturdayOneWayTrips}/日運休`
-            : `${bestStop.name} 土${bestStop.saturdayOneWayTrips}/日${bestStop.sundayOneWayTrips}便`,
-      });
-    } else {
-      const target = TARGET_WEEKEND_TRIPS[answers.frequencyPref];
-      const status: CriterionStatus =
-        bestStop.saturdayOneWayTrips === 0
-          ? railAssisted
-            ? "rail"
-            : "ng"
-          : bestStop.saturdayOneWayTrips >= target
-            ? "ok"
-            : "partial";
-      checks.push({
-        id: "weekend",
-        label: "土曜",
-        status,
-        detail: `${bestStop.name} 土${bestStop.saturdayOneWayTrips}便`,
-      });
-    }
+    if (answers.weekendUsage !== "sat")
+      details.push(
+        `日曜${bestStop?.sundayOneWayTrips || "運休"}${bestStop?.sundayOneWayTrips ? "便" : ""}`,
+      );
+    checks.push({
+      id: "weekend",
+      label: "休日の運行",
+      status: !count
+        ? "ng"
+        : count >= TARGET_WEEKEND_TRIPS[answers.frequencyPref]
+          ? "ok"
+          : "partial",
+      detail: details.join("・"),
+    });
   }
-
+  if (bestStop) {
+    const count = dailyTrips(bestStop, answers);
+    checks.push({
+      id: "frequency",
+      label:
+        answers.weekdayUsage === "low" && answers.weekendUsage !== "none"
+          ? "休日の1日あたり（最少）"
+          : "平日の1日あたり",
+      detail: formatTrips(count),
+      status:
+        count >= TARGET_DAILY_TRIPS[answers.frequencyPref] ? "ok" : "partial",
+    });
+  }
   // 拠点・鉄道補完
   if (answers.transitMode === "bus_to_station") {
     const status: CriterionStatus = bestStop?.hasStationDirect ? "ok" : "ng";
     checks.push({
       id: "transit",
-      label: "駅直通",
+      label: "松本駅への路線",
       status,
       detail: bestStop?.hasStationDirect
-        ? `あり(${bestStop.name}他)`
+        ? "松本駅周辺を通る路線あり"
         : "直通バスなし",
     });
   } else if (answers.transitMode === "with_rail") {
@@ -739,7 +612,7 @@ function buildWarnings(
   if (district.stopCount > 0) {
     const noSundayCount = district.stopCount - district.sundayStopCount;
     if (
-      answers.weekendUsage === "both" &&
+      (answers.weekendUsage === "both" || answers.weekendUsage === "sun") &&
       noSundayCount > 0 &&
       noSundayCount / district.stopCount >= 0.3
     ) {
@@ -865,17 +738,11 @@ export function evaluateCarFreeDiagnosis(
 
   const highMatchCount = results.filter((r) => r.matchPercent >= 80).length;
   const goodOrBetterCount = results.filter((r) => r.matchPercent >= 60).length;
-  const top1 = results[0];
-
-  let headline = "";
-  if (highMatchCount > 0 && top1) {
-    headline = `「${top1.district.displayName}」など ${highMatchCount}地区が高マッチ（80%+）`;
-  } else if (goodOrBetterCount > 0 && top1) {
-    headline = `「${top1.district.displayName}」など ${goodOrBetterCount}地区が検討可（60%+）`;
-  } else {
-    headline = "バス単体では候補少なめ（鉄道併用も検討）";
-  }
-
+  const headline = highMatchCount
+    ? `希望条件に近い地域が${highMatchCount}地区あります`
+    : goodOrBetterCount
+      ? `おおむね条件に合う地域が${goodOrBetterCount}地区あります`
+      : "希望条件に近い地区はありません。条件を変えてみましょう。";
   return {
     answers,
     highMatchCount,
@@ -888,6 +755,7 @@ export function evaluateCarFreeDiagnosis(
 
 const VALID_WEEKDAY: ReadonlySet<string> = new Set<WeekdayUsage>([
   "commute",
+  "all",
   "daytime",
   "low",
 ]);
@@ -900,6 +768,7 @@ const VALID_RETURN: ReadonlySet<string> = new Set<ReturnTimePref>([
 const VALID_WEEKEND: ReadonlySet<string> = new Set<WeekendUsage>([
   "both",
   "sat",
+  "sun",
   "none",
 ]);
 const VALID_TRANSIT: ReadonlySet<string> = new Set<TransitMode>([

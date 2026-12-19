@@ -13,6 +13,20 @@ const rawJson = readFileSync(
   "utf-8",
 );
 const dataset = carFreeDatasetSchema.parse(JSON.parse(rawJson));
+const stops: { name: string; lat: number; lng: number }[] = JSON.parse(
+  readFileSync("src/data/last-bus.json", "utf8"),
+).stops;
+const coordinates = Object.fromEntries(
+  stops.map(({ name, lat, lng }) => [name, [lat, lng]]),
+);
+const daytimeStops: { name: string }[] = JSON.parse(
+  readFileSync("src/data/daytime-bus.json", "utf8"),
+).stops;
+const coveredNames = new Set(daytimeStops.map((stop) => stop.name));
+for (const district of dataset.districts) {
+  for (const stop of district.stops)
+    stop.daytimeCovered = coveredNames.has(stop.name);
+}
 
 const datasetIds = [
   "matsumoto-gtfs-jp",
@@ -25,8 +39,8 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 ---
 
 <BaseLayout
-  title="松本は車無しでも生活できる？"
-  description={`「松本は車無しでも生活できる？」という疑問に、松本市内のバス時刻表と${dataset.stats.railStationCount}駅の鉄道情報をもとに、5問の診断であなたに合った暮らし方の地域がわかります。`}
+  title="松本市は車なしでも暮らせる？"
+  description="松本市の35地区を5問で比較。朝のバス、松本駅周辺からの終バス、土日の運行状況から、車なしで暮らす候補地と物件周辺のバス停を探せます。"
   datasetIds={datasetIds}
 >
   <div class="flex flex-col gap-6">
@@ -39,18 +53,17 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
         id="car-free-hero-title"
         class="text-2xl font-bold tracking-tight sm:text-3xl"
       >
-        松本は車無しでも生活できる？
+        松本市は車なしでも暮らせる？
       </h1>
       <div
         id="car-free-intro-copy"
         class="mt-3 max-w-2xl space-y-2 text-sm leading-relaxed text-alps-100 sm:text-base"
       >
-        <p>
-          松本市内には{dataset.stats.railStationCount}の鉄道駅があり電車での移動も選べますが、住宅地への移動や帰宅は路線バスの時刻に左右されます。
-        </p>
-        <p>
-          バスの時刻表をもとに、5問の診断であなたに合った暮らし方の地域がわかります。
-        </p>
+        <p>松本市には車がなくてもバスや電車で暮らしやすい地域があります。通勤や買い物に便利な場所を、市内{dataset.stats.districtCount}地区から探してみましょう。</p>
+        <ul class="flex flex-wrap gap-2 py-2 font-bold text-white">
+          {["朝のバスの本数","松本駅からの終バス","土日の運行"].map(label=><li class="rounded-lg bg-white/10 px-3 py-2">✓ {label}</li>)}
+        </ul>
+        <p>バスの時刻表と鉄道駅の位置を使います。電車の時刻や徒歩での移動時間は含みません。</p>
       </div>
       <div
         id="car-free-intro-actions"
@@ -61,14 +74,14 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           type="button"
           class="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-white px-6 py-3 text-sm font-bold text-alps-950 shadow-sm transition hover:bg-alps-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          診断をする
+          5問で自分に合う地域を探す →
         </button>
         <button
           id="view-sample-btn"
           type="button"
           class="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          結果のサンプルを見る
+          診断結果の例を見る
         </button>
       </div>
       <noscript>
@@ -117,18 +130,26 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
               {q.title}
             </h3>
 
-            <div class="space-y-2.5" role="radiogroup" aria-label={q.title}>
+            <p class="text-sm leading-relaxed text-slate-600">{[
+              "いちばん近いものを1つ選ぶと次に進みます。",
+              "鉄道併用では地区内の駅の有無を考慮します。電車の本数や終電は対象外です。",
+              "祝日や特別ダイヤは別途ご確認ください。",
+              "選んだ曜日にバスに乗る時刻が基準です。平日は月〜金で最も遅い便を使います。",
+              "本数は停留所を通る全路線の片道相当の合計です。特定の行き先への本数や待ち時間は異なります。"
+            ][idx]}</p>
+            <div class="space-y-2.5">
               {q.options.map((opt) => (
                 <button
                   type="button"
                   data-question-id={q.id}
                   data-option-value={opt.value}
-                  aria-checked="false"
-                  role="radio"
+                  aria-pressed="false"
+
                   class="wizard-option-btn flex min-h-[48px] w-full items-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-alps-400 hover:bg-slate-50"
                 >
                   <span class="text-sm font-semibold text-slate-900">
-                    {opt.label}
+                    {opt.label.split("（1日")[0]}
+                    {q.id==="frequencyPref" && <small class="block text-sm font-normal text-slate-600">目安：1日{opt.label.split("（1日")[1]?.replace("）","")}</small>}
                   </span>
                 </button>
               ))}
@@ -162,6 +183,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       class="hidden scroll-mt-20 space-y-4"
     >
       <!-- Sample Mode Banner -->
+      <div id="diagnosis-headline" aria-live="polite" />
       <div
         id="sample-result-banner"
         class="hidden space-y-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5"
@@ -191,45 +213,16 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       </div>
 
       <!-- Personal Mode Header -->
-      <div
-        id="personal-result-header"
-        class="hidden space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
-      >
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-bold tracking-tight text-slate-900">
-            選んだ条件
-          </h2>
-          <div class="flex flex-wrap gap-2">
-            <button
-              id="retry-diagnosis-btn"
-              type="button"
-              class="inline-flex min-h-[38px] items-center justify-center rounded-xl bg-alps-800 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-alps-900"
-            >
-              もう一度診断する
-            </button>
-            <button
-              type="button"
-              data-return-intro
-              class="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              最初に戻る
-            </button>
-          </div>
-        </div>
-
-        <ul id="personal-condition-summary" class="flex flex-wrap gap-1.5" />
-
-        <details class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
-          <summary class="cursor-pointer text-xs font-semibold text-alps-900 hover:text-alps-700">
-            条件を一部変更して再判定する
-          </summary>
-          <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <div id="personal-result-header" class="hidden">
+        <details class="rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <summary class="cursor-pointer text-sm font-bold text-alps-900">選んだ条件を確認・変更する</summary>
+          <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-2">
             {CAR_FREE_QUESTIONS.map((q) => (
-              <label class="block text-[11px] font-semibold text-slate-700">
+              <label class="block min-w-0 text-sm font-semibold text-slate-700">
                 <span>{q.shortLabel}</span>
                 <select
                   data-quick-select={q.id}
-                  class="mt-1 min-h-[38px] w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-alps-500 focus:outline-none"
+                  class="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-alps-500 focus:outline-none"
                 >
                   {q.options.map((opt) => (
                     <option
@@ -246,8 +239,9 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
         </details>
       </div>
 
-      <!-- Client-rendered Diagnosis Output -->
-      <div id="diagnosis-result-root" class="space-y-5" aria-live="polite" />
+
+      <div id="diagnosis-result-root" class="space-y-5" />
+      <button id="retry-diagnosis-btn" class="min-h-11 rounded-xl border border-alps-300 bg-white px-4 text-sm font-bold text-alps-900" type="button">最初からやり直す</button>
 
       <!-- Sample Mode Bottom CTA -->
       <div
@@ -278,7 +272,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
     <!-- Related Services -->
     <section class="rounded-2xl border border-alps-200 bg-alps-50/70 p-4 sm:p-5">
-      <h2 class="text-sm font-bold text-slate-900">関連ページ</h2>
+      <h2 class="text-sm font-bold text-slate-900">住む場所をもっと詳しく調べる</h2>
       <div class="mt-2.5 grid gap-2.5 text-xs sm:grid-cols-3">
         <a
           href="/area-compare/"
@@ -307,7 +301,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
     <!-- Coverage Notes -->
     <details class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-700">
       <summary class="cursor-pointer font-bold text-slate-900">
-        データ範囲・前提
+        診断の基準と対象データ
       </summary>
       <div class="mt-3 space-y-2.5 border-t border-slate-200/80 pt-3">
         <p class="text-[11px] text-slate-600">
@@ -316,6 +310,8 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           {dataset.periods.gtfsValidFrom}〜{dataset.periods.gtfsValidUntil} ／
           鉄道駅データ：{dataset.periods.railwayYear}
         </p>
+        <p>交通条件の一致度は、利用時間帯・運行日・終バス・駅へのアクセス・本数の加重評価です。地区では上位3停留所の平均を8割、70点以上の停留所の割合を2割とし、鉄道併用では駅の有無や路線で補正します。80点以上を「希望条件に近い」、60点以上を「おおむね条件に合う」としています。</p>
+        <p>希望した時間の終バスがない場合や、利用する土日に運休する場合は、停留所の評価を最大69点とします。</p>
         <ul class="list-disc space-y-1.5 pl-5">
           {dataset.coverageNotes.map((note) => <li>{note}</li>)}
         </ul>
@@ -323,6 +319,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
     </details>
   </div>
 
+  <script id="stop-coordinates" type="application/json" is:inline set:html={JSON.stringify(coordinates).replace(/</g,"\\u003c")} />
   <script
     id="car-free-check-data"
     type="application/json"
@@ -335,7 +332,6 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       answerQuestion,
       type CarFreeFlowState,
       createInitialFlowState,
-      formatAnswerItems,
       formatAnswersSummary,
       goToNextStep,
       goToPreviousStep,
@@ -380,9 +376,6 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       "sample-bottom-start-btn",
     );
     const personalHeaderEl = document.getElementById("personal-result-header");
-    const personalSummaryListEl = document.getElementById(
-      "personal-condition-summary",
-    );
     const retryDiagnosisBtn = document.getElementById("retry-diagnosis-btn");
     const resultRootEl = document.getElementById("diagnosis-result-root");
 
@@ -407,26 +400,9 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
         }
       }
 
-      function renderPersonalSummary(): void {
-        if (!personalSummaryListEl) return;
-        const fragment = document.createDocumentFragment();
-        for (const item of formatAnswerItems(flowState.completedAnswers)) {
-          const li = document.createElement("li");
-          li.className =
-            "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px]";
-          const labelSpan = document.createElement("span");
-          labelSpan.className = "font-bold text-slate-700";
-          labelSpan.textContent = `${item.shortLabel}:`;
-          const valSpan = document.createElement("span");
-          valSpan.className = "text-slate-900";
-          valSpan.textContent = item.label;
-          li.append(labelSpan, valSpan);
-          fragment.append(li);
-        }
-        personalSummaryListEl.replaceChildren(fragment);
-      }
-
       function renderQuizUI(): void {
+        const heading=document.querySelector("[data-step-panel='3'] h3");
+        if(heading)heading.textContent=flowState.draftAnswers.transitMode==="local"?"Q4. 夜、何時ごろまで近くのバス停から乗りたいですか？":CAR_FREE_QUESTIONS[3].title;
         for (const panel of document.querySelectorAll<HTMLElement>(
           "[data-step-panel]",
         )) {
@@ -441,7 +417,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           const val = btn.dataset.optionValue;
           if (!qId || !val) continue;
           const selected = flowState.draftAnswers[qId] === val;
-          btn.setAttribute("aria-checked", selected ? "true" : "false");
+          btn.setAttribute("aria-pressed", selected ? "true" : "false");
           btn.classList.toggle("border-alps-600", selected);
           btn.classList.toggle("bg-alps-50/70", selected);
           btn.classList.toggle("ring-2", selected);
@@ -491,7 +467,7 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
         }
 
         if (!isSample) {
-          renderPersonalSummary();
+
           for (const sel of document.querySelectorAll<HTMLSelectElement>(
             "[data-quick-select]",
           )) {
@@ -508,7 +484,8 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
           dataset,
           flowState.completedAnswers,
         );
-        renderDiagnosisResult(resultRootEl, output, { isSample });
+        retryDiagnosisBtn?.classList.toggle("hidden",isSample);
+        renderDiagnosisResult(resultRootEl, output, isSample);
       }
 
       function renderState(shouldScroll = false): void {
@@ -539,6 +516,9 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
 
         if (isQuiz) {
           renderQuizUI();
+          personalHeaderEl?.querySelector("details")?.removeAttribute("open");
+          const title=quizSectionEl?.querySelector<HTMLElement>("[data-step-panel]:not(.hidden) h3");
+          if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
         } else if (isResult) {
           renderResultUI();
         }
