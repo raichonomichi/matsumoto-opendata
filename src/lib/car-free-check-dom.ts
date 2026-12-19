@@ -37,7 +37,12 @@ export function stopLinks(stop: CarFreeStopStats, a: CarFreeAnswers) {
   const name = encodeURIComponent(stop.name);
   if (["daytime", "all"].includes(a.weekdayUsage) || a.transitMode === "local")
     links.append(
-      link("病院・お店への往復を調べる", `/daytime-bus/?origin=${name}`),
+      link(
+        stop.daytimeCovered
+          ? "病院・お店への往復を調べる"
+          : "日中往復案内の対象外・公式案内を見る",
+        `/daytime-bus/?origin=${name}`,
+      ),
     );
   if (a.transitMode !== "local") {
     if (a.returnTime !== "any")

@@ -1,6 +1,7 @@
 import * as L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import towns from "../data/car-free-towns.json";
+import { findTown, townName } from "./car-free-address";
 import { el, stopLinks } from "./car-free-check-dom";
 import {
   type CarFreeDiagnosisOutput,
@@ -14,16 +15,6 @@ const colors = {
   caution: "#b45309",
   hard: "#475569",
 };
-const normalize = (str: string) =>
-  str
-    .normalize("NFKC")
-    .replace(/\s/g, "")
-    .replace(/^(長野県)?松本市/, "")
-    .replace(/^大字/, "")
-    .replace(/([一二三四五六七八九])丁目/g, (_, n: string) =>
-      String("一二三四五六七八九".indexOf(n) + 1),
-    );
-const townName = (t: (typeof towns)[number]) => t.town + t.koaza;
 
 export function createMap(panel: HTMLElement, out: CarFreeDiagnosisOutput) {
   const coords: Record<string, [number, number]> = JSON.parse(
@@ -169,6 +160,7 @@ export function createMap(panel: HTMLElement, out: CarFreeDiagnosisOutput) {
       `${item.district.displayName}・${stop.name}（${score}点）`,
     );
     L.circleMarker(point, {
+      bubblingMouseEvents: false,
       color: "white",
       weight: 1,
       fillColor: colors[item.rank],
@@ -188,11 +180,7 @@ export function createMap(panel: HTMLElement, out: CarFreeDiagnosisOutput) {
   map.on("click", (e) => select(e.latlng, "指定地点"));
   form.onsubmit = (e) => {
     e.preventDefault();
-    const value = normalize(input.value);
-    const matches = towns
-      .filter((t) => value.startsWith(normalize(townName(t))))
-      .sort((a, b) => townName(b).length - townName(a).length);
-    const town = matches[0];
+    const town = findTown(input.value);
     if (!town) {
       info.textContent =
         "町丁目が見つかりません。候補から選ぶか地図をタップしてください。";

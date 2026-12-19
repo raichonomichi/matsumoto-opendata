@@ -19,6 +19,14 @@ const stops: { name: string; lat: number; lng: number }[] = JSON.parse(
 const coordinates = Object.fromEntries(
   stops.map(({ name, lat, lng }) => [name, [lat, lng]]),
 );
+const daytimeStops: { name: string }[] = JSON.parse(
+  readFileSync("src/data/daytime-bus.json", "utf8"),
+).stops;
+const coveredNames = new Set(daytimeStops.map((stop) => stop.name));
+for (const district of dataset.districts) {
+  for (const stop of district.stops)
+    stop.daytimeCovered = coveredNames.has(stop.name);
+}
 
 const datasetIds = [
   "matsumoto-gtfs-jp",
