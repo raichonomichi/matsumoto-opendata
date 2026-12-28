@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   getJstDateParts,
   getJstDateTimeParts,
+  isInMmddRange,
   parseHHMMToMinutes,
   parseJstDateTimeInput,
   parseYmdWithWeekday,
+  shiftYmd,
 } from "./jst-date";
 
 describe("getJstDateParts", () => {
@@ -141,5 +143,61 @@ describe("JST date/time parsing and parts (characterization)", () => {
     ]) {
       expect(parseJstDateTimeInput(ymd, hhmm)).toBeNull();
     }
+  });
+});
+
+describe("calendar date helpers", () => {
+  it("shiftYmd crosses month, year, and leap-day boundaries with weekday and nthOfWeekday", () => {
+    expect(shiftYmd("2026-12-31", 1)).toEqual({
+      year: 2027,
+      month: 1,
+      day: 1,
+      weekday: 5,
+      ymd: "2027-01-01",
+      mmdd: "01-01",
+      nthOfWeekday: 1,
+    });
+    expect(shiftYmd("2026-01-01", -1)).toEqual({
+      year: 2025,
+      month: 12,
+      day: 31,
+      weekday: 3,
+      ymd: "2025-12-31",
+      mmdd: "12-31",
+      nthOfWeekday: 5,
+    });
+    expect(shiftYmd("2028-02-28", 1)).toMatchObject({
+      ymd: "2028-02-29",
+      weekday: 2,
+      mmdd: "02-29",
+    });
+    expect(shiftYmd("2028-02-29", 1)).toMatchObject({
+      ymd: "2028-03-01",
+      weekday: 3,
+      mmdd: "03-01",
+    });
+    expect(shiftYmd("2027-02-28", 1)).toMatchObject({
+      ymd: "2027-03-01",
+      weekday: 1,
+      mmdd: "03-01",
+    });
+    expect(shiftYmd("2026-11-29", 0)).toMatchObject({
+      ymd: "2026-11-29",
+      weekday: 0,
+      nthOfWeekday: 5,
+    });
+  });
+
+  it("isInMmddRange handles inclusive normal and year-wrapping ranges", () => {
+    expect(isInMmddRange("04-15", "04-15", "11-15")).toBe(true);
+    expect(isInMmddRange("11-15", "04-15", "11-15")).toBe(true);
+    expect(isInMmddRange("11-16", "04-15", "11-15")).toBe(false);
+    expect(isInMmddRange("04-14", "04-15", "11-15")).toBe(false);
+
+    expect(isInMmddRange("12-29", "12-29", "01-03")).toBe(true);
+    expect(isInMmddRange("01-01", "12-29", "01-03")).toBe(true);
+    expect(isInMmddRange("01-03", "12-29", "01-03")).toBe(true);
+    expect(isInMmddRange("01-04", "12-29", "01-03")).toBe(false);
+    expect(isInMmddRange("12-28", "12-29", "01-03")).toBe(false);
   });
 });

@@ -2,6 +2,7 @@ import {
   getJstDateTimeParts,
   type JstDateTimeParts,
   parseJstDateTimeInput,
+  shiftYmd as shiftYmdDate,
 } from "./jst-date";
 import type {
   GtfsFeedId,
@@ -103,15 +104,8 @@ export function shiftYmd(
   ymd: string,
   deltaDays: number,
 ): { ymd: string; weekday: number } {
-  const [y, m, d] = ymd.split("-").map((v) => Number.parseInt(v, 10));
-  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
-  const year = dt.getUTCFullYear();
-  const month = String(dt.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(dt.getUTCDate()).padStart(2, "0");
-  return {
-    ymd: `${year}-${month}-${day}`,
-    weekday: dt.getUTCDay(),
-  };
+  const shifted = shiftYmdDate(ymd, deltaDays);
+  return { ymd: shifted.ymd, weekday: shifted.weekday };
 }
 
 /**
