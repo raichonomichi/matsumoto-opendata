@@ -21,6 +21,57 @@ export interface JstDateTimeParts {
   secondsOfDay: number;
 }
 
+export interface CalendarDateParts {
+  year: number;
+  month: number;
+  day: number;
+  weekday: number;
+  ymd: string;
+  mmdd: string;
+  nthOfWeekday: number;
+}
+
+function formatUtcDateParts(dt: Date): CalendarDateParts {
+  const year = dt.getUTCFullYear();
+  const month = dt.getUTCMonth() + 1;
+  const day = dt.getUTCDate();
+  const mm = String(month).padStart(2, "0");
+  const dd = String(day).padStart(2, "0");
+  return {
+    year,
+    month,
+    day,
+    weekday: dt.getUTCDay(),
+    ymd: `${year}-${mm}-${dd}`,
+    mmdd: `${mm}-${dd}`,
+    nthOfWeekday: Math.floor((day - 1) / 7) + 1,
+  };
+}
+
+/**
+ * YYYY-MM-DD 文字列を暦日として日数だけ前後移動し、移動先の日付パーツを返す。
+ */
+export function shiftYmd(ymd: string, deltaDays: number): CalendarDateParts {
+  const [year, month, day] = ymd.split("-").map((v) => Number.parseInt(v, 10));
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return formatUtcDateParts(dt);
+}
+
+/**
+ * MM-DD 文字列が開始〜終了の期間内かを判定する（年またぎの期間に対応）。
+ */
+export function isInMmddRange(
+  mmdd: string,
+  startMmdd: string,
+  endMmdd: string,
+): boolean {
+  if (startMmdd > endMmdd) {
+    return mmdd >= startMmdd || mmdd <= endMmdd;
+  }
+  return mmdd >= startMmdd && mmdd <= endMmdd;
+}
+
 interface JstNumericParts {
   year: number;
   month: number;

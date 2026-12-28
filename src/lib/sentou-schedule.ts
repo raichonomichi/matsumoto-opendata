@@ -1,4 +1,9 @@
-import { getJstDateParts, type JstDateParts } from "./jst-date";
+import {
+  getJstDateParts,
+  isInMmddRange,
+  type JstDateParts,
+  shiftYmd,
+} from "./jst-date";
 import type {
   BathSchedule,
   BathSeasonalOverride,
@@ -53,53 +58,6 @@ export function buildTargetDateForPreset(now: Date, preset: TimePreset): Date {
     return new Date(Date.UTC(jst.year, jst.month - 1, jst.day, 20 - 9, 0, 0));
   }
   return new Date(Date.UTC(jst.year, jst.month - 1, jst.day + 1, 8 - 9, 0, 0));
-}
-
-function parseYmdToUtc(ymd: string): Date {
-  const [y, m, d] = ymd.split("-").map((v) => Number.parseInt(v, 10));
-  return new Date(Date.UTC(y, m - 1, d));
-}
-
-function formatUtcDateParts(dt: Date): {
-  year: number;
-  month: number;
-  day: number;
-  weekday: number;
-  ymd: string;
-  mmdd: string;
-  nthOfWeekday: number;
-} {
-  const year = dt.getUTCFullYear();
-  const month = dt.getUTCMonth() + 1;
-  const day = dt.getUTCDate();
-  const mm = String(month).padStart(2, "0");
-  const dd = String(day).padStart(2, "0");
-  return {
-    year,
-    month,
-    day,
-    weekday: dt.getUTCDay(),
-    ymd: `${year}-${mm}-${dd}`,
-    mmdd: `${mm}-${dd}`,
-    nthOfWeekday: Math.floor((day - 1) / 7) + 1,
-  };
-}
-
-function shiftYmd(ymd: string, deltaDays: number) {
-  const dt = parseYmdToUtc(ymd);
-  dt.setUTCDate(dt.getUTCDate() + deltaDays);
-  return formatUtcDateParts(dt);
-}
-
-function isInMmddRange(
-  mmdd: string,
-  startMmdd: string,
-  endMmdd: string,
-): boolean {
-  if (startMmdd > endMmdd) {
-    return mmdd >= startMmdd || mmdd <= endMmdd;
-  }
-  return mmdd >= startMmdd && mmdd <= endMmdd;
 }
 
 function findMatchingSeasonalOverride(

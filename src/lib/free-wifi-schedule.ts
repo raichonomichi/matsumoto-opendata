@@ -4,7 +4,12 @@ import type {
   TimeRange,
 } from "./free-wifi-schema";
 
-import { getJstDateParts, type JstDateParts } from "./jst-date";
+import {
+  getJstDateParts,
+  isInMmddRange,
+  type JstDateParts,
+  shiftYmd,
+} from "./jst-date";
 
 export { getJstDateParts, type JstDateParts } from "./jst-date";
 
@@ -16,53 +21,6 @@ export interface OpenEvaluation {
 }
 
 const WEEKDAY_NAMES_JA = ["日", "月", "火", "水", "木", "金", "土"] as const;
-
-function parseYmdToUtc(ymd: string): Date {
-  const [y, m, d] = ymd.split("-").map((v) => Number.parseInt(v, 10));
-  return new Date(Date.UTC(y, m - 1, d));
-}
-
-function formatUtcDateParts(dt: Date): {
-  year: number;
-  month: number;
-  day: number;
-  weekday: number;
-  ymd: string;
-  mmdd: string;
-  nthOfWeekday: number;
-} {
-  const year = dt.getUTCFullYear();
-  const month = dt.getUTCMonth() + 1;
-  const day = dt.getUTCDate();
-  const mm = String(month).padStart(2, "0");
-  const dd = String(day).padStart(2, "0");
-  return {
-    year,
-    month,
-    day,
-    weekday: dt.getUTCDay(),
-    ymd: `${year}-${mm}-${dd}`,
-    mmdd: `${mm}-${dd}`,
-    nthOfWeekday: Math.floor((day - 1) / 7) + 1,
-  };
-}
-
-function shiftYmd(ymd: string, deltaDays: number) {
-  const dt = parseYmdToUtc(ymd);
-  dt.setUTCDate(dt.getUTCDate() + deltaDays);
-  return formatUtcDateParts(dt);
-}
-
-function isInYearEnd(
-  mmdd: string,
-  startMmdd: string,
-  endMmdd: string,
-): boolean {
-  if (startMmdd > endMmdd) {
-    return mmdd >= startMmdd || mmdd <= endMmdd;
-  }
-  return mmdd >= startMmdd && mmdd <= endMmdd;
-}
 
 export function formatMinutes(minutes: number): string {
   const h = Math.floor(minutes / 60);
@@ -272,7 +230,7 @@ export function evaluateOpenStatus(
 
   if (
     schedule.yearEndClosed &&
-    isInYearEnd(
+    isInMmddRange(
       jst.mmdd,
       schedule.yearEndClosed.startMmdd,
       schedule.yearEndClosed.endMmdd,

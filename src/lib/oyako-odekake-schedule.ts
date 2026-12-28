@@ -1,4 +1,9 @@
-import { getJstDateParts, type JstDateParts } from "./jst-date";
+import {
+  getJstDateParts,
+  isInMmddRange,
+  type JstDateParts,
+  shiftYmd,
+} from "./jst-date";
 import type {
   OyakoSchedule,
   OyakoStructuredSchedule,
@@ -62,40 +67,6 @@ export function buildTargetDateForOyakoPreset(
       0,
     ),
   );
-}
-
-function parseYmdToUtc(ymd: string): Date {
-  const [y, m, d] = ymd.split("-").map((v) => Number.parseInt(v, 10));
-  return new Date(Date.UTC(y, m - 1, d));
-}
-
-function shiftYmd(
-  ymd: string,
-  deltaDays: number,
-): {
-  weekday: number;
-  ymd: string;
-} {
-  const dt = parseYmdToUtc(ymd);
-  dt.setUTCDate(dt.getUTCDate() + deltaDays);
-  const year = dt.getUTCFullYear();
-  const month = String(dt.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(dt.getUTCDate()).padStart(2, "0");
-  return {
-    weekday: dt.getUTCDay(),
-    ymd: `${year}-${month}-${day}`,
-  };
-}
-
-function isInMmddRange(
-  mmdd: string,
-  startMmdd: string,
-  endMmdd: string,
-): boolean {
-  if (startMmdd > endMmdd) {
-    return mmdd >= startMmdd || mmdd <= endMmdd;
-  }
-  return mmdd >= startMmdd && mmdd <= endMmdd;
 }
 
 function checkMondayHolidayShift(
