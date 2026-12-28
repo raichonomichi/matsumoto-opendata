@@ -5,6 +5,7 @@ import {
   type DaytimeBusTrip,
   type DaytimeFacility,
 } from "./daytime-bus-schema";
+import { parseHHMMToMinutes, parseYmdWithWeekday } from "./jst-date";
 import {
   describeDayPattern,
   formatMinutesToHHMM,
@@ -93,46 +94,10 @@ export {
   formatYmdWithWeekday,
   getJstDateTimeParts,
   isServiceActiveOnDate,
+  parseHHMMToMinutes,
+  parseYmdWithWeekday,
   shiftYmd,
 };
-
-/**
- * YYYY-MM-DD 形式の日付を検証し、UTC計算用曜日 (0=日..6=土) を返す。
- */
-export function parseYmdWithWeekday(
-  ymd: string,
-): { ymd: string; weekday: number } | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
-  if (!m) return null;
-  const year = Number.parseInt(m[1], 10);
-  const month = Number.parseInt(m[2], 10);
-  const day = Number.parseInt(m[3], 10);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  const dt = new Date(Date.UTC(year, month - 1, day));
-  if (
-    dt.getUTCFullYear() !== year ||
-    dt.getUTCMonth() !== month - 1 ||
-    dt.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return {
-    ymd: `${m[1]}-${m[2]}-${m[3]}`,
-    weekday: dt.getUTCDay(),
-  };
-}
-
-/**
- * HH:MM 形式時刻文字列を 0:00 からの経過分数へ変換する。
- */
-export function parseHHMMToMinutes(hhmm: string): number | null {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
-  if (!m) return null;
-  const hour = Number.parseInt(m[1], 10);
-  const minute = Number.parseInt(m[2], 10);
-  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
-  return hour * 60 + minute;
-}
 
 /**
  * 所要分数（分）を読みやすい日本語テキストへ整形する。

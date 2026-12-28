@@ -1,3 +1,8 @@
+import {
+  getJstDateTimeParts,
+  type JstDateTimeParts,
+  parseJstDateTimeInput,
+} from "./jst-date";
 import type {
   GtfsFeedId,
   LastBusDataset,
@@ -6,20 +11,10 @@ import type {
   ScheduleTuple,
 } from "./last-bus-schema";
 
+export { getJstDateTimeParts, type JstDateTimeParts, parseJstDateTimeInput };
+
 export const FLAG_IS_ORIGIN = 1;
 export const FLAG_IS_NEAR_TERMINAL = 2;
-
-export interface JstDateTimeParts {
-  year: number;
-  month: number;
-  day: number;
-  weekday: number;
-  hour: number;
-  minute: number;
-  second: number;
-  ymd: string;
-  secondsOfDay: number;
-}
 
 export type CountdownStatus =
   | "imminent"
@@ -100,95 +95,6 @@ export interface NearestStopCandidate {
 }
 
 const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"] as const;
-
-const jstDateTimeFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Tokyo",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
-
-/**
- * 任意の Date を日本標準時（Asia/Tokyo）の日時パーツへ変換する。
- */
-export function getJstDateTimeParts(date: Date): JstDateTimeParts {
-  const parts = jstDateTimeFormatter.formatToParts(date);
-  const map: Record<string, string> = {};
-  for (const part of parts) {
-    if (part.type !== "literal") {
-      map[part.type] = part.value;
-    }
-  }
-  const year = Number.parseInt(map.year ?? "1970", 10);
-  const month = Number.parseInt(map.month ?? "1", 10);
-  const day = Number.parseInt(map.day ?? "1", 10);
-  const hour = Number.parseInt(map.hour ?? "0", 10) % 24;
-  const minute = Number.parseInt(map.minute ?? "0", 10);
-  const second = Number.parseInt(map.second ?? "0", 10);
-
-  const mm = String(month).padStart(2, "0");
-  const dd = String(day).padStart(2, "0");
-  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-
-  return {
-    year,
-    month,
-    day,
-    weekday,
-    hour,
-    minute,
-    second,
-    ymd: `${year}-${mm}-${dd}`,
-    secondsOfDay: hour * 3600 + minute * 60 + second,
-  };
-}
-
-/**
- * YYYY-MM-DD と HH:MM 文字列を JST (+09:00) の Date へ変換する。
- */
-export function parseJstDateTimeInput(ymd: string, hhmm: string): Date | null {
-  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
-  const timeMatch = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
-  if (!dateMatch || !timeMatch) return null;
-
-  const year = Number.parseInt(dateMatch[1], 10);
-  const month = Number.parseInt(dateMatch[2], 10);
-  const day = Number.parseInt(dateMatch[3], 10);
-  const hour = Number.parseInt(timeMatch[1], 10);
-  const minute = Number.parseInt(timeMatch[2], 10);
-
-  if (
-    month < 1 ||
-    month > 12 ||
-    day < 1 ||
-    day > 31 ||
-    hour < 0 ||
-    hour > 23 ||
-    minute < 0 ||
-    minute > 59
-  ) {
-    return null;
-  }
-
-  const check = new Date(Date.UTC(year, month - 1, day));
-  if (
-    check.getUTCFullYear() !== year ||
-    check.getUTCMonth() !== month - 1 ||
-    check.getUTCDate() !== day
-  ) {
-    return null;
-  }
-
-  const hh = String(hour).padStart(2, "0");
-  const mm = String(minute).padStart(2, "0");
-  return new Date(
-    `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}T${hh}:${mm}:00+09:00`,
-  );
-}
 
 /**
  * YYYY-MM-DD 文字列を日数だけ前後移動し、YMD と曜日を返す。

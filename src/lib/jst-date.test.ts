@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { getJstDateParts } from "./jst-date";
+import {
+  getJstDateParts,
+  getJstDateTimeParts,
+  parseHHMMToMinutes,
+  parseJstDateTimeInput,
+  parseYmdWithWeekday,
+} from "./jst-date";
 
 describe("getJstDateParts", () => {
   it("switches calendar day accurately across UTC/JST midnight boundary", () => {
@@ -57,6 +63,83 @@ describe("getJstDateParts", () => {
     ];
     for (const [iso, expectedNth] of cases) {
       expect(getJstDateParts(new Date(iso)).nthOfWeekday).toBe(expectedNth);
+    }
+  });
+});
+
+describe("JST date/time parsing and parts (characterization)", () => {
+  it("returns consistent JST date and time parts across UTC/JST boundaries", () => {
+    expect(getJstDateTimeParts(new Date("2026-12-31T14:59:59Z"))).toEqual({
+      year: 2026,
+      month: 12,
+      day: 31,
+      weekday: 4,
+      hour: 23,
+      minute: 59,
+      second: 59,
+      ymd: "2026-12-31",
+      secondsOfDay: 23 * 3600 + 59 * 60 + 59,
+    });
+    expect(getJstDateTimeParts(new Date("2026-12-31T15:00:00Z"))).toEqual({
+      year: 2027,
+      month: 1,
+      day: 1,
+      weekday: 5,
+      hour: 0,
+      minute: 0,
+      second: 0,
+      ymd: "2027-01-01",
+      secondsOfDay: 0,
+    });
+  });
+
+  it("validates YYYY-MM-DD dates consistently", () => {
+    expect(parseYmdWithWeekday("2026-12-02")).toEqual({
+      ymd: "2026-12-02",
+      weekday: 3,
+    });
+    expect(parseYmdWithWeekday("2028-02-29")).toEqual({
+      ymd: "2028-02-29",
+      weekday: 2,
+    });
+    for (const invalid of [
+      "2026-02-30",
+      "2027-02-29",
+      "2026-13-01",
+      "2026-00-10",
+      "2026-1-01",
+      "invalid",
+      "",
+    ]) {
+      expect(parseYmdWithWeekday(invalid)).toBeNull();
+    }
+  });
+
+  it("validates HH:MM times consistently", () => {
+    expect(parseHHMMToMinutes("09:30")).toBe(570);
+    expect(parseHHMMToMinutes("0:00")).toBe(0);
+    expect(parseHHMMToMinutes("23:59")).toBe(1439);
+    for (const invalid of ["24:00", "12:60", "-1:00", "9:5", "abc", ""]) {
+      expect(parseHHMMToMinutes(invalid)).toBeNull();
+    }
+  });
+
+  it("parses JST date-time input and rejects invalid calendar dates or times", () => {
+    expect(parseJstDateTimeInput("2026-11-28", "19:30")?.toISOString()).toBe(
+      "2026-11-28T10:30:00.000Z",
+    );
+    expect(parseJstDateTimeInput("2026-11-28", "9:05")?.toISOString()).toBe(
+      "2026-11-28T00:05:00.000Z",
+    );
+    for (const [ymd, hhmm] of [
+      ["2026-02-30", "19:30"],
+      ["2027-02-29", "19:30"],
+      ["2026-11-28", "24:00"],
+      ["2026-11-28", "19:60"],
+      ["2026-11-28", "9:5"],
+      ["2026-11-28", "invalid"],
+    ]) {
+      expect(parseJstDateTimeInput(ymd, hhmm)).toBeNull();
     }
   });
 });
