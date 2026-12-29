@@ -509,13 +509,16 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
       </div>
 
       <!-- Pyramid SVG -->
-      <div class="mt-3 overflow-x-auto">
+      <p class="mt-3 text-[11px] text-slate-500 sm:hidden">
+        ↔ グラフは左右にスクロールして全体を見られます
+      </p>
+      <div class="chart-scroll mt-3 overflow-x-auto">
         <svg
           id="pyramid-svg"
           viewBox="0 0 820 430"
           role="img"
           aria-labelledby="pyramid-svg-title"
-          class="mx-auto block h-auto w-full min-w-[340px] max-w-[860px] select-none"
+          class="mx-auto block h-auto w-full max-w-[860px] select-none"
         >
           <title id="pyramid-svg-title">松本市 年齢別男女別人口ピラミッド</title>
         </svg>
@@ -690,13 +693,16 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
         class="mt-2 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs text-slate-800"
       />
 
-      <div class="mt-3 overflow-x-auto">
+      <p class="mt-3 text-[11px] text-slate-500 sm:hidden">
+        ↔ グラフは左右にスクロールして全体を見られます
+      </p>
+      <div class="chart-scroll mt-3 overflow-x-auto">
         <svg
           id="trend-svg"
           viewBox="0 0 820 330"
           role="img"
           aria-labelledby="trend-svg-title"
-          class="mx-auto block h-auto w-full min-w-[340px] max-w-[860px] select-none"
+          class="mx-auto block h-auto w-full max-w-[860px] select-none"
         >
           <title id="trend-svg-title">松本市 年代別人口推移グラフ</title>
         </svg>
@@ -2342,5 +2348,11 @@ const embeddedJson = JSON.stringify(dataset).replace(/</g, "\\u003c");
     }
 
     renderAll();
+
+    // スマホでは左右対称のピラミッドの中央（年齢階級）から見えるように初期位置を合わせる
+    if (window.matchMedia("(max-width: 639px)").matches && pyramidSvgEl?.parentElement) {
+      const scroller = pyramidSvgEl.parentElement;
+      scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+    }
   </script>
 </BaseLayout>
