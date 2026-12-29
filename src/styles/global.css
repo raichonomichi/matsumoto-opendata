@@ -28,3 +28,17 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* スマホでSVGグラフを縮小しすぎず、軸ラベル・数値を読める大きさで横スクロールする */
+@media (max-width: 639px) {
+  .chart-scroll {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chart-scroll svg {
+    min-width: 660px;
+  }
+}
