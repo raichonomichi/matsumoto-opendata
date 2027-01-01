@@ -1,3 +1,4 @@
+import { haversineDistanceKm } from "./geo";
 import {
   getJstDateTimeParts,
   type JstDateTimeParts,
@@ -12,7 +13,12 @@ import type {
   ScheduleTuple,
 } from "./last-bus-schema";
 
-export { getJstDateTimeParts, type JstDateTimeParts, parseJstDateTimeInput };
+export {
+  getJstDateTimeParts,
+  haversineDistanceKm,
+  type JstDateTimeParts,
+  parseJstDateTimeInput,
+};
 
 export const FLAG_IS_ORIGIN = 1;
 export const FLAG_IS_NEAR_TERMINAL = 2;
@@ -478,25 +484,6 @@ export function evaluateCountdownBoard(
       earliestUrgentItem,
     },
   };
-}
-
-/**
- * 2点間の測地線近似距離（Haversine 公式, km）を返す。
- */
-export function haversineDistanceKm(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number,
-): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const earthRadiusKm = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * earthRadiusKm * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
 /**

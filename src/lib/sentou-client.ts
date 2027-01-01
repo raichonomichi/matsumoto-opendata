@@ -6,6 +6,8 @@ import type {
   BathWaterType,
 } from "./sentou-schema";
 
+export { formatDistanceBadge as formatBathDistanceBadge } from "./geo";
+
 export type SentouTabKey =
   | "public_drop_in"
   | "day_use_or_reserved"
@@ -129,13 +131,4 @@ export function compareSentouFacilities(
     return fA.recommendedRank - fB.recommendedRank;
   }
   return fA.id.localeCompare(fB.id);
-}
-
-/**
- * 現在地からの距離バッジ文字列を整形する。
- */
-export function formatBathDistanceBadge(km: number): string {
-  return km < 1
-    ? `現在地から 約${Math.round(km * 1000)}m`
-    : `現在地から 約${km.toFixed(1)}km`;
 }
