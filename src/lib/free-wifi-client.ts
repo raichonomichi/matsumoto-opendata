@@ -8,6 +8,8 @@ import type {
   WifiSpot,
 } from "./free-wifi-schema";
 
+export { formatDistanceBadge } from "./geo";
+
 export type WifiTabKey = WifiPurpose | "all";
 
 export interface WifiFilterableSpot {
@@ -183,13 +185,4 @@ export function compareWifiSpots(
     return spotA.recommendedRank - spotB.recommendedRank;
   }
   return spotA.id.localeCompare(spotB.id);
-}
-
-/**
- * 現在地からの距離バッジ文字列（1km未満は m、以上は km 小数1桁）を整形する。
- */
-export function formatDistanceBadge(km: number): string {
-  return km < 1
-    ? `現在地から 約${Math.round(km * 1000)}m`
-    : `現在地から 約${km.toFixed(1)}km`;
 }
